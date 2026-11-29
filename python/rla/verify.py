@@ -52,23 +52,7 @@ class Job:
 
 def _planned(plan, inputs: list[str], outputs: list[str]) -> Job:
     """`plan` (a layoutrack.runs.Job) as a Job: `inputs` / `outputs` in rla's order."""
-    if plan.tool == "magic":
-        _grid(plan.inputs["script"])
     return Job(plan.tool, plan.stage, list(plan.argv), plan.cwd, plan.env, inputs, outputs, plan)
-
-
-# The PDK rc's grid setup, which LayoutRack's Magic driver (-rcfile /dev/null) leaves out: without
-# it Magic reads sky130's 5 nm GDS on its 10 nm lambda, redefines the grid part-way through the
-# read and reports false 5 nm slivers (licon.2, li.5 on a diode or varactor's contact arrays).
-# ponytail: patches LayoutRack's written driver; drop when runs.job sets the grid itself.
-_RC_GRID = "set scalefac [tech lambda]\nif {[lindex $scalefac 1] < 2} { scalegrid 1 2 }\n"
-
-
-def _grid(script: str) -> None:
-    with open(script, encoding="utf-8") as f:
-        text = f.read()
-    with open(script, "w", encoding="utf-8") as f:
-        f.write(_RC_GRID + text)
 
 
 def available() -> bool:

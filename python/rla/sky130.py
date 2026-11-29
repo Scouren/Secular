@@ -128,6 +128,8 @@ _RES, _NFET = "sky130_fd_pr__res_xhigh_po", "sky130_fd_pr__nfet_01v8"
 # (rule id, `where`) -> the role query that answers it: (query method, roles, keywords);
 # "device.min_w" reads that field of `device(...)`. Every `rule(...)` the generators make is here.
 QUERIES = {
+    ("met3.2", ""): ("space", ("metal3",), {}),
+    ("met4.2", ""): ("space", ("metal4",), {}),
     ("licon.1", ""): ("width", ("contact",), {}),
     ("licon.2", ""): ("space", ("contact",), {}),
     ("licon.11", "nfet,nfetlvt"): ("space", ("contact", "gate"), {"device": _NFET}),

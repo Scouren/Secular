@@ -45,6 +45,7 @@ TECH_SHA1 = "5cecece06be4a20a6dfa8af54de7c94dfaed32dc"   # sky130A.tech of open_
 
 # (rule id, where) -> nm (nm² for an area): what the generators are built from.
 VALUES = {
+    ("met3.2", ""): 300, ("met4.2", ""): 300,
     ("licon.1", ""): 170, ("licon.2", ""): 170, ("licon.11", "nfet,nfetlvt"): 55, ("licon.8", ""): 50,
     ("poly.8", "allfetsstd"): 130, ("diff/tap.8", ""): 180, ("diff/tap.2", "allfetsstd"): 420,
     ("poly.1a", ""): 150, ("li.1", ""): 170, ("met1.2", ""): 140, ("licon.5b", ""): 60,
@@ -230,11 +231,9 @@ class Runs(unittest.TestCase):
         cell.draw(Shape("met1", Rect(b.r + 2000, b.b, b.r + 2100, b.b + 2000)))   # 100 nm < met1.1 (140)
         self.assertIn("met1.1", self.drc("narrow", cell, pins)["by_rule"])
 
-    @unittest.expectedFailure
-    def test_gap_magic_grid(self):
-        """LayoutRack's Magic driver (-rcfile /dev/null) leaves out the PDK rc's `scalegrid 1 2`:
-        a clean diode reads with false licon.2 slivers. rla.verify prepends the rc's grid lines
-        (`verify._grid`); when this passes unpatched, that workaround can go."""
+    def test_magic_grid(self):
+        """LayoutRack's Magic driver replays the PDK rc's `scalegrid`: a clean diode (5 nm
+        contact arrays) reads clean, with no false 5 nm slivers."""
         work = tempfile.mkdtemp(prefix="lr-contract-grid-")
         gds = os.path.join(work, "top.gds")
         self.V.write_gds(self.lib.layout(S.Diode(1 * um, 2 * um)), gds, "top", {})
