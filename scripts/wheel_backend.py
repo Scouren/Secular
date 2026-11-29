@@ -9,16 +9,17 @@ libc, so the tag is the build target, not the build host:
 - macOS: $MACOSX_DEPLOYMENT_TARGET, default 11.0, tagged macosx_<major>_<minor>_<arch>.
 - Anything else: the interpreter's own platform and Zig's native target.
 
-The wheel holds python/rla/*.py, the extension, and rules/sky130A.json as
-rla/sky130A.json (rla.sky130 reads it at import). The version is build.zig.zon's.
+The wheel holds python/rla/*.py and the extension. The version is build.zig.zon's.
+It declares no dependency on LayoutRack, which `rla.sky130` imports for SKY130's layers
+and rules: LayoutRack is not on PyPI yet. `import rla` works without it; importing
+`rla.sky130` without it raises an ImportError that says how to get it.
 """
 import base64, hashlib, io, os, platform, re, subprocess, sys, sysconfig, tarfile, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PKG = os.path.join(ROOT, "python", "rla")
-RULES = os.path.join(ROOT, "rules", "sky130A.json")
 # What `zig build py` needs, plus what the wheel ships.
-SDIST = ["build.zig", "build.zig.zon", "src", "lint", "python", "rules/sky130A.json",
+SDIST = ["build.zig", "build.zig.zon", "src", "lint", "python",
          "scripts/wheel_backend.py", "pyproject.toml", "README.md"]
 GLIBC = "2.28"
 
@@ -66,8 +67,6 @@ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
         if n.endswith(".py") or n == "_core.abi3.so":
             with open(os.path.join(PKG, n), "rb") as f:
                 files[f"rla/{n}"] = f.read()
-    with open(RULES, "rb") as f:
-        files["rla/sky130A.json"] = f.read()
     files[f"{dist}/METADATA"] = _metadata().encode()
     files[f"{dist}/WHEEL"] = f"Wheel-Version: 1.0\nGenerator: rla\nRoot-Is-Purelib: false\nTag: {tag}\n".encode()
     record = io.StringIO()

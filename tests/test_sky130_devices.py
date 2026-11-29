@@ -28,7 +28,10 @@ os.environ.setdefault("PDK_ROOT", os.path.expanduser("~/.volare"))
 
 import rla  # noqa: E402
 from rla import Cell, Library, MissingImplementation, Rect, Shape, nm, region, um  # noqa: E402
-from rla import sky130 as S  # noqa: E402
+try:
+    from rla import sky130 as S  # noqa: E402
+except ImportError as e:  # no LayoutRack or no sky130A: the message says which
+    raise unittest.SkipTest(str(e)) from None
 from rla import verify as V  # noqa: E402
 
 try:
@@ -46,7 +49,7 @@ KEEP = os.environ.get("RLA_KEEP")  # a directory to keep the tool runs in
 
 
 class RuleTable(unittest.TestCase):
-    """rules/sky130A.json against sky130A.tech (each value checked by hand at its line)."""
+    """rla.sky130's rules from LayoutRack against sky130A.tech (each value checked by hand at its line)."""
 
     def test_values(self):
         for rid, value in {"met1.1": 140, "met1.2": 140, "poly.1a": 150, "li.1": 170, "licon.1": 170,
@@ -54,26 +57,18 @@ class RuleTable(unittest.TestCase):
             self.assertEqual(S.rule(rid), value, rid)
         # via.1a is not its own id in the Magic deck: Magic draws v1 as the cut plus
         # via.4a each side (`width v1/m1 260 (via.1a + 2 * via.4a)`); the cut is cifoutput's.
-        self.assertNotIn("via.1a", S.RULES["rules"])
+        with self.assertRaises(KeyError):
+            S.rule("via.1a")
         self.assertEqual(S.rule("via.1a + 2 * via.4a"), 260)
         self.assertEqual(S.cut("VIA1"), (55, 150, 170))
 
     def test_traceable(self):
-        st = S.RULES["rules"]["met1.1"][0]
-        self.assertEqual((st["kind"], st["layers"], st["message"]), ("width", ["*m1,rm1"], "Metal1 width < %d (met1.1)"))
-        self.assertGreater(len(S.RULES["rules"]["licon.1"]), 1)  # every statement of an id is kept
-        self.assertTrue(any(c["a"][0] == "*li" for c in S.RULES["connects"]))
+        a = S.answer("met1.1")
+        self.assertEqual((a.nm, a.rule_id, os.path.basename(a.file)), (140, "met1.1", "sky130A.tech"))
+        with open(a.file, encoding="utf-8") as f:
+            self.assertIn("met1.1", f.read().splitlines()[a.line - 1])
         with self.assertRaises(KeyError):
             S.rule("poly.8")  # 130 and 110: ambiguous without a layer filter
-
-    def test_fresh(self):
-        """The checked-in table is what gen_rules.py makes from the installed tech file."""
-        tech = os.path.join(os.environ["PDK_ROOT"], "sky130A/libs.tech/magic/sky130A.tech")
-        if not os.path.isfile(tech):
-            self.skipTest("sky130A.tech not installed")
-        sys.path.insert(0, os.path.join(ROOT, "scripts"))
-        import gen_rules
-        self.assertEqual(gen_rules.generate(tech)["rules"], S.RULES["rules"])
 
 
 class Devices(unittest.TestCase):
@@ -310,7 +305,8 @@ class FixedCells(unittest.TestCase):
         cell = S.fixed(PNP)
         self.assertEqual(cell.pdk_view, "sky130_fd_pr__rf_pnp_05v5_W3p40L3p40")
         self.assertEqual(sorted(cell.bundle), ["Base", "Collector", "Emitter"])
-        self.assertEqual(cell.skipped, {})                       # every layer of the cell is a SKY130 layer
+        # 236/0 (the cell's outline) is no LayoutRack layer: rla skips it; the GDS keeps the structure.
+        self.assertEqual(cell.skipped, {"236/0": 1})
         emitter = [s.bbox for s in cell.shapes if s.layer == "diff"]
         self.assertEqual(len(emitter), 1)
         e = emitter[0]

@@ -100,9 +100,9 @@
 <rect x="10715.2" y="455.2" width="170.0" height="2470.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="21.2"><title>m4/S6 · li1</title></rect>
 <rect x="10715.2" y="3155.2" width="170.0" height="850.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="21.2"><title>m4/S13 · li1</title></rect>
 <rect x="4365.2" y="6645.2" width="330.0" height="170.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="21.2"><title>bulk.p/S0 · li1</title></rect>
-<rect x="4365.2" y="6645.2" width="330.0" height="170.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="21.2"><title>bulk.p/S4 · li1</title></rect>
+<rect x="4365.2" y="6645.2" width="330.0" height="170.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="21.2"><title>bulk.p/S3 · li1</title></rect>
 <rect x="710.2" y="2145.2" width="330.0" height="170.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="21.2"><title>bulk.n/S0 · li1</title></rect>
-<rect x="710.2" y="2145.2" width="330.0" height="170.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="21.2"><title>bulk.n/S4 · li1</title></rect>
+<rect x="710.2" y="2145.2" width="330.0" height="170.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="21.2"><title>bulk.n/S3 · li1</title></rect>
 <g fill="#1f2933" font-size="387.0"><rect x="455.2" y="13142.6" width="5000.0" height="113.8"/><text x="5682.9" y="13210.9" dominant-baseline="central">5 µm</text></g>
 <rect x="455.2" y="13597.8" width="455.2" height="455.2" fill="none" fill-opacity="0" stroke="#91a3cb" stroke-width="31.9" stroke-dasharray="227.6 136.6"/><text x="1092.6" y="13825.4" font-size="387.0" dominant-baseline="central" fill="#3e4c59">nwell</text>
 <rect x="2913.5" y="13597.8" width="455.2" height="455.2" fill="#38824f" fill-opacity="0.32" stroke="#38824f" stroke-width="31.9"/><text x="3550.9" y="13825.4" font-size="387.0" dominant-baseline="central" fill="#3e4c59">diff</text>

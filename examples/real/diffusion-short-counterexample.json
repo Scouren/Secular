@@ -69,11 +69,12 @@
       "NET mismatches: Class fragments follow (with fanout counts):",
       "(no matching net)                          |Net: dA",
       "Netlists do not match.",
+      "Port matching may fail to disambiguate symmetries.",
       "dB                                         |dA **Mismatch**",
       "sB                                         |dB **Mismatch**",
       "gA                                         |gB **Mismatch**",
       "gB                                         |gA **Mismatch**",
-      "Cell pin lists for top and top altered to match.",
+      "(no pin, node is sB)                       |sB",
       "Final result: Top level cell failed pin matching."
     ]
   },

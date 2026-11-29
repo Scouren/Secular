@@ -499,10 +499,9 @@ def _bare_taps_merge(pdk) -> list[str]:
     extracted netlist. One: Magic makes the bare p-substrate one node (`equiv "B" "A"` in the
     .ext), so Netgen cannot match a reference with A and B apart."""
     from rla import Library
-    work = scratch("bare-taps")
-    V.verify(Library(SKY130).layout(TwoBareTaps()), pins_only("A", "B"), pdk, work, top="top")
-    with open(f"{work}/layout.spice", encoding="utf-8") as f:
-        return re.search(r"^\.subckt top(.*)$", f.read(), re.M).group(1).split()
+    extract, _ = V.lvs_job(Library(SKY130).layout(TwoBareTaps()), pins_only("A", "B"), pdk, scratch("bare-taps"), top="top")
+    V.run(extract)
+    return re.search(r"^\.subckt top(.*)$", V.results(extract)["netlist"], re.M).group(1).split()
 
 
 @block(io=Io(A=InOut, B=InOut))

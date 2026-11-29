@@ -19,21 +19,21 @@
       "expected": true,
       "actual": true,
       "passed": true,
-      "detail": "17 shapes, axis x = 860 nm"
+      "detail": "16 shapes, axis x = 860 nm"
     },
     {
       "name": "d is the mirror image of c",
       "expected": true,
       "actual": true,
       "passed": true,
-      "detail": "17 shapes, axis x = 860 nm"
+      "detail": "16 shapes, axis x = 860 nm"
     },
     {
       "name": "axis (self-symmetric) is the mirror image of axis",
       "expected": true,
       "actual": true,
       "passed": true,
-      "detail": "23 shapes, axis x = 860 nm"
+      "detail": "22 shapes, axis x = 860 nm"
     }
   ],
   "verified": true,

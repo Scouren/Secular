@@ -73,7 +73,7 @@
 <rect x="8105.5" y="2925.5" width="170.0" height="850.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="10.5"><title>noise/S31 · li1</title></rect>
 <rect x="8965.5" y="2925.5" width="170.0" height="850.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="10.5"><title>noise/S36 · li1</title></rect>
 <rect x="490.5" y="4970.5" width="330.0" height="170.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="10.5"><title>bulk.p/S0 · li1</title></rect>
-<rect x="490.5" y="4970.5" width="330.0" height="170.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="10.5"><title>bulk.p/S4 · li1</title></rect>
+<rect x="490.5" y="4970.5" width="330.0" height="170.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="10.5"><title>bulk.p/S3 · li1</title></rect>
 <g fill="#1f2933" font-size="191.7"><rect x="225.5" y="5521.1" width="2000.0" height="56.4"/><text x="2338.2" y="5555.0" dominant-baseline="central">2 µm</text></g>
 <rect x="225.5" y="5746.6" width="225.5" height="225.5" fill="#38824f" fill-opacity="0.32" stroke="#38824f" stroke-width="15.8"/><text x="541.1" y="5859.4" font-size="191.7" dominant-baseline="central" fill="#3e4c59">diff</text>
 <rect x="1307.8" y="5746.6" width="225.5" height="225.5" fill="#5a9e6f" fill-opacity="0.32" stroke="#5a9e6f" stroke-width="15.8"/><text x="1623.4" y="5859.4" font-size="191.7" dominant-baseline="central" fill="#3e4c59">tap</text>

@@ -65,7 +65,7 @@
   },
   "lvs": {
     "match": true,
-    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-patterned-ground-shield-em6lo0rh/reference.spice has no elements and/or nodes.  Not checked.",
+    "final": "Verify:  cell /tmp/nix-shell.NIkMVs/rla-real-patterned-ground-shield-1dh79ua3/reference.spice has no elements and/or nodes.  Not checked.",
     "mismatches": []
   },
   "tools": {

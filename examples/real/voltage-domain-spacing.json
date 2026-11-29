@@ -44,7 +44,7 @@
         "nwell.8"
       ],
       "passed": true,
-      "detail": "2 markers"
+      "detail": "4 markers"
     }
   ],
   "verified": true,
@@ -56,7 +56,7 @@
   },
   "lvs": {
     "match": true,
-    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-voltage-domain-spacing-6ma6e6so/reference.spice has no elements and/or nodes.  Not checked.",
+    "final": "Verify:  cell /tmp/nix-shell.NIkMVs/rla-real-voltage-domain-spacing-1ejpi9sh/reference.spice has no elements and/or nodes.  Not checked.",
     "mismatches": []
   },
   "tools": {

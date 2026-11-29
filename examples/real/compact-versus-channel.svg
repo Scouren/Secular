@@ -42,7 +42,7 @@
 <rect x="4409.5" y="109.5" width="170.0" height="1390.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="5.1"><title>b/S8 · li1</title></rect>
 <rect x="3979.5" y="1729.5" width="170.0" height="850.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="5.1"><title>b/S13 · li1</title></rect>
 <rect x="589.5" y="3774.5" width="330.0" height="170.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="5.1"><title>bulk.p/S0 · li1</title></rect>
-<rect x="589.5" y="3774.5" width="330.0" height="170.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="5.1"><title>bulk.p/S4 · li1</title></rect>
+<rect x="589.5" y="3774.5" width="330.0" height="170.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="5.1"><title>bulk.p/S3 · li1</title></rect>
 <rect x="1529.5" y="109.5" width="1760.0" height="2470.0" fill="#e0a04a" fill-opacity="0.32" stroke="#e0a04a" stroke-width="5.1"><title>channel · rla.keepout</title></rect>
 <g fill="#1f2933" font-size="93.1"><rect x="109.5" y="4162.9" width="500.0" height="27.4"/><text x="664.3" y="4179.3" dominant-baseline="central">500 nm</text></g>
 <rect x="109.5" y="4272.4" width="109.5" height="109.5" fill="#38824f" fill-opacity="0.32" stroke="#38824f" stroke-width="7.7"/><text x="262.9" y="4327.1" font-size="93.1" dominant-baseline="central" fill="#3e4c59">diff</text>

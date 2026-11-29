@@ -44,7 +44,7 @@
   },
   "lvs": {
     "match": true,
-    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-minimum-area-counterexample-45y65nsz/reference.spice has no elements and/or nodes.  Not checked.",
+    "final": "Verify:  cell /tmp/nix-shell.NIkMVs/rla-real-minimum-area-counterexample-5yqqqufu/reference.spice has no elements and/or nodes.  Not checked.",
     "mismatches": []
   },
   "tools": {

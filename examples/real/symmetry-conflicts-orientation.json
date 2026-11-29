@@ -19,7 +19,7 @@
       "expected": true,
       "actual": true,
       "passed": true,
-      "detail": "17 shapes, axis x = 1340 nm"
+      "detail": "16 shapes, axis x = 1340 nm"
     },
     {
       "name": "same source-to-drain direction",

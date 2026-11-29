@@ -65,7 +65,7 @@
   },
   "lvs": {
     "match": true,
-    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-grid-off-phase-z3no_how/reference.spice has no elements and/or nodes.  Not checked.",
+    "final": "Verify:  cell /tmp/nix-shell.NIkMVs/rla-real-grid-off-phase-rkwwdx14/reference.spice has no elements and/or nodes.  Not checked.",
     "mismatches": []
   },
   "tools": {

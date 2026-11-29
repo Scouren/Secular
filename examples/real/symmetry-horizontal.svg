@@ -41,7 +41,7 @@
 <rect x="2126.4" y="5491.4" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.0"><title>b/S14 · licon1</title></rect>
 <rect x="2126.4" y="236.4" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.0"><title>bulk.p/S1 · licon1</title></rect>
 <rect x="971.4" y="4401.4" width="2480.0" height="170.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="8.0"><title>axis/S0 · li1</title></rect>
-<rect x="971.4" y="4401.4" width="2480.0" height="170.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="8.0"><title>axis/S9 · li1</title></rect>
+<rect x="971.4" y="4401.4" width="2480.0" height="170.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="8.0"><title>axis/S8 · li1</title></rect>
 <rect x="1696.4" y="1601.4" width="170.0" height="1390.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="8.0"><title>a/S0 · li1</title></rect>
 <rect x="2126.4" y="1601.4" width="170.0" height="1390.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="8.0"><title>a/S4 · li1</title></rect>
 <rect x="2556.4" y="1601.4" width="170.0" height="1390.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="8.0"><title>a/S8 · li1</title></rect>
@@ -51,7 +51,7 @@
 <rect x="2556.4" y="5981.4" width="170.0" height="1390.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="8.0"><title>b/S8 · li1</title></rect>
 <rect x="2126.4" y="4901.4" width="170.0" height="850.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="8.0"><title>b/S13 · li1</title></rect>
 <rect x="2046.4" y="236.4" width="330.0" height="170.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="8.0"><title>bulk.p/S0 · li1</title></rect>
-<rect x="2046.4" y="236.4" width="330.0" height="170.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="8.0"><title>bulk.p/S4 · li1</title></rect>
+<rect x="2046.4" y="236.4" width="330.0" height="170.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="8.0"><title>bulk.p/S3 · li1</title></rect>
 <g fill="#1f2933" font-size="145.7"><rect x="171.4" y="7611.4" width="500.0" height="42.9"/><text x="757.1" y="7637.1" dominant-baseline="central">500 nm</text></g>
 <rect x="171.4" y="7782.9" width="171.4" height="171.4" fill="#38824f" fill-opacity="0.32" stroke="#38824f" stroke-width="12.0"/><text x="411.4" y="7868.6" font-size="145.7" dominant-baseline="central" fill="#3e4c59">diff</text>
 <rect x="994.3" y="7782.9" width="171.4" height="171.4" fill="#5a9e6f" fill-opacity="0.32" stroke="#5a9e6f" stroke-width="12.0"/><text x="1234.3" y="7868.6" font-size="145.7" dominant-baseline="central" fill="#3e4c59">tap</text>

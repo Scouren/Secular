@@ -44,7 +44,7 @@
   },
   "lvs": {
     "match": true,
-    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-inductor-square-spiral-4toxiggo/reference.spice has no elements and/or nodes.  Not checked.",
+    "final": "Verify:  cell /tmp/nix-shell.NIkMVs/rla-real-inductor-square-spiral-bwi_gsvb/reference.spice has no elements and/or nodes.  Not checked.",
     "mismatches": []
   },
   "tools": {

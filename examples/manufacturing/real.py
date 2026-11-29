@@ -6,7 +6,7 @@ three rules the Magic deck does not have (colouring, notch is there, end of line
     cell = lib.layout(AntennaPair(jump=True))     # two gates, each on 200 µm of met1
     _antenna(cell)                                 # check_antenna.py on it (rla.verify.antenna_job)
 
-Every rule value comes from `rules/sky130A.json` through `rule(id)`; the predicates
+Every rule value comes from LayoutRack through `rule(id)`; the predicates
 measure the drawn shapes. The tool predicates (antenna, density, full-style DRC,
 KLayout) run only where Magic, Netgen and the sky130A PDK are present; without
 them an entry keeps its geometric predicates.
@@ -17,7 +17,7 @@ import re
 from rla import (Bundle, In, InOut, Io, Length, Library, Point, Polygon, Rect, Shape, block, connect, flatten, layout, nm,
                  region, um, vec)
 from rla import verify as V
-from rla.sky130 import M1_LINE, RIGHT, RULES, SKY130, Diode, NmosTile, NtapTile, PtapTile, ViaStack, cut, rule
+from rla.sky130 import M1_LINE, PDK, RIGHT, SKY130, Diode, NmosTile, NtapTile, PtapTile, ViaStack, cut, rule
 
 from real_common import (CLEAN, NFET, TAP_W, check, components, cuts, drc, mos, pins_only, reference, run, scratch,
                          sky130a_layout, strap_mos, tap_ring, unit_array, with_tools)
@@ -185,7 +185,7 @@ def density_union_overlap_predicates(cell):
 
 # --------------------------------------------------------------- slotting
 
-WIDE = next(s for s in RULES["rules"]["met3.3d"] if s["layers"] == ["allm3,m3fill"])  # > 3 µm: 400 nm to others
+WIDE = next(c for c in PDK.rules().checks if c.id == "met3.3d" and c.layers[0] == "allm3,m3fill")  # > 3 µm: 400 nm to others
 
 
 @block(io=Io(PWR=InOut, SIG=InOut))
@@ -225,10 +225,10 @@ def metal_slotting_predicates(cell):
     bb = Rect(min(s.bbox.l for s in plate), min(s.bbox.b for s in plate),
               max(s.bbox.r for s in plate), max(s.bbox.t for s in plate))
     return [check("plate is one polygon with n - 1 slots", [1, 3], [len(poly), len(poly[0]) - 1] if poly else []),
-            check("no strip or bar wider than met3.3d's threshold", True, widest < WIDE["value"],
-                  f"widest {widest} nm < {WIDE['value']} nm; unslotted it would be {min(bb.r - bb.l, bb.t - bb.b)} nm"),
+            check("no strip or bar wider than met3.3d's threshold", True, widest < WIDE.options["wide_width"],
+                  f"widest {widest} nm < {WIDE.options['wide_width']} nm; unslotted it would be {min(bb.r - bb.l, bb.t - bb.b)} nm"),
             check("signal at met3.2, under met3.3d's wide spacing", True,
-                  gap == rule("met3.2") < int(WIDE["args"][1]), f"{gap} nm (wide metal would need {WIDE['args'][1]})")]
+                  gap == rule("met3.2") < WIDE.value, f"{gap} nm (wide metal would need {WIDE.value})")]
 
 
 # ---------------------------------------------------------------- antenna
@@ -353,9 +353,9 @@ def antenna_diode_predicates(cell):
 # -------------------------------------------------- colouring, notch, EOL
 
 def _deck_mentions(*words: str) -> list[str]:
-    """Rule ids of sky130A.tech (rules/sky130A.json) whose kind or message names any of `words`."""
+    """Rule ids of sky130A.tech (LayoutRack's `PDK.rules()`) whose kind or message names any of `words`."""
     pat = re.compile("|".join(words), re.I)
-    return sorted({rid for rid, st in RULES["rules"].items() for s in st if pat.search(s["kind"] + " " + s["message"])})
+    return sorted({c.id for c in PDK.rules().checks if pat.search(c.kind + " " + c.message)})
 
 
 @block(io=Io(L=InOut, C=InOut, R=InOut))
@@ -641,7 +641,7 @@ def pin_access_predicates(cell):
 
 # -------------------------------------------------------- voltage domains
 
-MV_NWELL_TAP = rule("diff/tap.19")              # 330: n-well past an MV n-tap
+MV_NWELL_TAP = rule("diff/tap.19", "allnwell")  # 330: n-well past an MV n-tap
 
 
 @block(io=Io(VDD=InOut, VDD5=InOut))

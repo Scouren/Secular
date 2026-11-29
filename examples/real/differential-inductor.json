@@ -41,7 +41,7 @@
   },
   "lvs": {
     "match": true,
-    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-differential-inductor-l6otc8zc/reference.spice has no elements and/or nodes.  Not checked.",
+    "final": "Verify:  cell /tmp/nix-shell.NIkMVs/rla-real-differential-inductor-m2wsu2ec/reference.spice has no elements and/or nodes.  Not checked.",
     "mismatches": []
   },
   "tools": {

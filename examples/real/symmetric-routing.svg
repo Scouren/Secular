@@ -47,9 +47,9 @@
 <rect x="18486.8" y="1161.0" width="170.0" height="1390.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="20.8"><title>load/S8 · li1</title></rect>
 <rect x="10106.8" y="2781.0" width="170.0" height="850.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="20.8"><title>load/S13 · li1</title></rect>
 <rect x="696.8" y="5281.0" width="330.0" height="170.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="20.8"><title>ptap/S0 · li1</title></rect>
-<rect x="696.8" y="5281.0" width="330.0" height="170.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="20.8"><title>ptap/S4 · li1</title></rect>
+<rect x="696.8" y="5281.0" width="330.0" height="170.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="20.8"><title>ptap/S3 · li1</title></rect>
 <rect x="831.8" y="2311.0" width="330.0" height="170.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="20.8"><title>ntap/S0 · li1</title></rect>
-<rect x="831.8" y="2311.0" width="330.0" height="170.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="20.8"><title>ntap/S4 · li1</title></rect>
+<rect x="831.8" y="2311.0" width="330.0" height="170.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="20.8"><title>ntap/S3 · li1</title></rect>
 <rect x="1726.8" y="4741.0" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="20.8"><title>c0.met1.0.0 · mcon</title></rect>
 <rect x="1726.8" y="1771.0" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="20.8"><title>c1.met1.0.0 · mcon</title></rect>
 <rect x="18486.8" y="4741.0" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="20.8"><title>c2.met1.0.0 · mcon</title></rect>

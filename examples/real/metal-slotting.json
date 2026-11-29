@@ -51,7 +51,7 @@
   },
   "lvs": {
     "match": true,
-    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-metal-slotting-bqbru3ql/reference.spice has no elements and/or nodes.  Not checked.",
+    "final": "Verify:  cell /tmp/nix-shell.NIkMVs/rla-real-metal-slotting-5vuns2di/reference.spice has no elements and/or nodes.  Not checked.",
     "mismatches": []
   },
   "tools": {

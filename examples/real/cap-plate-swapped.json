@@ -59,7 +59,6 @@
       "inn                                        |gn **Mismatch**",
       "gp                                         |inp **Mismatch**",
       "gn                                         |inn **Mismatch**",
-      "Cell pin lists for top and top altered to match.",
       "Final result: Top level cell failed pin matching."
     ]
   },

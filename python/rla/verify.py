@@ -4,12 +4,21 @@
     out = verify(cell, reference, lr.pdk("sky130A"))   # reference: a sprack.Circuit holding .subckt <top>
     out["drc"]["count"], out["lvs"]["match"]
 
-Each step is a `Job(tool, stage, argv, cwd, env, inputs, outputs)` (the shape
-LayoutRack shares): `drc_job` / `lvs_job` write their inputs into `workdir`
-and return the job(s); `run(job)` runs one; `results(job)` reads its outputs.
-`pdk` is a LayoutRack Pdk (`layoutrack.pdk(name)`): decks come from its
-`deck(stage, tool)`; `env` holds only what the job adds to the environment
-(`PDK_ROOT`, the directory holding `pdk.root`, read by the Magic rc file).
+Each step is a `Job(tool, stage, argv, cwd, env, inputs, outputs)`: `drc_job` /
+`lvs_job` write the GDS into `workdir` and return the job(s); `run(job)` runs one;
+`results(job)` reads its outputs. `pdk` is a LayoutRack Pdk (`layoutrack.pdk(name)`).
+DRC, extraction and LVS are LayoutRack's own plans (`layoutrack.runs.job`, kept as
+`Job.plan`), run and parsed by `layoutrack.runs` (`run`, `results`): Magic with the
+PDK's tech file, DRC on a flat copy, Netgen with the PDK's setup. Outputs are listed
+report first, log last.
+
+Not yet through LayoutRack: a cell holding PDK cells that Magic must take from the
+PDK's own view (`cell.pdk_view`: bipolars, vpp caps, the seal ring), which
+`layoutrack.runs` cannot preload, keeps rla's Magic script for DRC and extraction
+(its Netgen compare is LayoutRack's); and `antenna_job` / `density_job`, the PDK's
+check scripts, which `layoutrack.runs` does not plan. Those jobs' `env` is what
+they add to the environment (`PDK_ROOT`, the directory holding `pdk.root`, read
+by the Magic rc file).
 
 Ports become GDS pins and labels as upstream `layout.rs::to_gds` writes them:
 the shape on the layer's pin layer, and its name as text on the pin and the
@@ -38,6 +47,28 @@ class Job:
     env: dict[str, str]
     inputs: list[str]
     outputs: list[str]
+    plan: object = None     # the `layoutrack.runs.Job` this runs, or None for rla's own script
+
+
+def _planned(plan, inputs: list[str], outputs: list[str]) -> Job:
+    """`plan` (a layoutrack.runs.Job) as a Job: `inputs` / `outputs` in rla's order."""
+    if plan.tool == "magic":
+        _grid(plan.inputs["script"])
+    return Job(plan.tool, plan.stage, list(plan.argv), plan.cwd, plan.env, inputs, outputs, plan)
+
+
+# The PDK rc's grid setup, which LayoutRack's Magic driver (-rcfile /dev/null) leaves out: without
+# it Magic reads sky130's 5 nm GDS on its 10 nm lambda, redefines the grid part-way through the
+# read and reports false 5 nm slivers (licon.2, li.5 on a diode or varactor's contact arrays).
+# ponytail: patches LayoutRack's written driver; drop when runs.job sets the grid itself.
+_RC_GRID = "set scalefac [tech lambda]\nif {[lindex $scalefac 1] < 2} { scalegrid 1 2 }\n"
+
+
+def _grid(script: str) -> None:
+    with open(script, encoding="utf-8") as f:
+        text = f.read()
+    with open(script, "w", encoding="utf-8") as f:
+        f.write(_RC_GRID + text)
 
 
 def available() -> bool:
@@ -135,10 +166,17 @@ def _read(cell, gds: str) -> str:
 
 
 def drc_job(cell, pdk, workdir: str, *, top: str | None = None, pins=None, style: str = "drc(fast)") -> Job:
-    """Magic DRC of `cell` with the PDK's rc file in deck `style`: "drc(fast)" is the tech's default
-    (as upstream's tools/magic/templates/drc.tcl), "drc(full)" adds the rules fast skips (LU.2,
-    nwell.8, ...). The box is grown so markers outside the cell bbox are listed."""
+    """Magic DRC of `cell` in deck `style`: "drc(fast)" is the tech's default (as upstream's
+    tools/magic/templates/drc.tcl), "drc(full)" adds the rules fast skips (LU.2, nwell.8, ...).
+    LayoutRack's plan: a flat copy, checked 1 µm past the cell. With PDK views, rla's script
+    with the PDK's rc file, the box grown 2 µm."""
+    from layoutrack import runs
     top, gds = _prepare(cell, workdir, top, pins)
+    if not _views(cell):
+        plan = runs.job("magic", "drc", pdk.deck("drc", "magic"), layout=gds, top=top,
+                        workdir=os.path.join(workdir, "drc"), extra={"style": style})
+        return _planned(plan, [gds, plan.inputs["script"], plan.inputs["deck"]],
+                        [plan.outputs["report"], plan.outputs["log"]])
     report = os.path.join(workdir, "drc.txt")
     select = "" if style == "drc(fast)" else f"drc style {style}\n"
     tcl = f"""{_read(cell, gds)}
@@ -165,7 +203,28 @@ quit -noprompt
 def lvs_job(cell, reference_netlist, pdk, workdir: str, *, top: str | None = None, pins=None) -> tuple[Job, Job]:
     """(Magic extraction, Netgen compare) of `cell` against `reference_netlist`:
     a sprack.Circuit (written as an ngspice library) or SPICE text, holding `.subckt <top>`."""
+    from layoutrack import runs
     top, gds = _prepare(cell, workdir, top, pins)
+    if not _views(cell):
+        plan = runs.job("magic", "lvs", pdk.deck("drc", "magic"), layout=gds, top=top,
+                        workdir=os.path.join(workdir, "extract"))
+        layout, ext = plan.outputs["netlist"], os.path.join(plan.cwd, f"{top}.ext")
+        extract = _planned(plan, [gds, plan.inputs["script"], plan.inputs["deck"]], [layout, ext, plan.outputs["log"]])
+    else:
+        extract = _view_extract(cell, pdk, workdir, top, gds)
+        layout, ext = extract.outputs[:2]
+    ref = os.path.join(workdir, "reference.spice")
+    text = reference_netlist if isinstance(reference_netlist, str) else reference_netlist.netlist("ngspice", library=True)
+    with open(ref, "w", encoding="utf-8") as f:
+        f.write(text)
+    setup = pdk.deck("lvs", "netgen")
+    plan = runs.job("netgen", "lvs", setup, layout=layout, netlist=ref, top=top, workdir=os.path.join(workdir, "lvs"))
+    compare = _planned(plan, [layout, ref, setup, ext], [plan.outputs["report"], plan.outputs["json"], plan.outputs["log"]])
+    return extract, compare
+
+
+def _view_extract(cell, pdk, workdir: str, top: str, gds: str) -> Job:
+    """rla's Magic extraction, for a cell with PDK views (see the module doc)."""
     layout = os.path.join(workdir, "layout.spice")
     tcl = f"""{_read(cell, gds)}
 load {top}
@@ -176,16 +235,7 @@ ext2spice lvs
 ext2spice -o {{{layout}}}
 quit -noprompt
 """
-    ext = os.path.join(workdir, f"{top}.ext")
-    extract = _magic("extract", pdk, workdir, tcl, gds, [layout, ext])
-    ref = os.path.join(workdir, "reference.spice")
-    text = reference_netlist if isinstance(reference_netlist, str) else reference_netlist.netlist("ngspice", library=True)
-    with open(ref, "w", encoding="utf-8") as f:
-        f.write(text)
-    setup, report = pdk.deck("lvs", "netgen"), os.path.join(workdir, "lvs.report")
-    compare = Job("netgen", "lvs", ["netgen", "-batch", "lvs", f"{layout} {top}", f"{ref} {top}", setup, report],
-                  workdir, env(pdk), [layout, ref, setup, ext], [report, os.path.join(workdir, "lvs.log")])
-    return extract, compare
+    return _magic("extract", pdk, workdir, tcl, gds, [layout, os.path.join(workdir, f"{top}.ext")])
 
 
 def _magicrc(pdk, workdir: str, extra: str) -> None:
@@ -237,6 +287,9 @@ def run(job: Job) -> int:
     missing = [p for p in job.inputs if not os.path.exists(p)]
     if missing:
         raise FileNotFoundError(f"{job.tool} {job.stage}: inputs not there: {', '.join(missing)}")
+    if job.plan is not None:
+        from layoutrack import runs
+        return runs.run(job.plan, timeout=600).returncode
     with open(job.outputs[-1], "w", encoding="utf-8") as log:
         return subprocess.run(job.argv, cwd=job.cwd, env={**os.environ, **job.env}, stdout=log,
                               stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, timeout=600).returncode
@@ -252,6 +305,8 @@ def results(job: Job) -> dict:
     antenna: {count, violations: [{plane, ratio, limit, gate, rect}], checked} (rects in the
     .mag's units); density: {tiles: [{x, y, FOM, POLY, LI1, MET1, ..}], windows: {layer: [{x, y,
     density}]}, errors, windowed} (windows and their limits only for a layout of 700 µm or more)."""
+    if job.plan is not None:
+        return _lr_results(job)
     if job.stage == "extract":
         with open(job.outputs[0], encoding="utf-8") as f:
             return {"netlist": f.read(), "opens": _opens(job.outputs[1])}
@@ -272,15 +327,38 @@ def results(job: Job) -> dict:
         for mk in markers:
             by_rule[mk["rule"]] = by_rule.get(mk["rule"], 0) + 1
         return {"count": count, "markers": markers, "by_rule": by_rule}
+    raise ValueError(f"no reader for a {job.tool} {job.stage} job of rla's own")
+
+
+def _lr_results(job: Job) -> dict:
+    """`results` of a LayoutRack plan, parsed by `layoutrack.runs.results`."""
+    from layoutrack import runs
+    r = runs.results(job.plan)
+    if job.stage == "lvs" and job.tool == "magic":   # extraction
+        if r.netlist is None:
+            raise RuntimeError(f"Magic extraction failed ({job.cwd}): {r.log[-2000:]}")
+        with open(r.netlist, encoding="utf-8") as f:
+            return {"netlist": f.read(), "opens": _opens(job.outputs[1])}
+    if job.stage == "drc":
+        if r.clean is None:
+            raise RuntimeError(f"Magic DRC failed ({job.cwd}): {r.log[-2000:]}")
+        markers = [{"rule": m.rule, "why": m.message, "box": list(m.box)} for m in r.markers]
+        by_rule: dict[str, int] = {}
+        for mk in markers:
+            by_rule[mk["rule"]] = by_rule.get(mk["rule"], 0) + 1
+        return {"count": len(markers), "markers": markers, "by_rule": by_rule}
+    with open(job.outputs[0], encoding="utf-8") as f:   # Netgen's report: its verdict line
+        text = f.read()
     final = re.findall(r"^Final result:\s*(.*)$", text, re.M)
-    bad = [ln.strip() for ln in text.splitlines()
-           if re.search(r"do not match|mismatch|Property errors|altered to match|no matching|Top level cell failed", ln, re.I)]
     last = final[-1] if final else ""
     # A cell without devices (a tap, a via stack) is "Not checked" by Netgen past its pins.
     empty = "has no elements" in last
     opens = _opens(job.inputs[3])
-    match = not bad and not opens and ("Circuits match uniquely" in last or (empty and "Cell pin lists are equivalent" in text))
-    return {"match": match, "final": last, "mismatches": bad, "opens": opens, "checked": "pins" if empty else "netlist"}
+    clean = r.clean if r.clean is not None or not empty else "Cell pin lists are equivalent" in text
+    if clean is None:
+        raise RuntimeError(f"Netgen LVS failed ({job.cwd}): {r.log[-2000:]}")
+    return {"match": clean and not opens, "final": last, "mismatches": list(r.mismatches), "opens": opens,
+            "checked": "pins" if empty else "netlist"}
 
 
 _VIOLATION = re.compile(r"Antenna violation detected at plane (\S+)\s+Effective antenna ratio (\S+) > limit (\S+)"

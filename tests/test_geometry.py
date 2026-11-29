@@ -9,12 +9,15 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "python"))
+sys.path[:0] = [str(ROOT / "python"), str(ROOT.parent / "LayoutRack" / "python")]
 
 import rla  # noqa: E402
 from rla import E, N, W, Rect, Shape, Violated, nm, um  # noqa: E402
 from rla import check, connect, region  # noqa: E402
-from rla.sky130 import SKY130  # noqa: E402
+try:
+    from rla.sky130 import SKY130  # noqa: E402
+except ImportError as e:  # no LayoutRack or no sky130A: the message says which
+    raise unittest.SkipTest(str(e)) from None
 
 U = 100 * nm
 

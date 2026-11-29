@@ -10,9 +10,9 @@
 <rect x="3383.1" y="1028.1" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="4.3"><title>hv/S1 · licon1</title></rect>
 <rect x="3383.1" y="488.1" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="4.3"><title>hv/S2 · licon1</title></rect>
 <rect x="348.1" y="488.1" width="330.0" height="710.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="4.3"><title>lv/S0 · li1</title></rect>
-<rect x="348.1" y="488.1" width="330.0" height="710.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="4.3"><title>lv/S5 · li1</title></rect>
+<rect x="348.1" y="488.1" width="330.0" height="710.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="4.3"><title>lv/S4 · li1</title></rect>
 <rect x="3303.1" y="488.1" width="330.0" height="710.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="4.3"><title>hv/S0 · li1</title></rect>
-<rect x="3303.1" y="488.1" width="330.0" height="710.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="4.3"><title>hv/S5 · li1</title></rect>
+<rect x="3303.1" y="488.1" width="330.0" height="710.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="4.3"><title>hv/S4 · li1</title></rect>
 <text x="513.1" y="843.1" font-size="93.1" font-weight="600" text-anchor="middle" dominant-baseline="central" fill="#1f2933" stroke="#ffffff" stroke-width="23.3" paint-order="stroke">VDD</text>
 <text x="3468.1" y="843.1" font-size="93.1" font-weight="600" text-anchor="middle" dominant-baseline="central" fill="#1f2933" stroke="#ffffff" stroke-width="23.3" paint-order="stroke">VDD5</text>
 <g fill="#1f2933" font-size="79.1"><rect x="93.1" y="1723.4" width="500.0" height="23.3"/><text x="639.6" y="1737.4" dominant-baseline="central">500 nm</text></g>

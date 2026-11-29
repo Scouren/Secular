@@ -78,7 +78,7 @@
   },
   "lvs": {
     "match": true,
-    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-pad-ring-jaxk0zq9/reference.spice has no elements and/or nodes.  Not checked.",
+    "final": "Verify:  cell /tmp/nix-shell.NIkMVs/rla-real-pad-ring-yorq8v50/reference.spice has no elements and/or nodes.  Not checked.",
     "mismatches": []
   },
   "tools": {

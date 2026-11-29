@@ -329,11 +329,11 @@
 <rect x="35719.5" y="859.5" width="170.0" height="1390.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="40.1"><title>unit.A.0.24/S4 · li1</title></rect>
 <rect x="35719.5" y="2479.5" width="170.0" height="850.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="40.1"><title>unit.A.0.24/S9 · li1</title></rect>
 <rect x="899.5" y="1199.5" width="330.0" height="1790.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="40.1"><title>tap.left/S0 · li1</title></rect>
-<rect x="899.5" y="1199.5" width="330.0" height="1790.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="40.1"><title>tap.left/S7 · li1</title></rect>
+<rect x="899.5" y="1199.5" width="330.0" height="1790.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="40.1"><title>tap.left/S6 · li1</title></rect>
 <rect x="36589.5" y="1199.5" width="330.0" height="1790.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="40.1"><title>tap.right/S0 · li1</title></rect>
-<rect x="36589.5" y="1199.5" width="330.0" height="1790.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="40.1"><title>tap.right/S7 · li1</title></rect>
+<rect x="36589.5" y="1199.5" width="330.0" height="1790.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="40.1"><title>tap.right/S6 · li1</title></rect>
 <rect x="18744.5" y="1199.5" width="330.0" height="1790.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="40.1"><title>tap.middle/S0 · li1</title></rect>
-<rect x="18744.5" y="1199.5" width="330.0" height="1790.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="40.1"><title>tap.middle/S7 · li1</title></rect>
+<rect x="18744.5" y="1199.5" width="330.0" height="1790.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="40.1"><title>tap.middle/S6 · li1</title></rect>
 <rect x="1929.5" y="2009.5" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="40.1"><title>s.mcon0.0.0 · mcon</title></rect>
 <rect x="2359.5" y="1469.5" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="40.1"><title>d.mcon0.0.0 · mcon</title></rect>
 <rect x="2359.5" y="2549.5" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="40.1"><title>g.mcon0.0.0 · mcon</title></rect>

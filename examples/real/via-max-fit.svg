@@ -30,7 +30,7 @@
 <rect x="5770.1" y="390.3" width="170.0" height="1390.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="7.0"><title>B/S4 · li1</title></rect>
 <rect x="5770.1" y="2010.3" width="170.0" height="850.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="7.0"><title>B/S9 · li1</title></rect>
 <rect x="190.1" y="2890.3" width="330.0" height="170.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="7.0"><title>ptap/S0 · li1</title></rect>
-<rect x="190.1" y="2890.3" width="330.0" height="170.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="7.0"><title>ptap/S4 · li1</title></rect>
+<rect x="190.1" y="2890.3" width="330.0" height="170.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="7.0"><title>ptap/S3 · li1</title></rect>
 <rect x="1650.1" y="2710.3" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="7.0"><title>padA.mcon.0.0 · mcon · x</title></rect>
 <rect x="1650.1" y="2350.3" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="7.0"><title>padA.mcon.1.0 · mcon · x</title></rect>
 <rect x="1650.1" y="1990.3" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="7.0"><title>padA.mcon.2.0 · mcon · x</title></rect>

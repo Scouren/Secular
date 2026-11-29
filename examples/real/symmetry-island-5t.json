@@ -19,21 +19,21 @@
       "expected": true,
       "actual": true,
       "passed": true,
-      "detail": "21 shapes, axis x = 2560 nm"
+      "detail": "20 shapes, axis x = 2560 nm"
     },
     {
       "name": "load pair M4 is the mirror image of m3",
       "expected": true,
       "actual": true,
       "passed": true,
-      "detail": "21 shapes, axis x = 2560 nm"
+      "detail": "20 shapes, axis x = 2560 nm"
     },
     {
       "name": "tail M5 (self-symmetric) is the mirror image of m5",
       "expected": true,
       "actual": true,
       "passed": true,
-      "detail": "29 shapes, axis x = 2560 nm"
+      "detail": "28 shapes, axis x = 2560 nm"
     },
     {
       "name": "one symmetry island: extents within 1000 nm form one region (rla.region)",

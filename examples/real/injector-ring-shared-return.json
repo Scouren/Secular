@@ -62,11 +62,14 @@
     "match": false,
     "final": "Top level cell failed pin matching.",
     "mismatches": [
+      "Cell top (0) disconnected node: VDDA",
+      "Cell top (1) disconnected node: VDDA",
       "Number of nets: 7 **Mismatch**             |Number of nets: 8 **Mismatch**",
       "NET mismatches: Class fragments follow (with fanout counts):",
       "(no matching net)                          |Net: VSS_Q",
       "Netlists do not match.",
-      "Cell pin lists for top and top altered to match.",
+      "Port matching may fail to disambiguate symmetries.",
+      "(no pin, node is VSUB)                     |VSS_Q",
       "Final result: Top level cell failed pin matching."
     ]
   },

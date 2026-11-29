@@ -37,7 +37,7 @@
 <rect x="15973.6" y="5702.2" width="850.0" height="1010.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="224.8"><title>diode.G2/S12 · li1</title></rect>
 <rect x="16233.6" y="6122.2" width="330.0" height="170.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="224.8"><title>dc.G2/S1 · li1</title></rect>
 <rect x="11123.6" y="17227.2" width="330.0" height="710.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="224.8"><title>bulk.unit.G1.0.0/S0 · li1</title></rect>
-<rect x="11123.6" y="17227.2" width="330.0" height="710.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="224.8"><title>bulk.unit.G1.0.0/S5 · li1</title></rect>
+<rect x="11123.6" y="17227.2" width="330.0" height="710.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="224.8"><title>bulk.unit.G1.0.0/S4 · li1</title></rect>
 <rect x="13313.6" y="17622.2" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="224.8"><title>pc.G1/S0 · mcon</title></rect>
 <rect x="13313.6" y="7622.2" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="224.8"><title>pc.G2/S0 · mcon</title></rect>
 <rect x="16313.6" y="6122.2" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="224.8"><title>dc.G2/S0 · mcon</title></rect>

@@ -32,19 +32,20 @@
   "passed": true,
   "date": "2026-11-29",
   "drc": {
-    "count": 5,
+    "count": 7,
     "by_rule": {
       "diff/tap.2": 2,
-      "licon.11": 6
+      "licon.11": 5
     }
   },
   "lvs": {
     "match": false,
     "final": "Top level cell failed pin matching.",
     "mismatches": [
+      "Cell top (0) disconnected node: d",
       "Netlists match uniquely with port and property errors.",
+      "(no pin, node is a_367_83#)                |d",
       "d                                          |(no matching pin)",
-      "Cell pin lists for top and top altered to match.",
       "Final result: Top level cell failed pin matching.",
       "The following cells had property errors:"
     ]

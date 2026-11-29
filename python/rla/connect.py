@@ -20,7 +20,7 @@ and a via3 inside capm is `mimcc`, the MIM top plate's contact (capm to
 met4), not a met3-met4 via. A split row's pieces are named `<name>#<k>`.
 
 ponytail: SKY130 connections are the explicit drawing-layer list below
-(temporary). `rules/sky130A.json` "connects" holds Magic's connect section
+(temporary). LayoutRack's `pdk.rules().connects` holds Magic's connect section
 over Magic types (stacked contacts implicit in `*m1`, `allfets`, ...); turning
 it into drawing-layer rows needs its cif input rules, so it is not read here.
 """
@@ -32,8 +32,8 @@ from . import Cell, Shape, _call, _impl, flatten, region
 
 __all__ = ["SKY130", "SPLITS", "devices", "extract", "rows_of"]
 
-# Drawing layers of rla.sky130 that conduct where they touch. Temporary: until the
-# rule table maps Magic's connect section onto drawing layers.
+# Drawing layers of rla.sky130 that conduct where they touch. Temporary: until LayoutRack
+# maps Magic's connect section onto drawing layers.
 SKY130: list[list] = [
     ["poly", "li1", "licon1"], ["diff", "li1", "licon1"], ["tap", "li1", "licon1"],
     ["li1", "met1", "mcon"], ["met1", "met2", "via"], ["met2", "met3", "via2"],

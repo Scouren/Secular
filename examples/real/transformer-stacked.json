@@ -53,7 +53,7 @@
   },
   "lvs": {
     "match": true,
-    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-transformer-stacked-rhop6dxi/reference.spice has no elements and/or nodes.  Not checked.",
+    "final": "Verify:  cell /tmp/nix-shell.NIkMVs/rla-real-transformer-stacked-q18wgb65/reference.spice has no elements and/or nodes.  Not checked.",
     "mismatches": []
   },
   "tools": {

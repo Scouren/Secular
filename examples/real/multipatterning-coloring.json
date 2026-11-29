@@ -63,7 +63,7 @@
   },
   "lvs": {
     "match": true,
-    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-multipatterning-coloring-dyxdoktx/reference.spice has no elements and/or nodes.  Not checked.",
+    "final": "Verify:  cell /tmp/nix-shell.NIkMVs/rla-real-multipatterning-coloring-275lm1nv/reference.spice has no elements and/or nodes.  Not checked.",
     "mismatches": []
   },
   "tools": {

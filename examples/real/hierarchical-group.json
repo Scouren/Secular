@@ -32,21 +32,21 @@
       "expected": true,
       "actual": true,
       "passed": true,
-      "detail": "34 shapes, axis x = 3940 nm"
+      "detail": "32 shapes, axis x = 3940 nm"
     },
     {
       "name": "b2 is the mirror image of a1",
       "expected": true,
       "actual": true,
       "passed": true,
-      "detail": "17 shapes, axis x = 3940 nm"
+      "detail": "16 shapes, axis x = 3940 nm"
     },
     {
       "name": "b1 is the mirror image of a2",
       "expected": true,
       "actual": true,
       "passed": true,
-      "detail": "17 shapes, axis x = 3940 nm"
+      "detail": "16 shapes, axis x = 3940 nm"
     }
   ],
   "verified": true,

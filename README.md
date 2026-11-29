@@ -26,7 +26,9 @@ cell.require(mid(p.cx, q.cx) == axis.cx)                                      # 
 
 ## Quick start
 
-Needs [Nix](https://nixos.org) and the SKY130 PDK in `~/.volare` (from [volare](https://github.com/efabless/volare)).
+Needs [Nix](https://nixos.org), the SKY130 PDK in `~/.volare` (from [volare](https://github.com/efabless/volare)), and
+for `rla.sky130` a [LayoutRack](https://github.com/Scouren/LayoutRack) checkout beside this one, its extension built
+(`cd ../LayoutRack && nix develop -c zig build py`).
 
 ```sh
 nix develop -c zig build py          # build the Zig core into python/rla/_core.abi3.so (Zig 0.18.0-dev.1151)
@@ -37,7 +39,8 @@ PYTHONPATH=python python3 -c "import rla; print(rla.nm)"
 
 ## Examples
 
-Every snippet below was run against this tree; the comments show its output.
+Every snippet below was run against this tree, with `PYTHONPATH=python:../LayoutRack/python`; the comments
+show its output.
 
 ### Place by anchors
 
@@ -191,9 +194,11 @@ for tag, gap in [("min", s), ("tight", s - 10*nm)]:
 At the minimums the layout is clean; 10 nm tighter fails on exactly the rule that set the space. Leave
 out the li pad and Magic reports `li.6`: area rules count too.
 
-`rla` is switching to these calls; that's in progress. Its device generators will ask role questions
-like these instead of SKY130 rule ids, which is what makes them work on any PDK LayoutRack can read.
-Until the switch lands, `rla` reads `rules/sky130A.json`, generated from the same Magic tech file.
+`rla.sky130` is built on these calls. Every generator number is a role question like these
+(`rla.sky130.QUERIES`; `rule("li.5")` reads well at the call site, `answer("li.5")` gives its rule,
+file and line), its cut arrays are `cut_array`, its layers `pdk.layer`, and `rla.verify` runs
+DRC, extraction and LVS through `layoutrack.runs`. That is what will make them work on any PDK
+LayoutRack can read.
 
 ## 170 example circuits
 
@@ -220,8 +225,10 @@ LayoutRack ── layers, design rules, tool decks ─────┼──>  rl
 Magic, Netgen, KLayout ── the PDK's own checks ─────┘
 ```
 
-Once the switch to LayoutRack lands, `rla` keeps no PDK tables of its own (see
-[the LayoutRack example](#design-rules-layers-and-decks-from-layoutrack)).
+`rla` keeps no PDK tables of its own: rules, cut arrays, layers, decks and tool runs come from
+LayoutRack (see [the LayoutRack example](#design-rules-layers-and-decks-from-layoutrack)). LayoutRack
+is not on PyPI yet, so the `rla` wheel does not install it: `import rla` works without it, and
+`rla.sky130` raises an ImportError saying how to put a LayoutRack checkout on `PYTHONPATH`.
 
 ## Layout
 

@@ -52,7 +52,7 @@
   },
   "lvs": {
     "match": true,
-    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-coplanar-waveguide-3e8hsoq0/reference.spice has no elements and/or nodes.  Not checked.",
+    "final": "Verify:  cell /tmp/nix-shell.NIkMVs/rla-real-coplanar-waveguide-oreb3di7/reference.spice has no elements and/or nodes.  Not checked.",
     "mismatches": []
   },
   "tools": {

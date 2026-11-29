@@ -68,7 +68,7 @@
   },
   "lvs": {
     "match": true,
-    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-em-via-array-along-current-vnr8y1dr/reference.spice has no elements and/or nodes.  Not checked.",
+    "final": "Verify:  cell /tmp/nix-shell.NIkMVs/rla-real-em-via-array-along-current-6v_lb2yd/reference.spice has no elements and/or nodes.  Not checked.",
     "mismatches": []
   },
   "tools": {

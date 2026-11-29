@@ -46,7 +46,7 @@
   },
   "lvs": {
     "match": true,
-    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-inductor-octagonal-drcdiy9v/reference.spice has no elements and/or nodes.  Not checked.",
+    "final": "Verify:  cell /tmp/nix-shell.NIkMVs/rla-real-inductor-octagonal-8kyzfh28/reference.spice has no elements and/or nodes.  Not checked.",
     "mismatches": []
   },
   "tools": {

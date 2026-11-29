@@ -90,9 +90,9 @@
 <rect x="3826.0" y="3523.2" width="170.0" height="3010.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="15.1"><title>inv0/I1/S8 · li1</title></rect>
 <rect x="3396.0" y="6763.2" width="170.0" height="850.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="15.1"><title>inv0/I1/S17 · li1</title></rect>
 <rect x="3316.0" y="2568.2" width="760.0" height="710.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="15.1"><title>inv0/I4/S0 · li1</title></rect>
-<rect x="3316.0" y="2568.2" width="760.0" height="710.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="15.1"><title>inv0/I4/S7 · li1</title></rect>
+<rect x="3316.0" y="2568.2" width="760.0" height="710.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="15.1"><title>inv0/I4/S6 · li1</title></rect>
 <rect x="3316.0" y="10993.2" width="760.0" height="710.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="15.1"><title>inv0/I5/S0 · li1</title></rect>
-<rect x="3316.0" y="10993.2" width="760.0" height="710.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="15.1"><title>inv0/I5/S7 · li1</title></rect>
+<rect x="3316.0" y="10993.2" width="760.0" height="710.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="15.1"><title>inv0/I5/S6 · li1</title></rect>
 <rect x="6546.0" y="3523.2" width="170.0" height="7160.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="15.1"><title>inv1/S2 · li1</title></rect>
 <rect x="6116.0" y="6763.2" width="170.0" height="2300.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="15.1"><title>inv1/S3 · li1</title></rect>
 <rect x="6116.0" y="9293.2" width="170.0" height="2410.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="15.1"><title>inv1/S6 · li1</title></rect>
@@ -104,9 +104,9 @@
 <rect x="6546.0" y="3523.2" width="170.0" height="3010.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="15.1"><title>inv1/I1/S8 · li1</title></rect>
 <rect x="6116.0" y="6763.2" width="170.0" height="850.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="15.1"><title>inv1/I1/S17 · li1</title></rect>
 <rect x="6036.0" y="2568.2" width="760.0" height="710.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="15.1"><title>inv1/I4/S0 · li1</title></rect>
-<rect x="6036.0" y="2568.2" width="760.0" height="710.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="15.1"><title>inv1/I4/S7 · li1</title></rect>
+<rect x="6036.0" y="2568.2" width="760.0" height="710.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="15.1"><title>inv1/I4/S6 · li1</title></rect>
 <rect x="6036.0" y="10993.2" width="760.0" height="710.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="15.1"><title>inv1/I5/S0 · li1</title></rect>
-<rect x="6036.0" y="10993.2" width="760.0" height="710.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="15.1"><title>inv1/I5/S7 · li1</title></rect>
+<rect x="6036.0" y="10993.2" width="760.0" height="710.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="15.1"><title>inv1/I5/S6 · li1</title></rect>
 <rect x="3431.0" y="3018.2" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="15.1"><title>vdd0.stack.mcon.0.0 · mcon · VDD</title></rect>
 <rect x="3791.0" y="3018.2" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="15.1"><title>vdd0.stack.mcon.0.1 · mcon · VDD</title></rect>
 <rect x="3431.0" y="2658.2" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="15.1"><title>vdd0.stack.mcon.1.0 · mcon · VDD</title></rect>

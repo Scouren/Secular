@@ -38,7 +38,7 @@
   },
   "lvs": {
     "match": true,
-    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-end-of-line-spacing-ugeefx30/reference.spice has no elements and/or nodes.  Not checked.",
+    "final": "Verify:  cell /tmp/nix-shell.NIkMVs/rla-real-end-of-line-spacing-4e6al7sd/reference.spice has no elements and/or nodes.  Not checked.",
     "mismatches": []
   },
   "tools": {

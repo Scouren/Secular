@@ -51,7 +51,7 @@
   },
   "lvs": {
     "match": true,
-    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-arbitrary-polygon-59m4pmnv/reference.spice has no elements and/or nodes.  Not checked.",
+    "final": "Verify:  cell /tmp/nix-shell.NIkMVs/rla-real-arbitrary-polygon-dlgl0j7o/reference.spice has no elements and/or nodes.  Not checked.",
     "mismatches": []
   },
   "tools": {

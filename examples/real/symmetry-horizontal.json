@@ -19,14 +19,14 @@
       "expected": true,
       "actual": true,
       "passed": true,
-      "detail": "23 shapes, axis y = 0 nm"
+      "detail": "22 shapes, axis y = 0 nm"
     },
     {
       "name": "tap strip (self-symmetric) is the mirror image of axis",
       "expected": true,
       "actual": true,
       "passed": true,
-      "detail": "11 shapes, axis y = 0 nm"
+      "detail": "10 shapes, axis y = 0 nm"
     }
   ],
   "verified": true,

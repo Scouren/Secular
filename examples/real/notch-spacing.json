@@ -63,7 +63,7 @@
   },
   "lvs": {
     "match": true,
-    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-notch-spacing-v_yitb_d/reference.spice has no elements and/or nodes.  Not checked.",
+    "final": "Verify:  cell /tmp/nix-shell.NIkMVs/rla-real-notch-spacing-k_4v6azf/reference.spice has no elements and/or nodes.  Not checked.",
     "mismatches": []
   },
   "tools": {

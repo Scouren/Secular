@@ -80,7 +80,6 @@
       "t1                                         |t2 **Mismatch**",
       "n2                                         |n1 **Mismatch**",
       "n1                                         |n2 **Mismatch**",
-      "Cell pin lists for top and top altered to match.",
       "Final result: Top level cell failed pin matching.",
       "The following cells had property errors:"
     ]
