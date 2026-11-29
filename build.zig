@@ -3,7 +3,7 @@
 //! Cites: SpiceRack `build.zig` (the `py` step) and `lint/lint.zig` (the gate).
 //!
 //! Run inside the flake's shell: `nix develop -c zig build test|lint|py`
-//! (Zig 0.17.1, python3).
+//! (Zig 0.18.0-dev.1151, python3).
 //!
 //! Contents:
 //! - `pub fn build(b: *std.Build) void`

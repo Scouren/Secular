@@ -1,0 +1,256 @@
+name: Publish
+
+# Releasing a version is one click: Actions -> Publish -> Run workflow, pick
+# the bump (patch/minor/major or an explicit X.Y.Z). One run then:
+#   1. opens a pull request moving the version in build.zig.zon, the one
+#      place it is written (the wheel and the sdist take it from there);
+#   2. runs the fast tests (test.yaml's `test` job) on that branch;
+#   3. merges the pull request only if they passed;
+#   4. at the merge commit, builds the sdist and a wheel per platform, smoke-
+#      tests each wheel installed, and creates the tag and the GitHub release;
+#   5. uploads the same files to PyPI.
+# It all happens in this run because a merge made with the run's own token
+# starts no other workflow. A version bump merged by hand does not publish.
+#
+# One-time setup:
+#   - PyPI: a trusted publisher (a "pending publisher" until the first
+#     upload) for project "rla": owner Scouren, repository Secular,
+#     workflow publish.yaml, environment pypi.
+#   - GitHub: an environment named "pypi" whose branch policy admits main,
+#     and "Allow GitHub Actions to create and approve pull requests" in the
+#     repository's Actions settings; if main is protected, the workflow's
+#     token allowed to merge.
+#   - Wheels: Linux x86_64 and macOS arm64; other platforms build from the
+#     sdist, with Zig.
+
+"on":
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: patch, minor, major, or an explicit X.Y.Z
+        required: true
+        default: patch
+
+permissions: {}
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      version: ${{ steps.bump.outputs.version }}
+      branch: ${{ steps.pr.outputs.branch }}
+      pr: ${{ steps.pr.outputs.pr }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Refuses a version that does not move forward, and one whose tag exists.
+      - name: Bump build.zig.zon
+        id: bump
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          python3 - "$BUMP" >> "$GITHUB_OUTPUT" <<'EOF'
+          import re, sys
+          how = sys.argv[1]
+          text = open("build.zig.zon").read()
+          line = re.compile(r'(\.version\s*=\s*")(\d+)\.(\d+)\.(\d+)(")')
+          m = line.search(text) or sys.exit('build.zig.zon has no .version = "X.Y.Z"')
+          old = tuple(int(g) for g in m.group(2, 3, 4))
+          major, minor, patch = old
+          new = {"major": f"{major + 1}.0.0", "minor": f"{major}.{minor + 1}.0", "patch": f"{major}.{minor}.{patch + 1}"}.get(how, how)
+          n = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", new)
+          if not n or tuple(map(int, n.groups())) <= old:
+              sys.exit(f"{how!r} is not patch, minor, major or an X.Y.Z above {major}.{minor}.{patch}")
+          open("build.zig.zon", "w").write(line.sub(rf"\g<1>{new}\g<5>", text, count=1))
+          print(f"version={new}")
+          EOF
+          v=$(sed -n 's/^version=//p' "$GITHUB_OUTPUT" | tail -1)
+          if git ls-remote --exit-code --tags origin "refs/tags/v$v" >/dev/null; then
+            echo "v$v is already a tag of this repository; give a version above every tag as the bump" >&2
+            exit 1
+          fi
+
+      - name: Open the release pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          branch="release/v$VERSION"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -am "release: v$VERSION"
+          git push origin "$branch"
+          url=$(gh pr create --base main --head "$branch" --title "release: v$VERSION" \
+            --body "Moves the version to $VERSION. The Publish run that opened this tests it, merges it, and releases v$VERSION to GitHub and PyPI.")
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          echo "pr=${url##*/}" >> "$GITHUB_OUTPUT"
+
+  # The `test` job of test.yaml, on the release branch.
+  test:
+    needs: bump
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.bump.outputs.branch }}
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@9383ce2bf08796b65508822f5982f49151badc4e # main
+
+      - name: Tests
+        run: |
+          nix develop --command sh -c '
+            zig build test py &&
+            PYTHONPATH=python python3 -m unittest discover -s tests &&
+            RLA_CORE=ref PYTHONPATH=python python3 -m unittest discover -s tests'
+
+  merge:
+    needs: [bump, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      sha: ${{ steps.merge.outputs.sha }}
+    steps:
+      - name: Merge the tested release pull request
+        id: merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ needs.bump.outputs.pr }}
+        run: |
+          gh pr merge "$PR" -R "$GITHUB_REPOSITORY" --merge --delete-branch
+          sha=$(gh pr view "$PR" -R "$GITHUB_REPOSITORY" --json mergeCommit -q .mergeCommit.oid)
+          [ -n "$sha" ] || { echo "::error::pull request $PR has no merge commit"; exit 1; }
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+  # One wheel per platform: the extension is abi3, so it serves CPython 3.10
+  # and later. Zig from setup-zig, not nix, so macOS needs no Nix install;
+  # the version is the flake's.
+  wheels:
+    needs: merge
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.merge.outputs.sha }}
+
+      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
+        with:
+          version: 0.18.0-dev.1151+8dfb7a7cc
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.10"
+
+      - name: Build the wheel
+        run: python -m pip wheel . -w dist --no-deps
+
+      - name: Check the platform tag
+        run: |
+          ls dist
+          if [ "$RUNNER_OS" = Linux ]; then ls dist/*-manylinux_2_28_x86_64.whl; else ls dist/*-macosx_11_0_arm64.whl; fi
+
+      # From outside the checkout, so `import rla` finds the installed wheel.
+      - name: Smoke-test the installed wheel
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install dist/*.whl
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/venv/bin/python" -c 'import rla; from rla.sky130 import NmosTile; print(rla.__file__)'
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheel-${{ matrix.os }}
+          path: dist/*.whl
+          if-no-files-found: error
+
+  sdist:
+    needs: merge
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.merge.outputs.sha }}
+
+      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
+        with:
+          version: 0.18.0-dev.1151+8dfb7a7cc
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.10"
+
+      # The backend's own PEP 517 hook: what `python -m build --sdist` calls.
+      - name: Build the sdist
+        run: |
+          mkdir dist
+          python -c "import sys; sys.path.insert(0, 'scripts'); import wheel_backend; print(wheel_backend.build_sdist('dist'))"
+
+      - name: The sdist builds a wheel
+        run: python -m pip wheel dist/*.tar.gz -w "$RUNNER_TEMP/from-sdist" --no-deps
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sdist
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  # The tag and the GitHub release, on the commit that was built.
+  release:
+    needs: [bump, merge, wheels, sdist]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create the tag and the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ needs.bump.outputs.version }}
+          SHA: ${{ needs.merge.outputs.sha }}
+        run: |
+          ls dist
+          gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$SHA" --generate-notes dist/*
+
+  pypi:
+    needs: release
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/rla/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

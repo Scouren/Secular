@@ -2,7 +2,7 @@
     .name = .rla,
     .version = "0.1.0",
     .fingerprint = 0x5bc91049cccdfa78,
-    .minimum_zig_version = "0.17.1",
+    .minimum_zig_version = "0.18.0-dev.1151+8dfb7a7cc",
     .dependencies = .{},
     .paths = .{ "build.zig", "build.zig.zon", "src", "lint", "python" },
 }

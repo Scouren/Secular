@@ -101,25 +101,15 @@ QUERIES = {
     ("met3.6", ""): ("area", ("metal3",), {}),
 }
 # Lookups whose role query does not (yet) give rla's value: one expectedFailure each.
-GAPS = {  # each in the shape LayoutRack committed to (layoutrack-b2, 2026-11-29)
-    ("licon.5b", ""): "needs derived role `tap_contact` (licon on tap: Magic nsc/psc); then "
-                      "space(tap_contact, ndiff) = 60 from sky130A.tech:4322",
-    ("poly.6", ""): "space(a, b) must also read edge_rule (Magic edge4way) checks; then "
-                    "space(ptap, gate) = 300 from sky130A.tech:4615 (approximated if not a pure spacing)",
-    ("licon.5a", "ndic"): "enclose(..., device='diode') must select the diode-contact statement "
-                          "(sky130A.tech:4317), not the diffusion one (4312)",
-    ("licon.5c", "ndic"): "enclose(..., sides='one', device='diode') must select the diode-contact "
-                          "statement (sky130A.tech:4332), not the diffusion one (4327)",
-}
-# rla constants no Magic deck states. LayoutRack will answer them from the PDK's other files
-# (KLayout deck, tech LEF, or its documented rule table: Answer.source_kind); until then, one
-# expectedFailure each, asserting rla's value.
+GAPS: dict = {}  # all closed by LayoutRack's query batch (2026-11-29)
+# rla constants no Magic deck states: LayoutRack answers them from the PDK's other files
+# (Answer.source_kind: "klayout", "lef", or "documented" = SkyWater's published rule table).
 MISSING = {
     "URPM_MIN": ("width", ("urpm",), {}),
     "VAR_NWELL": ("enclose", ("nwell", "varactor"), {"device": "varactor"}),
-    "NWELL_OUT": ("enclose", ("nwell", "dnwell"), {}),
-    "NWELL_IN": ("extend", ("nwell", "dnwell"), {}),   # the n-well ring over the deep n-well, inward
-    "NPC_PC": ("enclose", ("npc", "contact"), {}),
+    "NWELL_OUT": ("enclose", ("nwell", "dnwell"), {}),   # nwell.5 (documented)
+    "NWELL_IN": ("extend", ("nwell", "dnwell"), {}),     # nwell.6: n-well ring over the deep n-well, inward
+    "NPC_PC": ("enclose", ("npc", "poly_contact"), {}),  # licon.15 (documented)
     "TAP_GATE": ("space", ("tap_contact", "gate"), {"device": "varactor"}),  # licon.10: nsc to varactor gate, 250
 }
 CUT_ROLES = {"CONT": "contact", "MCON": "via0", "VIA1": "via1", "VIA2": "via2", "VIA3": "via3", "VIA4": "via4"}
@@ -219,9 +209,15 @@ class Rules(unittest.TestCase):
             with self.subTest(rule=rid, where=where, query=QUERIES[(rid, where)]):
                 self.check(rid, where)
 
-    def test_missing_constants_exist(self):
-        for const in MISSING:
-            self.assertIsInstance(getattr(S, const, None), int, const)
+    def test_no_magic_statement(self):
+        """rla's constants that no Magic deck states, answered from the PDK's other files."""
+        for const, (method, roles, kw) in MISSING.items():
+            with self.subTest(const=const, query=(method, roles, kw)):
+                answer = ask(method, roles, kw)
+                self.assertIsNotNone(answer, f"{method}{roles} {kw}: None")
+                self.assertEqual(answer.nm, getattr(S, const))
+                self.assertTrue(answer.rule_id and answer.file)
+                self.assertIn(answer.source_kind, ("primary", "klayout", "lef", "documented"))
 
 
 def _gap(key, why):
@@ -230,22 +226,6 @@ def _gap(key, why):
         self.check(*key)
     test.__doc__ = f"{key[0]}: {why}"
     return test
-
-
-def _missing(const, query):
-    @unittest.expectedFailure
-    def test(self):
-        method, roles, kw = query
-        answer = ask(method, roles, kw)
-        self.assertIsNotNone(answer, f"{method}{roles} {kw}: None")
-        self.assertEqual(answer.nm, getattr(S, const))
-        self.assertTrue(answer.rule_id and answer.file)
-    test.__doc__ = f"{const}: {query} must answer rla's {const}, citing a PDK file"
-    return test
-
-
-for _const, _query in MISSING.items():
-    setattr(Rules, f"test_gap_{_const.lower()}", _missing(_const, _query))
 
 
 for _key, _why in GAPS.items():

@@ -25,7 +25,7 @@ os.environ.setdefault("PDK_ROOT", os.path.expanduser("~/.volare"))
 
 import rla  # noqa: E402
 from rla import verify as V  # noqa: E402
-from rla.sky130 import SKY130  # noqa: E402
+from rla.sky130 import PDK_GDS, SKY130  # noqa: E402
 from real_common import meets  # noqa: E402
 
 try:
@@ -58,7 +58,12 @@ class Predicates(unittest.TestCase):
         for rid, r in REAL.items():
             with self.subTest(case=rid):
                 self.assertLessEqual({"title", "about", "build", "show", "expect", "predicates"}, set(r))
-                cell, _, _ = r["build"](rla.Library(SKY130), None)
+                try:
+                    cell, _, _ = r["build"](rla.Library(SKY130), None)
+                except FileNotFoundError:   # a PDK cell (BJT, MOM cap), read from sky130_fd_pr.gds
+                    if os.path.isfile(os.path.join(os.environ["PDK_ROOT"], PDK_GDS)):
+                        raise
+                    self.skipTest("sky130_fd_pr.gds not installed")
                 preds = r["predicates"](cell)
                 self.assertTrue(preds)
                 self.assertEqual([q["name"] for q in preds if not q["passed"]], [], preds)

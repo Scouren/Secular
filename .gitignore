@@ -5,3 +5,6 @@ __pycache__/
 .ruff_cache/
 result
 result-*
+docs/book/
+docs/book-src/
+dist/

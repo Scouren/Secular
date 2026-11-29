@@ -1,5 +1,5 @@
 {
-  description = "rla: relative layout on a Zig core (Zig 0.17.1, CPython extension)";
+  description = "rla: relative layout on a Zig core (Zig 0.18.0-dev, CPython extension)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
@@ -19,7 +19,8 @@
       system:
       let
         pkgs = nixpkgs.legacyPackages.${system};
-        zig = zig-overlay.packages.${system}."0.17.1";
+        # Schemify's and SpiceRack's Zig, 0.18.0-dev.1151 (build.zig.zon minimum_zig_version).
+        zig = zig-overlay.packages.${system}."master-2026-11-14";
       in
       {
         devShells = rec {

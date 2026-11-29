@@ -1,0 +1,11 @@
+# The wheel and sdist are built by scripts/wheel_backend.py: `zig build py` plus a zip.
+# Zig 0.18.0-dev.1151 must be on PATH. Version comes from build.zig.zon.
+[build-system]
+requires = []
+build-backend = "wheel_backend"
+backend-path = ["scripts"]
+
+[project]
+name = "rla"
+requires-python = ">=3.10"
+dynamic = ["version"]

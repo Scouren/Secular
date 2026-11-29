@@ -1,0 +1,114 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  # The open_pdks revision of the local sky130A (~/.volare/sky130A/SOURCES).
+  OPEN_PDKS: fa87f8f4bbcc7255b6f0c0fb506960f531ae2392
+
+jobs:
+  # No PDK, no siblings: the sign-off tests skip, everything else runs, on
+  # both cores.
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@9383ce2bf08796b65508822f5982f49151badc4e # main
+
+      - name: Zig tests, lint, catalogue check, extension
+        run: nix develop --command zig build test py
+
+      - name: Python tests
+        run: nix develop --command sh -c 'PYTHONPATH=python python3 -m unittest discover -s tests'
+
+      - name: Python tests, reference core
+        run: nix develop --command sh -c 'RLA_CORE=ref PYTHONPATH=python python3 -m unittest discover -s tests'
+
+  # The full suite with sky130A, SpiceRack, LayoutRack, Magic, Netgen and
+  # KLayout. Checkouts sit side by side, as the tests expect ../SpiceRack and
+  # ../LayoutRack.
+  signoff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: Secular
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Scouren/SPRack
+          path: SpiceRack
+
+      # An empty repository has no HEAD to check out: skip it, and its tests skip.
+      - name: Has LayoutRack a default branch?
+        id: layoutrack
+        run: |
+          if [ -n "$(git ls-remote https://github.com/Scouren/LayoutRack HEAD)" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Scouren/LayoutRack has no default branch yet: not checked out, its tests skip"
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.layoutrack.outputs.present == 'true'
+        with:
+          repository: Scouren/LayoutRack
+          path: LayoutRack
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@9383ce2bf08796b65508822f5982f49151badc4e # main
+
+      # volare's default root, ~/.volare, is where the tests look.
+      - name: Cache sky130A
+        id: pdk
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.volare
+          key: volare-sky130-${{ env.OPEN_PDKS }}
+
+      - name: Install sky130A
+        if: steps.pdk.outputs.cache-hit != 'true'
+        run: pipx run volare enable --pdk sky130 "$OPEN_PDKS"
+
+      - name: Build SpiceRack's extension
+        working-directory: SpiceRack
+        run: nix develop .#ci --command zig build py
+
+      - name: Build LayoutRack's extension
+        if: steps.layoutrack.outputs.present == 'true'
+        working-directory: LayoutRack
+        run: nix develop --command zig build py
+
+      - name: Build rla's extension
+        working-directory: Secular
+        run: nix develop --command zig build py
+
+      - name: Full suite
+        working-directory: Secular
+        shell: bash
+        run: |
+          PDK_ROOT=$HOME/.volare nix develop .#check --command sh -c \
+            'PYTHONPATH=python python3 -m unittest discover -s tests' 2>&1 | tee "$RUNNER_TEMP/unittest.log"
+
+      # The expected-failure count is LayoutRack's open gaps: when it drops,
+      # a LayoutRack fix landed (tests/test_layoutrack_contract.py).
+      - name: Summary
+        if: always()
+        run: |
+          { echo '### Sign-off suite'; echo '```'
+            grep -E '^(Ran [0-9]+ tests|OK|FAILED)' "$RUNNER_TEMP/unittest.log" || echo 'no unittest result'
+            echo '```'; } >> "$GITHUB_STEP_SUMMARY"

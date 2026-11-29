@@ -22,14 +22,14 @@ cell.require(mid(p.cx, q.cx) == axis.cx)                                      # 
 - **The upstream model still works.** Substrate 2's eager style (`align`, `transform`, tiling) is
   unchanged. Relations are an extra path, solved exactly by the Zig core.
 - **Checked by the PDK's own tools.** `rla.verify` runs Magic DRC and Netgen LVS, with the PDK's decks
-  from [LayoutRack](../LayoutRack) and reference netlists from [SpiceRack](../SpiceRack).
+  from [LayoutRack](https://github.com/Scouren/LayoutRack) and reference netlists from [SpiceRack](https://github.com/Scouren/SPRack).
 
 ## Quick start
 
 Needs [Nix](https://nixos.org) and the SKY130 PDK in `~/.volare` (from [volare](https://github.com/efabless/volare)).
 
 ```sh
-nix develop -c zig build py          # build the Zig core into python/rla/_core.abi3.so (Zig 0.17.1)
+nix develop -c zig build py          # build the Zig core into python/rla/_core.abi3.so (Zig 0.18.0-dev.1151)
 PYTHONPATH=python python3 -c "import rla; print(rla.nm)"
 ```
 
@@ -116,7 +116,7 @@ print(sorted(nmos.bundle))                            # ['b', 'g', 'sd']  ports,
 
 ### Design rules, layers and decks from LayoutRack
 
-[LayoutRack](../LayoutRack) reads the PDK's own decks and answers in PDK-neutral terms. It takes
+[LayoutRack](https://github.com/Scouren/LayoutRack) reads the PDK's own decks and answers in PDK-neutral terms. It takes
 questions by kind and layer *role*, never by foundry rule id. Every answer says which rule it came
 from. Run this with `PYTHONPATH=../LayoutRack/python`:
 
@@ -257,5 +257,5 @@ nix develop -c zig build examples                    # regenerate examples/EXAMP
 ## License
 
 Secular has no license yet. The SKY130 device generators are ported from
-[UC Berkeley Substrate 2](https://github.com/ucb-substrate/substrate2), BSD 3-Clause:
-[`third_party/substrate2/LICENSE`](third_party/substrate2/LICENSE).
+[UC Berkeley Substrate 2](https://github.com/ucb-substrate/substrate2) (BSD 3-Clause); its notice is at
+the top of [`python/rla/sky130.py`](python/rla/sky130.py).
