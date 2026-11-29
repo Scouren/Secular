@@ -24,6 +24,7 @@ import importlib
 import json
 import math
 import os
+import re
 import sys
 from fractions import Fraction as F
 from typing import Any, Iterable
@@ -38,7 +39,7 @@ __all__ = [
     "Length", "nm", "um", "Lin", "Point", "Vec", "vec", "mid", "affine",
     "Rect", "Polygon", "Path", "Transform", "Shape", "Group", "Instance", "Cell", "Bundle",
     "Span", "Port", "Constraint", "Check", "Either", "Solution", "Registry", "Library", "block", "layout", "Io", "In", "Out", "InOut",
-    "flatten", "solve_rows", "gds_bytes", "svg_text", "svg_sketch", "write_svg",
+    "flatten", "solve_rows", "gds_bytes", "svg_text", "write_svg",
     # rla.route (plan 12), re-exported
     "E", "N", "W", "S", "H", "V", "Leg", "Via", "ViaSpec", "Tracks", "Route", "Box", "Ring",
     "route_rows", "meander", "within", "L", "Z", "U", "spacing", "differential", "star_only",
@@ -1402,69 +1403,23 @@ def _net_color(net: str) -> str:
     return _NET_PALETTE[sum(map(ord, net)) % len(_NET_PALETTE)]
 
 
-def svg_text(rows: list[dict], tech, title: str = "") -> str:
-    """A resolved drawing of flat rows, coloured by layer."""
-    if not rows:
-        return '<svg xmlns="http://www.w3.org/2000/svg"/>\n'
-    boxes = []
-    for r in rows:
-        if r["kind"] == "rect":
-            boxes.append(r["box"])
-        else:
-            h = r.get("width", 0) / 2
-            xs, ys = [p[0] for p in r["points"]], [p[1] for p in r["points"]]
-            boxes.append([min(xs) - h, min(ys) - h, max(xs) + h, max(ys) + h])
-    l, b = min(x[0] for x in boxes), min(x[1] for x in boxes)
-    r_, t = max(x[2] for x in boxes), max(x[3] for x in boxes)
-    pad = max(r_ - l, t - b) / 20 or 1
-    l, b, r_, t = l - pad, b - pad, r_ + pad, t + pad
-    stroke = max(r_ - l, t - b) / 400
-    font = max(r_ - l, t - b) / 40
-
-    def P(x, y):
-        return f"{x - l:g},{t - y:g}"
-
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {r_ - l:g} {t - b:g}" width="720" role="img" aria-label="{title}">',
-           '<rect width="100%" height="100%" fill="#f8fafc"/>']
-    for row in sorted(rows, key=lambda r: tech.order.get(r["layer"], 0)):
-        c = _LABEL_COLORS.get(row.get("label")) or tech.colors.get(row["layer"], "#5c7387")
-        if row["kind"] == "path" and row.get("net"):
-            c = _net_color(row["net"])
-        tip = f'<title>{row["name"]} / {row["layer"]}{" / " + row["net"] if row.get("net") else ""}</title>'
-        if row["kind"] == "rect":
-            x0, y0, x1, y1 = row["box"]
-            out.append(f'<rect x="{x0 - l:g}" y="{t - y1:g}" width="{x1 - x0:g}" height="{y1 - y0:g}" fill="{c}" '
-                       f'fill-opacity=".3" stroke="{c}" stroke-width="{stroke:g}">{tip}</rect>')
-            text = row.get("label") or row["name"].rsplit("/", 1)[-1].split(".")[0]
-            if min(x1 - x0, y1 - y0) >= 1.7 * font and len(text) * font * 0.55 < x1 - x0:
-                out.append(f'<text x="{(x0 + x1) / 2 - l:g}" y="{t - (y0 + y1) / 2:g}" font-size="{font:g}" '
-                           f'font-family="sans-serif" text-anchor="middle" dominant-baseline="central" '
-                           f'fill="#18243a">{text}</text>')
-        elif row["kind"] == "polygon":
-            pts = " ".join(P(x, y) for x, y in row["points"])
-            out.append(f'<polygon points="{pts}" fill="{c}" fill-opacity=".3" stroke="{c}" stroke-width="{stroke:g}">{tip}</polygon>')
-        else:
-            pts = " ".join(P(x, y) for x, y in row["points"])
-            out.append(f'<polyline points="{pts}" stroke="{c}" stroke-opacity=".6" stroke-width="{row["width"]:g}" '
-                       f'fill="none" stroke-linecap="square" stroke-linejoin="miter">{tip}</polyline>')
-    out.append("</svg>")
-    return "\n".join(out) + "\n"
-
-
 def _row_box(r):
     if r["kind"] == "rect":
         return r["box"]
+    if r["kind"] == "polygon":
+        xs, ys = [p[0] for p in r["points"]], [p[1] for p in r["points"]]
+        return [min(xs), min(ys), max(xs), max(ys)]
     h = r.get("width", 0) / 2
     xs, ys = [p[0] for p in r["points"]], [p[1] for p in r["points"]]
     return [min(xs) - h, min(ys) - h, max(xs) + h, max(ys) + h]
 
 
-def _merge_outlines(rows: list[dict], style: dict) -> list[dict]:
+def _merge_outlines(rows: list[dict], view: dict) -> list[dict]:
     """Outline layers (wells) drawn as the mask sees them: one outline per merged
     region, not one per tile that drew a piece of it."""
     from . import region
-    out = [r for r in rows if style.get(r["layer"]) != "outline" or r["kind"] == "path"]
-    for layer in sorted({r["layer"] for r in rows if style.get(r["layer"]) == "outline" and r["kind"] != "path"}):
+    out = [r for r in rows if view.get(r["layer"]) != "outline" or r["kind"] == "path"]
+    for layer in sorted({r["layer"] for r in rows if view.get(r["layer"]) == "outline" and r["kind"] != "path"}):
         merged = region.native("union", [r for r in rows if r["layer"] == layer and r["kind"] != "path"])
         for k, rings in enumerate(merged["polygons"]):
             out += [{"name": f"{layer}.{k}.{j}", "layer": layer, "kind": "polygon", "points": ring}
@@ -1472,125 +1427,184 @@ def _merge_outlines(rows: list[dict], style: dict) -> list[dict]:
     return out
 
 
-def svg_sketch(rows: list[dict], tech, title: str = "", *, style: dict | None = None,
-               pins: dict | None = None) -> str:
-    """A hand-drawn (Excalidraw-like) drawing of flat rows: wobbly double
-    strokes, hachure fills, handwritten labels. Deterministic: the wobble of
-    each shape is seeded by its name.
+_FONT = "Inter, 'Helvetica Neue', Arial, sans-serif"
+_UNIT = re.compile(r"(?:^|/)unit\.([A-Za-z0-9]+)\.")  # a matched unit instance: unit.<label>.<row>.<col>
 
-    `style` maps a layer to "hide", "outline" (no fill: wells, boundaries) or
-    "cut" (small solid square: contacts, vias), for real device layouts
-    (`tech.sketch`). With a style, only unit labels, nets and `pins`
-    (name -> (l, b, r, t)) are written; generated shape names never are.
 
-    ponytail: hachure is clipped with SVG clipPath, not computed; fine for docs.
-    """
-    import random
-    import zlib
-    if style:
-        rows = _merge_outlines([r for r in rows if style.get(r["layer"]) != "hide"], style)
+def _label(row) -> str | None:
+    """A shape's unit label: its own `label`, or its unit instance's."""
+    if row.get("label"):
+        return row["label"]
+    m = _UNIT.search(row["name"])
+    return m.group(1) if m else None
+
+
+def _nice(span: float) -> float:
+    """A round scale-bar length (1, 2 or 5 × 10^k) near a fifth of `span`."""
+    target = span / 5
+    k = 10 ** math.floor(math.log10(target))
+    return max((m * k for m in (1, 2, 5)), key=lambda v: -abs(v - target) if v <= target * 1.6 else -1e18)
+
+
+def svg_text(rows: list[dict], tech, title: str = "", *, view: dict | None = None,
+             pins: dict | None = None) -> str:
+    """A clean, to-scale drawing of flat rows, for reading a layout at a glance.
+
+    Layers stack in `tech.order`, each with its colour from `tech.colors`; metals are
+    hatched in alternating directions so overlaps stay readable. `view` maps a layer
+    to "hide" (implants, markers), "outline" (wells: dashed, merged) or "cut"
+    (contacts, vias: small dark squares); default `tech.view`. Unit labels (A, B, …)
+    tint their shapes. `pins` (name -> (l, b, r, t)) are labelled where they don't
+    collide: straps at their left end, columns above, small pads on top. A legend of
+    the drawn layers and a scale bar sit under the drawing; hover a shape for its
+    name, layer and net. A matched unit (an instance named `unit.<label>.…`) has its
+    diffusion tinted by its label, with the label on it."""
+    view = getattr(tech, "view", {}) if view is None else view
+    rows = _merge_outlines([r for r in rows if view.get(r["layer"]) != "hide"], view)
     if not rows:
         return '<svg xmlns="http://www.w3.org/2000/svg"/>\n'
-    uid = f"{zlib.crc32(title.encode()):x}"  # clip ids unique per drawing, so several can share a page
     boxes = [_row_box(r) for r in rows]
     l, b = min(x[0] for x in boxes), min(x[1] for x in boxes)
     r_, t = max(x[2] for x in boxes), max(x[3] for x in boxes)
     size = max(r_ - l, t - b) or 1
-    pad = size / 16
-    l, b, r_, t = l - pad, b - pad, r_ + pad, t + pad
-    size = max(r_ - l, t - b)
-    stroke, font = size / 320, size / 36
-    rough = size / 260  # endpoint jitter
+    font = size / 42
+    stroke = size / 900
 
-    def X(x): return x - l
-    def Y(y): return t - y
+    # Pin labels: place each, nudging off earlier labels; the canvas grows to hold them.
+    def text_box(x, y, s, anchor):
+        w = len(s) * font * 0.62
+        x0 = {"end": x - w, "middle": x - w / 2}.get(anchor, x)
+        return (x0, y - font * 0.6, x0 + w, y + font * 0.6)
 
-    def line(rng, x0, y0, x1, y1, color, width, opacity=1.0):
-        """Two passes of a slightly bowed cubic, as Excalidraw draws an edge."""
-        out = []
-        n = math.hypot(x1 - x0, y1 - y0) or 1
-        px, py = -(y1 - y0) / n, (x1 - x0) / n
-        bow = min(n / 40, rough * 3)
-        for _ in range(2):
-            j = lambda: rng.uniform(-rough, rough)
-            a, c = rng.uniform(-bow, bow), rng.uniform(-bow, bow)
-            sx, sy, ex, ey = x0 + j(), y0 + j(), x1 + j(), y1 + j()
-            c1 = (sx + (ex - sx) / 3 + px * a, sy + (ey - sy) / 3 + py * a)
-            c2 = (sx + 2 * (ex - sx) / 3 + px * c, sy + 2 * (ey - sy) / 3 + py * c)
-            out.append(f'<path d="M{X(sx):.1f} {Y(sy):.1f} C{X(c1[0]):.1f} {Y(c1[1]):.1f} '
-                       f'{X(c2[0]):.1f} {Y(c2[1]):.1f} {X(ex):.1f} {Y(ey):.1f}" stroke="{color}" '
-                       f'stroke-width="{width:.2f}" stroke-opacity="{opacity}" fill="none" stroke-linecap="round"/>')
-        return out
+    def hits(a, c):
+        return a[0] < c[2] and c[0] < a[2] and a[1] < c[3] and c[1] < a[3]
 
-    def hachure(i, outline_pts, bb, color, rng):
-        """Parallel strokes at -41°, clipped to the outline."""
-        gap = max(size / 90, min(bb[2] - bb[0], bb[3] - bb[1]) / 9)
-        pts = " ".join(f"{X(x):.1f},{Y(y):.1f}" for x, y in outline_pts)
-        out = [f'<clipPath id="h{uid}-{i}"><polygon points="{pts}"/></clipPath><g clip-path="url(#h{uid}-{i})">']
-        k = math.tan(math.radians(41))
-        x = bb[0] - (bb[3] - bb[1]) / k
-        while x < bb[2]:
-            out += line(rng, x, bb[1], x + (bb[3] - bb[1]) / k, bb[3], color, stroke * 0.7, 0.55)[:1]
-            x += gap
-        return out + ["</g>"]
-
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {r_ - l:.1f} {t - b:.1f}" width="720" '
-           f'role="img" aria-label="{title}">', '<rect width="100%" height="100%" fill="#fdfcf8"/>']
-    for i, row in enumerate(sorted(rows, key=lambda r: tech.order.get(r["layer"], 0))):
-        rng = random.Random(zlib.crc32(row["name"].encode()))
-        c = _LABEL_COLORS.get(row.get("label")) or tech.colors.get(row["layer"], "#5c7387")
-        if row["kind"] == "path" and row.get("net"):
-            c = _net_color(row["net"])
-        out.append(f'<g><title>{row["name"]} / {row["layer"]}{" / " + row["net"] if row.get("net") else ""}</title>')
-        if row["kind"] == "path":
-            pts = row["points"]
-            for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-                out += line(rng, x0, y0, x1, y1, c, row["width"] * 0.85, 0.45)[:1]
-                out += line(rng, x0, y0, x1, y1, c, stroke, 0.9)
+    placed, labels = [], []
+    for name, (pl, pb, pr, pt) in sorted((pins or {}).items(), key=lambda kv: (-kv[1][3], kv[1][0])):
+        w, h, gap = pr - pl, pt - pb, font * 0.5
+        cy, cx = (pb + pt) / 2, (pl + pr) / 2
+        if w >= 3 * h:   # a strap: at its left end, outside
+            tries = [(pl - gap, cy, "end"), (pr + gap, cy, "start")]
+        elif h >= 3 * w:  # a column: above it, then below
+            tries = [(cx, pt + gap + font * 0.5, "middle"), (cx, pb - gap - font * 0.5, "middle")]
         else:
-            if row["kind"] == "rect":
-                x0, y0, x1, y1 = row["box"]
-                poly = [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)]
-            else:
-                poly = [tuple(p) for p in row["points"]]
-                if poly[0] != poly[-1]:
-                    poly.append(poly[0])
-            bb = _row_box(row)
-            mode = (style or {}).get(row["layer"])
-            if mode == "cut":
-                out.append(f'<rect x="{X(bb[0]):.1f}" y="{Y(bb[3]):.1f}" width="{bb[2] - bb[0]:.1f}" '
-                           f'height="{bb[3] - bb[1]:.1f}" fill="{c}" fill-opacity=".85"/></g>')
-                continue
-            marker = mode == "outline" or (style is None and row["layer"] in ("prBoundary", "rla.keepout", "nwell", "dnwell"))
-            if not marker:
-                out += hachure(i, poly, bb, c, rng)
-            for (a0, a1), (b0, b1) in zip(poly, poly[1:]):
-                out += line(rng, a0, a1, b0, b1, c, stroke * (0.8 if marker else 1.2), 0.6 if marker else 1.0)
-            if style is not None:
-                text = row.get("label") or row.get("net") or ""
-            else:
-                text = row.get("label") or row["name"].rsplit("/", 1)[-1].split(".")[0]
-            w, h = bb[2] - bb[0], bb[3] - bb[1]
-            if text and row["kind"] == "rect" and min(w, h) >= 1.6 * font and len(text) * font * 0.55 < w:
-                out.append(f'<text x="{X((bb[0] + bb[2]) / 2):.1f}" y="{Y((bb[1] + bb[3]) / 2):.1f}" '
-                           f'font-size="{font:.1f}" font-family="Virgil, Excalifont, \'Comic Sans MS\', '
-                           f'\'Segoe Print\', cursive" text-anchor="middle" dominant-baseline="central" '
-                           f'fill="#1e1e1e">{text}</text>')
-        out.append("</g>")
-    for name, (pl, pb, pr, pt) in (pins or {}).items():
-        out.append(f'<text x="{X((pl + pr) / 2):.1f}" y="{Y((pb + pt) / 2):.1f}" font-size="{font * 1.15:.1f}" '
-                   f'font-family="Virgil, Excalifont, \'Comic Sans MS\', cursive" text-anchor="middle" '
-                   f'dominant-baseline="central" fill="#1e1e1e" stroke="#fdfcf8" stroke-width="{font / 10:.1f}" '
+            tries = [(cx, cy, "middle"), (cx, pt + gap + font * 0.5, "middle")]
+        tries += [(x, y + d * font * 1.3, a) for d in (1, -1, 2, -2, 3, -3) for x, y, a in tries[:1]]
+        for x, y, a in tries:
+            box = text_box(x, y, name, a)
+            if not any(hits(box, p) for p in placed):
+                break
+        placed.append(box)
+        labels.append((x, y, a, name))
+        l, b, r_, t = min(l, box[0]), min(b, box[1]), max(r_, box[2]), max(t, box[3])
+
+    shown = sorted({r["layer"] for r in rows}, key=lambda k: tech.order.get(k, 0))
+    layers = [k for k in shown if view.get(k) != "cut"] + (["contact / via"] if any(view.get(k) == "cut" for k in shown) else [])
+    pad = font
+    l, r_, t = l - pad, r_ + pad, t + pad
+    grow = (t - b) * 0.6 - (r_ - l)  # a tall, narrow cell: widen the canvas (centred) for legend and scale bar
+    if grow > 0:
+        l, r_ = l - grow / 2, r_ + grow / 2
+    # Legend rows under the drawing: swatch + name, wrapped to the drawing's width.
+    def item(k):  # legend entry width: swatch, gap, name, gap
+        return font * 1.4 + len(k) * font * 0.6 + font
+    legend, x, row = [], 0.0, 0
+    for k in layers:
+        if x and x + item(k) > r_ - l:
+            x, row = 0.0, row + 1
+        legend.append((k, x, row))
+        x += item(k)
+    foot = font * (1.9 + 1.5 * (row + 1))
+    b -= pad
+    height = t - b + foot
+
+    def X(v): return v - l
+    def Y(v): return t - v
+
+    metals = [k for k in tech.order if k == "li1" or k.startswith("met")]
+    defs = []
+    for i, k in enumerate(metals):
+        c = tech.colors.get(k, "#5c7387")
+        ang = 45 if i % 2 == 0 else -45
+        p = font * (0.55 + 0.12 * i)
+        defs.append(f'<pattern id="p-{k}" patternUnits="userSpaceOnUse" width="{p:.1f}" height="{p:.1f}" '
+                    f'patternTransform="rotate({ang})"><rect width="{p:.1f}" height="{p:.1f}" fill="{c}" '
+                    f'fill-opacity=".14"/><line x1="0" y1="0" x2="0" y2="{p:.1f}" stroke="{c}" '
+                    f'stroke-width="{p * 0.22:.1f}" stroke-opacity=".7"/></pattern>')
+
+    def paint(layer, label=None):
+        """(fill, fill-opacity, stroke, dash) for a shape on `layer`."""
+        c = _LABEL_COLORS.get(label) or tech.colors.get(layer, "#5c7387")
+        mode = "cut" if layer == "contact / via" else view.get(layer)
+        if mode == "outline":
+            return "none", 0, c, f' stroke-dasharray="{font * 0.5:.1f} {font * 0.3:.1f}"'
+        if mode == "cut":
+            return "#2e3440", 0.9, "none", ""
+        if layer in metals and not label:
+            return f"url(#p-{layer})", 1, c, ""
+        return c, 0.32 if label is None else 0.45, c, ""
+
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {r_ - l:.1f} {height:.1f}" width="900" '
+           f'role="img" aria-label="{title}" font-family="{_FONT}">',
+           f'<defs>{"".join(defs)}</defs>', '<rect width="100%" height="100%" fill="#ffffff"/>']
+    units = []
+    for row in sorted(rows, key=lambda r: tech.order.get(r["layer"], 0)):
+        lab = _label(row) if row["layer"] in ("diff", "tap") else None
+        fill, op, sc, dash = paint(row["layer"], lab)
+        tip = f'<title>{row["name"]} · {row["layer"]}{" · " + row["net"] if row.get("net") else ""}</title>'
+        if row["kind"] == "path":
+            pts = " ".join(f"{X(x):.1f},{Y(y):.1f}" for x, y in row["points"])
+            c = tech.colors.get(row["layer"], "#5c7387")
+            paint_ = f"url(#p-{row['layer']})" if row["layer"] in metals else c
+            out.append(f'<polyline points="{pts}" stroke="{paint_}" stroke-opacity="{1 if row["layer"] in metals else .55}" '
+                       f'stroke-width="{row["width"]:.1f}" fill="none" stroke-linecap="square" '
+                       f'stroke-linejoin="miter">{tip}</polyline>')
+            continue
+        if row["kind"] == "rect":
+            x0, y0, x1, y1 = row["box"]
+            shape = f'<rect x="{X(x0):.1f}" y="{Y(y1):.1f}" width="{x1 - x0:.1f}" height="{y1 - y0:.1f}"'
+        else:
+            shape = '<polygon points="' + " ".join(f"{X(x):.1f},{Y(y):.1f}" for x, y in row["points"]) + '"'
+        out.append(f'{shape} fill="{fill}" fill-opacity="{op}" stroke="{sc}" stroke-width="{stroke:.1f}"{dash}>{tip}'
+                   + ("</rect>" if row["kind"] == "rect" else "</polygon>"))
+        if lab in _LABEL_COLORS and row["kind"] == "rect":
+            units.append((row["box"], lab))
+    for (x0, y0, x1, y1), lab in units:  # on top: the matching pattern is the point of these drawings
+        c = _LABEL_COLORS[lab]
+        out.append(f'<rect x="{X(x0):.1f}" y="{Y(y1):.1f}" width="{x1 - x0:.1f}" height="{y1 - y0:.1f}" fill="none" '
+                   f'stroke="{c}" stroke-width="{stroke * 3:.1f}"/>')
+        if min(x1 - x0, y1 - y0) >= 1.2 * font:
+            out.append(f'<text x="{X((x0 + x1) / 2):.1f}" y="{Y((y0 + y1) / 2):.1f}" font-size="{font * 1.1:.1f}" '
+                       f'font-weight="700" text-anchor="middle" dominant-baseline="central" fill="{c}" '
+                       f'stroke="#ffffff" stroke-width="{font * 0.22:.1f}" paint-order="stroke">{lab}</text>')
+    for x, y, a, name in labels:
+        out.append(f'<text x="{X(x):.1f}" y="{Y(y):.1f}" font-size="{font:.1f}" font-weight="600" text-anchor="{a}" '
+                   f'dominant-baseline="central" fill="#1f2933" stroke="#ffffff" stroke-width="{font * 0.25:.1f}" '
                    f'paint-order="stroke">{name}</text>')
+
+    # Footer: scale bar, then the legend.
+    y0 = t - b + font * 0.4
+    bar = _nice(r_ - l)
+    unit = f"{bar / 1000:g} µm" if bar >= 1000 else f"{bar:g} nm"
+    out.append(f'<g fill="#1f2933" font-size="{font * 0.85:.1f}"><rect x="{pad:.1f}" y="{y0:.1f}" width="{bar:.1f}" '
+               f'height="{font * 0.25:.1f}"/><text x="{pad + bar + font * 0.5:.1f}" y="{y0 + font * 0.15:.1f}" '
+               f'dominant-baseline="central">{unit}</text></g>')
+    for k, x, row in legend:
+        fill, op, sc, dash = paint(k)
+        ly = y0 + font * (1.0 + 1.5 * row)
+        out.append(f'<rect x="{pad + x:.1f}" y="{ly:.1f}" width="{font:.1f}" height="{font:.1f}" fill="{fill}" '
+                   f'fill-opacity="{op}" stroke="{sc}" stroke-width="{stroke * 1.5:.1f}"{dash}/>'
+                   f'<text x="{pad + x + font * 1.4:.1f}" y="{ly + font / 2:.1f}" font-size="{font * 0.85:.1f}" '
+                   f'dominant-baseline="central" fill="#3e4c59">{k}</text>')
     out.append("</svg>")
     return "\n".join(out) + "\n"
 
 
-def write_svg(cell: Cell, path: str, style: str = "plain") -> None:
-    """`style`: "plain" (flat layer colours) or "sketch" (hand-drawn)."""
-    draw = {"plain": svg_text, "sketch": svg_sketch}[style]
+def write_svg(cell: Cell, path: str) -> None:
+    """`svg_text` of the flattened cell, with its ports labelled."""
+    pins = {k: (v.bbox.l, v.bbox.b, v.bbox.r, v.bbox.t) for k, v in cell.bundle.items() if hasattr(v, "bbox")}
     with open(path, "w", encoding="utf-8") as f:
-        f.write(draw(flatten(cell), cell.tech, cell.name))
+        f.write(svg_text(flatten(cell), cell.tech, cell.name, pins=pins))
 
 
 # ------------------------------------------------------------ routing

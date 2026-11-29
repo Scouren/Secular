@@ -45,7 +45,7 @@ def relink(text: str, src: str, page: str, pages: dict[str, str]) -> str:
 def category_page(cat: str, recs: list[dict]) -> str:
     out = [f"# {NAMES.get(cat, cat)}", "",
            f"{len(recs)} examples from [`examples/{cat}/real.py`]({BLOB}examples/{cat}/real.py). "
-           "Each drawing is a sketch: implants hidden, wells outlined, cuts as dots.", ""]
+           "Each drawing is to scale: implants hidden, wells dashed, contacts and vias as dark squares, matched units outlined by their label.", ""]
     for r in recs:
         out += [f"## {r['title']}", "", f"`{r['id']}` · **{outcome(r)}**", "", r["about"], "",
                 f'<img src="../real/{r["id"]}.svg" alt="{r["id"]} layout" loading="lazy" style="max-width:100%">', ""]

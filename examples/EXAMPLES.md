@@ -24,7 +24,7 @@ Many have a *wrong-way* partner that must fail, for the reason the textbooks giv
 |---|---|
 | What it shows and why, with sources | `about` in `examples/real/<id>.json` |
 | The code | `source` in the record (`examples/<category>/real.py`). The entry `REAL["<id>"]` names its `build` function, and `show` lists the block, layout and helpers that matter |
-| The layout | `examples/real/<id>.svg` (sketch: implants hidden, wells outlined, cuts as dots, ports labelled) and `<id>.gds` (open in KLayout or Magic) |
+| The layout | `examples/real/<id>.svg` (to scale: implants hidden, wells dashed, contacts and vias as dark squares, matched units outlined by label, ports labelled, legend and scale bar) and `<id>.gds` (open in KLayout or Magic) |
 | What was checked, and the results | in the record: `expect`, then `drc` and `lvs`, then `predicates` (each with `name`, `expected`, `actual`, `passed`, `detail`), and finally `passed` |
 
 In a record, `"expect": {"drc": "clean", "lvs": "match"}` means a positive example. Anything else is a

@@ -68,7 +68,7 @@ class Tech:
     colors: dict[str, str] = field(default_factory=dict)
     order: dict[str, int] = field(default_factory=dict)
     pins: dict[str, tuple[tuple[int, int], tuple[int, int]]] = field(default_factory=dict)  # layer -> (pin, label)
-    sketch: dict[str, str] = field(default_factory=dict)  # layer -> "hide" | "outline" | "cut" (rla.svg_sketch)
+    view: dict[str, str] = field(default_factory=dict)  # layer -> "hide" | "outline" | "cut" (rla.svg_text)
 
 
 _LAYERS = {
@@ -107,8 +107,8 @@ SKY130 = Tech(
     colors=_COLORS,
     order={name: i for i, name in enumerate(_LAYERS)},
     pins=_PINS,
-    # Real layouts read best with implants and markers hidden, wells as outlines, cuts as dots.
-    sketch={**{k: "hide" for k in ("nsdm", "psdm", "npc", "rpm", "urpm", "polyres", "polycut", "outline",
+    # Drawings read best with implants and markers hidden, wells as outlines, cuts as dots.
+    view={**{k: "hide" for k in ("nsdm", "psdm", "npc", "rpm", "urpm", "polyres", "polycut", "outline",
                                      "prBoundary", "pwell", "pnp", "capacitor", "diode", "lvtn", "hvtp", "hvi")},
             **{f"{k}.pin": "hide" for k in _PINS},
             **{k: "outline" for k in ("nwell", "dnwell")},

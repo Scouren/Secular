@@ -92,7 +92,7 @@ def main(only=()) -> int:
         ports = {k: v for k, v in cell.bundle.items() if hasattr(v, "bbox")}
         boxes = {k: (v.bbox.l, v.bbox.b, v.bbox.r, v.bbox.t) for k, v in ports.items()}
         (OUT / f"{rid}.svg").write_text(
-            rla.svg_sketch(rla.flatten(cell), SKY130, rid, style=SKY130.sketch, pins=boxes), encoding="utf-8")
+            rla.svg_text(rla.flatten(cell), SKY130, rid, pins=boxes), encoding="utf-8")
         verify.write_gds(cell, str(OUT / f"{rid}.gds"), rid, {k: [v] for k, v in ports.items()} if pins is None else pins)
         expect = r.get("expect", CLEAN)
         preds = r["predicates"](cell) if "predicates" in r else []

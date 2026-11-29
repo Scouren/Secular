@@ -51,7 +51,7 @@ a = cell.rect("a", 1.2*um, 0.8*um, layer="met1")
 b = cell.rect("b", 0.8*um, 0.8*um, at=a.lr + vec(300*nm, 0), layer="met1")
 print(b.bbox)                                         # Rect(1500, 0, 2300, 800)
 
-rla.write_svg(cell, "pair.svg", style="sketch")       # hand-drawn sketch
+rla.write_svg(cell, "pair.svg")                       # to-scale drawing with legend
 open("pair.gds", "wb").write(rla.gds_bytes(rla.flatten(cell), SKY130, "pair"))
 ```
 
@@ -216,7 +216,7 @@ PDK_ROOT=~/.volare nix develop .#check -c sh -c \
 
 ```
 SpiceRack  ── devices, models, reference netlists ──┐
-LayoutRack ── layers, design rules, tool decks ─────┼──>  rla  ──>  GDS, sketches, DRC/LVS results
+LayoutRack ── layers, design rules, tool decks ─────┼──>  rla  ──>  GDS, drawings, DRC/LVS results
 Magic, Netgen, KLayout ── the PDK's own checks ─────┘
 ```
 
