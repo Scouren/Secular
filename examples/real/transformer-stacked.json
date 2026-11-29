@@ -1,0 +1,63 @@
+{
+  "id": "transformer-stacked",
+  "title": "Stacked transformer: met4 over met3",
+  "about": "The square winding as the primary on met4 (bridged over on met5) and again directly below as the secondary on met3 (bridged under on met2), as the atlas stacks met4 over met3. LVS: P and S are two nets, each labelled at both ends. No coupling claim.",
+  "show": [
+    "StackedTransformer",
+    "stacked_transformer_layout",
+    "spiral"
+  ],
+  "source": "examples/rf/real.py",
+  "category": "rf",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "secondary directly under the primary (projected overlap = primary area)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "656000000 of 656000000 nm²"
+    },
+    {
+      "name": "primary is one conductor on P",
+      "expected": [
+        "P"
+      ],
+      "actual": [
+        "P"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "secondary is one conductor on S",
+      "expected": [
+        "S"
+      ],
+      "actual": [
+        "S"
+      ],
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-transformer-stacked-rhop6dxi/reference.spice has no elements and/or nodes.  Not checked.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "id": "route-topology-matching",
+  "title": "Both outputs drawn from one leg list",
+  "about": "Each output is `cell.route(..., legs=TOPOLOGY)` from its own drain (E 1 µm, N 0.8 µm, E 3 µm on met2): the same legs, corners and vias, so the same signature, wherever they start.",
+  "show": [
+    "SameTopology",
+    "same_topology_layout",
+    "TOPOLOGY",
+    "route_topology_matching"
+  ],
+  "source": "examples/routing/real.py",
+  "category": "routing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "same legs (drawn displacements)",
+      "expected": [
+        [
+          1000,
+          0
+        ],
+        [
+          0,
+          800
+        ],
+        [
+          3000,
+          0
+        ]
+      ],
+      "actual": [
+        [
+          1000,
+          0
+        ],
+        [
+          0,
+          800
+        ],
+        [
+          3000,
+          0
+        ]
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "equal signatures (rla.check)",
+      "expected": "satisfied",
+      "actual": "satisfied",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "met2 spacing (rla.check, 140 nm)",
+      "expected": "satisfied",
+      "actual": "satisfied",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

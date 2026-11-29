@@ -1,0 +1,62 @@
+{
+  "id": "current-weighted-width",
+  "title": "Trunk and branch widths from currents",
+  "about": "fishbone-routing with 0.5 mA per source: `check.em_width_floor` at a round 1 mA/µm gives 500 nm met1 branches and a 2 µm met2 trunk (2 mA), via1 at each junction, a li1-met2 ViaStack onto a 2 x 2 p-tap. em_width checks the trunk at 2 mA and the branches at 0.5 mA.",
+  "show": [
+    "Weighted",
+    "weighted_layout",
+    "current_weighted_width"
+  ],
+  "source": "examples/routing/real.py",
+  "category": "routing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "trunk meets the EM floor for 2 mA (rla.check em_width, met2)",
+      "expected": "satisfied",
+      "actual": "satisfied",
+      "passed": true,
+      "detail": "floor 2000 nm, drawn 2000 nm"
+    },
+    {
+      "name": "each branch meets the floor for 0.5 mA (em_width, met1)",
+      "expected": "satisfied",
+      "actual": "satisfied",
+      "passed": true,
+      "detail": "floor 500 nm, drawn 500 nm"
+    },
+    {
+      "name": "trunk wider than a branch by the current ratio",
+      "expected": 4,
+      "actual": 4,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sources and the p-tap are one VSS net",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "components [1, 1, 1, 1, 1]"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

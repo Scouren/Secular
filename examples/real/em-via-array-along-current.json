@@ -1,0 +1,78 @@
+{
+  "id": "em-via-array-along-current",
+  "title": "Counterexample: via array strung along the current",
+  "about": "The wrong way in Hastings 3e Fig 5.3: as many cuts (15, 3 across × 5 along) on a narrower lead that still meets the 2.8 mA/µm width. DRC and LVS are clean and a total-count rule passes (15 × 0.29 mA), but the leading row is 3 cuts, 0.87 mA for a 2 mA lead, so the front cuts carry most of the current over their limit.",
+  "show": [
+    "LeadEnd",
+    "lead_end_layout",
+    "lead_end_checks",
+    "em_via_array_along_current"
+  ],
+  "source": "examples/reliability/real.py",
+  "category": "reliability",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "met1 width carries 2.0 mA at the PDK's 2.8 mA/µm",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "0.960 µm × 2.8 = 2.69 mA"
+    },
+    {
+      "name": "met2 width carries 2.0 mA at the PDK's 2.8 mA/µm",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "0.960 µm × 2.8 = 2.69 mA"
+    },
+    {
+      "name": "enough cuts in all (15 × 0.29 mA ≥ 2.0 mA)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "4.35 mA"
+    },
+    {
+      "name": "the leading row alone carries 2.0 mA (3 cuts × 0.29 mA)",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "0.87 mA"
+    },
+    {
+      "name": "limits as in the PDK's tech LEF (sky130_fd_sc_hd nom, 90 °C)",
+      "expected": {
+        "met1": 2.8,
+        "met2": 2.8,
+        "via": 0.29
+      },
+      "actual": {
+        "met1": 2.8,
+        "met2": 2.8,
+        "via": 0.29
+      },
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-em-via-array-along-current-vnr8y1dr/reference.spice has no elements and/or nodes.  Not checked.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

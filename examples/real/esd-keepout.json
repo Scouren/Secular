@@ -1,0 +1,130 @@
+{
+  "id": "esd-keepout",
+  "title": "Pad, ringed GGNMOS clamp and core keep-out",
+  "about": "Hastings 3e §14.4.1 Fig 14.30 (the gate-grounded NMOS pad clamp) and §14.2.3 Fig 14.12 (the electron-collecting ring round a pad-connected NMOS). A 20 µm met5 pad; an NmosTile(w = 2 µm, nf = 8) clamp 3 µm beside it, drains climbing to the pad through via1–via4, gate jumpered to source on met1 and the source strap tied onto a contacted p-tap ring (G = S = B = VSS); outside that ring an n-tap ring in its own n-well on VDD; a core NMOS held outside a 10 µm keep-out round the pad. Not shown: drain ballasting (the tile has no drain contact-to-gate spacing option) and a ring width set from the well depth (tap_ring has one width). The keep-out width is this example's choice: the Magic deck has no ESD layout rule and SKY130's open kit no ESD model, so only the floorplan and connectivity are claimed.",
+  "show": [
+    "PadClamp",
+    "pad_clamp_layout",
+    "_up_to_met5",
+    "esd_keepout"
+  ],
+  "source": "examples/manufacturing/real.py",
+  "category": "manufacturing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "core diffusion inside the keep-out",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "nm²"
+    },
+    {
+      "name": "clamp beside the pad, inside the keep-out",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "3000 nm to the pad"
+    },
+    {
+      "name": "pad reaches the clamp drains, and only them",
+      "expected": [
+        [
+          "IO"
+        ],
+        true
+      ],
+      "actual": [
+        [
+          "IO"
+        ],
+        true
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "gate grounded: the clamp's gate is one conductor with its source and the p-tap ring (VSS)",
+      "expected": [
+        [
+          "VSS"
+        ],
+        true
+      ],
+      "actual": [
+        [
+          "VSS"
+        ],
+        true
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "both rings closed",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "clamp diffusion (all pad-connected diffusion) inside the p-tap ring, the core device outside both",
+      "expected": [
+        0,
+        0
+      ],
+      "actual": [
+        0,
+        0
+      ],
+      "passed": true,
+      "detail": "nm²"
+    },
+    {
+      "name": "p-tap ring on VSS, n-tap ring on VDD (the electron-collecting ring)",
+      "expected": [
+        [
+          "VSS"
+        ],
+        [
+          "VDD"
+        ]
+      ],
+      "actual": [
+        [
+          "VSS"
+        ],
+        [
+          "VDD"
+        ]
+      ],
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

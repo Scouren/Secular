@@ -1,0 +1,92 @@
+{
+  "id": "same-area-different-perimeter",
+  "title": "MIM caps: same area, other perimeter",
+  "about": "A 4 × 4 µm and a 2 × 8 µm MimCap: the same 16 µm² plate, perimeters 16 and 20 µm, so the fringe differs. A reference matching by area (both 4 × 4) fails LVS: SKY130's Netgen setup deletes `perim` but compares w and l, so the shape shows up as a W/L property error (and, the two caps being symmetric, Netgen's pairing by property value then fails pin matching too).",
+  "show": [
+    "TwoMims",
+    "two_mims_layout",
+    "same_area_different_perimeter"
+  ],
+  "source": "examples/counterexamples/real.py",
+  "category": "counterexamples",
+  "expect": {
+    "drc": "clean",
+    "lvs": {
+      "mismatch": "the 2 × 8 µm cap's w/l differ from the 4 × 4 reference"
+    }
+  },
+  "predicates": [
+    {
+      "name": "equal capm area",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "{'S': 16000000, 'T': 16000000} nm²"
+    },
+    {
+      "name": "equal capm perimeter",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "{'S': 16000, 'T': 20000} nm"
+    },
+    {
+      "name": "Netgen property errors (layout, reference)",
+      "expected": {
+        "w": [
+          [
+            2.0,
+            4.0
+          ]
+        ],
+        "l": [
+          [
+            8.0,
+            4.0
+          ]
+        ]
+      },
+      "actual": {
+        "w": [
+          [
+            2.0,
+            4.0
+          ]
+        ],
+        "l": [
+          [
+            8.0,
+            4.0
+          ]
+        ]
+      },
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": false,
+    "final": "Top level cell failed pin matching.",
+    "mismatches": [
+      "Netlists match uniquely with property errors.",
+      "t2                                         |t1 **Mismatch**",
+      "t1                                         |t2 **Mismatch**",
+      "n2                                         |n1 **Mismatch**",
+      "n1                                         |n2 **Mismatch**",
+      "Cell pin lists for top and top altered to match.",
+      "Final result: Top level cell failed pin matching.",
+      "The following cells had property errors:"
+    ]
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

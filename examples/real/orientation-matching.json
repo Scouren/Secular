@@ -1,0 +1,55 @@
+{
+  "id": "orientation-matching",
+  "title": "Two NMOS from one template, one orientation",
+  "about": "Two instances of the same generated NmosTile cell, both R0, B 0.6 µm right of A: B's geometry is A's translated. (A mirrored partner would share a diffusion but break orientation matching.)",
+  "show": [
+    "Placed",
+    "placed_layout",
+    "orientation_matching"
+  ],
+  "source": "examples/placement/real.py",
+  "category": "placement",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "same template (one generated cell)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "same orientation",
+      "expected": "R0",
+      "actual": "R0",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "B is A translated (every shape)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "dx = 1460 nm"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

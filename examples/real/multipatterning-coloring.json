@@ -1,0 +1,73 @@
+{
+  "id": "multipatterning-coloring",
+  "title": "Colouring: not applicable to SKY130",
+  "about": "Three met1 lines at met1.2. Their conflict graph (pairs at minimum spacing) is the path L–C–R, which two colours cover. SKY130 is single-patterned: its Magic deck has no colour or mask rule, so the graph is computed and nothing in the deck checks it.",
+  "show": [
+    "ThreeLines",
+    "three_lines_layout",
+    "multipatterning_coloring"
+  ],
+  "source": "examples/manufacturing/real.py",
+  "category": "manufacturing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "conflict graph (pairs at met1.2)",
+      "expected": [
+        [
+          "L",
+          "C"
+        ],
+        [
+          "C",
+          "R"
+        ]
+      ],
+      "actual": [
+        [
+          "L",
+          "C"
+        ],
+        [
+          "C",
+          "R"
+        ]
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "two-colourable",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "{'L': 0, 'C': 1, 'R': 0}"
+    },
+    {
+      "name": "colour / mask rules in the SKY130 Magic deck: not applicable",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-multipatterning-coloring-dyxdoktx/reference.spice has no elements and/or nodes.  Not checked.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

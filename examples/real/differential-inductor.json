@@ -1,0 +1,51 @@
+{
+  "id": "differential-inductor",
+  "title": "Symmetric two-turn differential winding",
+  "about": "Two turns symmetric about x = 0: P and N leads at the bottom, the outer halves cross to the inner halves at the top (one side on met5, the other on met4 between two via4s, the same footprint mirrored), and the centre tap leaves where the inner halves meet. P, N and CT are one conductor, so all three are labelled L. No inductance or balance claim beyond the measured mirror symmetry.",
+  "show": [
+    "DifferentialSpiral",
+    "differential_spiral_layout"
+  ],
+  "source": "examples/rf/real.py",
+  "category": "rf",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "winding mirror-symmetric about its axis (met4 ∪ met5, projected)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "xor area with its mirror, nm²"
+    },
+    {
+      "name": "P, N and CT on one conductor (rla.connect)",
+      "expected": [
+        "L"
+      ],
+      "actual": [
+        "L"
+      ],
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-differential-inductor-l6otc8zc/reference.spice has no elements and/or nodes.  Not checked.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

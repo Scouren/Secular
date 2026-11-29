@@ -1,0 +1,48 @@
+{
+  "id": "boundary-aspect-ratio",
+  "title": "Cross-quad of NMOS inside an envelope",
+  "about": "Four NmosTile(1 µm, nf=4) units AB/BA, required on one pitch, centred in a 7 × 7 µm prBoundary and at least 0.5 µm inside it. The aspect ratio is measured, not required: rla rows are one axis each. The units are not strapped; each finger is its own device and pin.",
+  "show": [
+    "Placed",
+    "placed_layout",
+    "boundary_aspect_ratio"
+  ],
+  "source": "examples/placement/real.py",
+  "category": "placement",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "every drawn shape of the quad >= 0.5 µm inside the boundary",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "790 nm"
+    },
+    {
+      "name": "quad aspect ratio (w/h) in [1, 2]",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "1.034"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

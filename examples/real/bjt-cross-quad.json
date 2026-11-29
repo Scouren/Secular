@@ -1,0 +1,69 @@
+{
+  "id": "bjt-cross-quad",
+  "title": "Cross-coupled PNP quad, AB / BA",
+  "about": "Hastings 3e §10.2, Fig 10.23: a matched PNP pair as a cross-coupled quad, A on one diagonal and B on the other, so the emitters and the base contacts both have a common centroid. Four identical rf_pnp_05v5_W0p68L0p68 cells; bases and collectors on met1 rails per row joined by met2 columns; A's emitters on met2 (run 0.7 µm above the emitter, clear of B's via pad), B's on met3, each to its own column east of the array. The collector is the substrate in SKY130, so this is a diode-connected pair (a true differential-pair quad is not possible).",
+  "show": [
+    "PnpRatio",
+    "pnp_ratio_layout",
+    "pnp_reference",
+    "base_centroids"
+  ],
+  "source": "examples/transistors/real.py",
+  "category": "transistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "unit counts",
+      "expected": {
+        "A": 2,
+        "B": 2
+      },
+      "actual": {
+        "A": 2,
+        "B": 2
+      },
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "emitter area ratio A:B",
+      "expected": "1",
+      "actual": "1",
+      "passed": true,
+      "detail": "nm²: {'A': 924800, 'B': 924800}"
+    },
+    {
+      "name": "first moments equal (A, B)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "nm^1: {'A': {'01': '0', '10': '0'}, 'B': {'01': '0', '10': '0'}}"
+    },
+    {
+      "name": "base contacts: first moments equal",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "nm^1: {'A': {'01': '0', '10': '0'}, 'B': {'01': '0', '10': '0'}}"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

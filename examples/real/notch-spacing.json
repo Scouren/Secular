@@ -1,0 +1,73 @@
+{
+  "id": "notch-spacing",
+  "title": "met1 notch at and under met1.2",
+  "about": "Two met1 U shapes, each one merged polygon. A's notch is met1.2 (140 nm), B's one grid step less (135 nm). Magic flags met1.2 inside B's notch only: spacing applies within one polygon.",
+  "show": [
+    "Notches",
+    "notches_layout",
+    "notch_spacing"
+  ],
+  "source": "examples/manufacturing/real.py",
+  "category": "manufacturing",
+  "expect": {
+    "drc": {
+      "fails": [
+        "met1.2"
+      ]
+    },
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "each U is one merged polygon (a notch, not a gap between shapes)",
+      "expected": [
+        1,
+        1
+      ],
+      "actual": [
+        1,
+        1
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "notch widths (A at met1.2, B under it)",
+      "expected": {
+        "A": 140,
+        "B": 135
+      },
+      "actual": {
+        "A": 140,
+        "B": 135
+      },
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Magic flags met1.2 in notch B only",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "2 markers ['met1.2']"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 2,
+    "by_rule": {
+      "met1.2": 2
+    }
+  },
+  "lvs": {
+    "match": true,
+    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-notch-spacing-v_yitb_d/reference.spice has no elements and/or nodes.  Not checked.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

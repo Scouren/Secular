@@ -1,0 +1,79 @@
+{
+  "id": "diffusion-sharing",
+  "title": "Two NMOS sharing a source diffusion",
+  "about": "Two NmosTile(w = 1 µm, nf = 1), one mirrored, required by the solver to put their source contacts on the same spot: the diffusions abut on the source, D1 –A– S –B– D2. The predicates read the strip and its contact nets back from the drawn layout.",
+  "show": [
+    "abut",
+    "SharedPair",
+    "shared_pair_layout",
+    "diffusion_sharing"
+  ],
+  "source": "examples/transistors/real.py",
+  "category": "transistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "abutted: one diffusion strip",
+      "expected": [
+        2
+      ],
+      "actual": [
+        2
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "the shared contact is both sources",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "s/d nets along the strip",
+      "expected": [
+        [
+          "d1",
+          "s",
+          "d2"
+        ]
+      ],
+      "actual": [
+        [
+          "d1",
+          "s",
+          "d2"
+        ]
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "one trail (Euler)",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

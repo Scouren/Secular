@@ -1,0 +1,48 @@
+{
+  "id": "keepout-region",
+  "title": "Keep-out between a sensitive pair and an aggressor",
+  "about": "A 3 × 4 µm keep-out (rla.keepout, not a mask layer) is drawn 0.5 µm right of a two-finger NMOS; the aggressor NMOS (2 µm, nf=4) is required 0.5-1 µm past it, centred on the same line.",
+  "show": [
+    "Placed",
+    "placed_layout",
+    "keepout_region"
+  ],
+  "source": "examples/placement/real.py",
+  "category": "placement",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "sensitive, keep-out, aggressor apart by >= 0.5 µm",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "500, 500 nm"
+    },
+    {
+      "name": "no mask shape inside the keep-out",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

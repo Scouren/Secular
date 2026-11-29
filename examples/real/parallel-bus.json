@@ -1,0 +1,64 @@
+{
+  "id": "parallel-bus",
+  "title": "4-bit bus between two NMOS rows",
+  "about": "Four drivers above four loads shifted 4 µm right. Bit k runs from driver k's drain (li1-met2 ViaStack) S to a free track, E, and S onto load k's gate; `cell.bus` puts the four horizontal legs on met2 tracks 0.6 µm apart, track 0 lowest, so no leg crosses another bit.",
+  "show": [
+    "Bus",
+    "bus_layout",
+    "two_rows",
+    "parallel_bus"
+  ],
+  "source": "examples/routing/real.py",
+  "category": "routing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "track pitch (drawn horizontal legs, nm)",
+      "expected": [
+        600,
+        600,
+        600
+      ],
+      "actual": [
+        600,
+        600,
+        600
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "met2 spacing between bits (rla.check, 140 nm)",
+      "expected": "satisfied",
+      "actual": "satisfied",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "bit k joins driver k's drain to load k's gate, four separate nets (rla.connect)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "[{3}, {4}, {5}, {6}]"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "id": "substrate-tap-coverage",
+  "title": "NMOS row with p-taps for latch-up reach",
+  "about": "A 24-finger NMOS switch as one row of 1 µm units, contacted p-taps at both ends and in an empty site at the centre. Fast DRC and LVS are clean. LU.2 (n-diffusion within 15 µm of a p-tap contact) is only in the deck's drc(full) style: it is measured on the drawn cuts and diffusion, and run in drc(full), with and without the middle tap (without it, the centre units are out of reach and LU.2 fires).",
+  "show": [
+    "TappedRow",
+    "tapped_row_layout",
+    "substrate_tap_coverage"
+  ],
+  "source": "examples/isolation/real.py",
+  "category": "isolation",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "every n-diffusion within 15 µm of a p-tap licon (LU.2, measured)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "nm² outside"
+    },
+    {
+      "name": "without the middle tap: n-diffusion out of reach (expected)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "2540000 nm² outside"
+    },
+    {
+      "name": "Magic drc(full) LU.2 markers, with the middle tap",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "0 LU.2; all: {}"
+    },
+    {
+      "name": "Magic drc(full) LU.2 markers, without it",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "6 LU.2; all: {'LU.2': 6}"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

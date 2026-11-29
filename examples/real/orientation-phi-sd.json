@@ -1,0 +1,57 @@
+{
+  "id": "orientation-phi-sd",
+  "title": "Current direction Φ: S/D-subscripted ABBA vs a shared-source pair",
+  "about": "Hastings 3e Table 13.3 and Fig 13.57 (eq 13.61; rule 7): matched devices need the same mean current direction Φ, not just the same channel axis, because tilted implants and stress act on it. Top: one NmosTile(nf = 4) as dA S dB S dA, so A and B each have one finger conducting each way (Φ_A = Φ_B = 0) and a common centroid with no diffusion break. Below: the usual space saver, A and B abutted on a shared source, dA A S B dB, where A's current runs opposite to B's (Φ_A = −Φ_B; expected negative). L = 5.8 µm (Table 13.4 area). Φ is read from the drawn channels and the nets of the contacts beside them.",
+  "show": [
+    "phi",
+    "abba_tile",
+    "PhiPair",
+    "phi_pair_layout",
+    "orientation_phi_sd"
+  ],
+  "source": "examples/transistors/real.py",
+  "category": "transistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "ABBA, S/D-subscripted: Φ_A = Φ_B",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "Φ {'ga1': '0', 'gb1': '0', 'ga2': '-1', 'gb2': '1'}"
+    },
+    {
+      "name": "shared-source A|B: Φ_A = Φ_B",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "Φ {'ga1': '0', 'gb1': '0', 'ga2': '-1', 'gb2': '1'}"
+    },
+    {
+      "name": "first moments equal (A, B)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "nm^1: {'A': {'01': '0', '10': '0'}, 'B': {'01': '0', '10': '0'}}"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

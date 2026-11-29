@@ -1,0 +1,88 @@
+{
+  "id": "pad-ring",
+  "title": "met5 pads placed from the die boundary",
+  "about": "Eight 40 µm met5 pads, four along the north and four along the south edge of a 240 × 200 µm die (prBoundary), each 10 µm inside its edge, placed from the die's corners. No IO cells and no pad opening: the open kit's IO cells are outside this example. LVS: eight distinct pins.",
+  "show": [
+    "PadRow",
+    "pad_row_layout",
+    "pad_ring"
+  ],
+  "source": "examples/isolation/real.py",
+  "category": "isolation",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "north pads MARGIN below the die's top edge",
+      "expected": [
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "actual": [
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "south pads MARGIN above the die's bottom edge",
+      "expected": [
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "actual": [
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "first pads MARGIN from the die's left edge",
+      "expected": [
+        10000,
+        10000
+      ],
+      "actual": [
+        10000,
+        10000
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "one pad pitch (gap ≥ met5.2)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "gaps [20000] nm"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-pad-ring-jaxk0zq9/reference.spice has no elements and/or nodes.  Not checked.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

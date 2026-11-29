@@ -1,0 +1,67 @@
+{
+  "id": "star-routing",
+  "title": "Bias node to four gates as a star",
+  "about": "Four NmosTile legs (each its source strapped in li1 to its own p-tap, so source = bulk = VSS) placed by the solver N, S, E and W of a root, rotated so every gate contact faces it, 2 µm out. `cell.star` draws one met1 branch per gate from the root, with `halo` requiring star_only.",
+  "show": [
+    "StarLeg",
+    "star_leg_layout",
+    "StarBias",
+    "star_bias_layout",
+    "star_routing"
+  ],
+  "source": "examples/routing/real.py",
+  "category": "routing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "bias branches meet only on the root pad, +5 nm (rla.check star_only)",
+      "expected": "satisfied",
+      "actual": "satisfied",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "name": "one branch per gate, each from the root",
+      "expected": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "bias reaches all four gates",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "components [0, 0, 0, 0]"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

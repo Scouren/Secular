@@ -1,0 +1,225 @@
+{
+  "id": "resistor-serpentine",
+  "title": "Four-unit serpentine resistor",
+  "about": "Four PrecisionResistorCell(0.35 µm, 4 µm) units (xhigh_po, vertical, li1 heads) joined at alternate heads (bottom, top, bottom) into one series chain r0 → r1: the serpentine is unit strips plus metal turns, not a bent poly path, so every unit extracts as the same w × l. Netgen merges series units (l adds), so LVS checks the 16 µm total; the unit count is the predicates'. The current crosses two units top to bottom and two bottom to top, so the head thermoelectric EMFs cancel (H §8.2.7 eq 8.34, Fig 8.22B), and both terminals sit on the top head row, close together (Fig 8.23B). Every connection is a met1 track across a row of heads with a cuts-only mcon on each head it joins; tracks are shared where nets do not overlap.",
+  "show": [
+    "Single",
+    "res_row_layout",
+    "resistor_serpentine",
+    "directions"
+  ],
+  "source": "examples/resistors/real.py",
+  "category": "resistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "every unit's body is 350 × 4000 nm",
+      "expected": {
+        "R": [
+          [
+            350,
+            4000
+          ]
+        ]
+      },
+      "actual": {
+        "R": [
+          [
+            350,
+            4000
+          ]
+        ]
+      },
+      "passed": true,
+      "detail": "polyres marker less 2 × 60 nm (Magic's xpc grows 60 nm into it); LVS compares w, l too"
+    },
+    {
+      "name": "every head on its net (rla.connect)",
+      "expected": [
+        [
+          [
+            0,
+            "b"
+          ],
+          "x1"
+        ],
+        [
+          [
+            0,
+            "t"
+          ],
+          "r0"
+        ],
+        [
+          [
+            1,
+            "b"
+          ],
+          "x1"
+        ],
+        [
+          [
+            1,
+            "t"
+          ],
+          "x2"
+        ],
+        [
+          [
+            2,
+            "b"
+          ],
+          "x3"
+        ],
+        [
+          [
+            2,
+            "t"
+          ],
+          "x2"
+        ],
+        [
+          [
+            3,
+            "b"
+          ],
+          "x3"
+        ],
+        [
+          [
+            3,
+            "t"
+          ],
+          "r1"
+        ]
+      ],
+      "actual": [
+        [
+          [
+            0,
+            "b"
+          ],
+          "x1"
+        ],
+        [
+          [
+            0,
+            "t"
+          ],
+          "r0"
+        ],
+        [
+          [
+            1,
+            "b"
+          ],
+          "x1"
+        ],
+        [
+          [
+            1,
+            "t"
+          ],
+          "x2"
+        ],
+        [
+          [
+            2,
+            "b"
+          ],
+          "x3"
+        ],
+        [
+          [
+            2,
+            "t"
+          ],
+          "x2"
+        ],
+        [
+          [
+            3,
+            "b"
+          ],
+          "x3"
+        ],
+        [
+          [
+            3,
+            "t"
+          ],
+          "r1"
+        ]
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "series body length = 4 × unit, nm",
+      "expected": 16000,
+      "actual": 16000,
+      "passed": true,
+      "detail": "R = 4 × R_unit (equal w)"
+    },
+    {
+      "name": "x1 joins 2 heads",
+      "expected": 2,
+      "actual": 2,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "x2 joins 2 heads",
+      "expected": 2,
+      "actual": 2,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "x3 joins 2 heads",
+      "expected": 2,
+      "actual": 2,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "thermoelectric EMFs cancel: Σ signed traversal = 0",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "traversal from r0 (+1 top head first): [1, -1, 1, -1], Σ = 0"
+    },
+    {
+      "name": "both terminals on one head row (H Fig 8.23B: contacts close together)",
+      "expected": [
+        "t",
+        "t"
+      ],
+      "actual": [
+        "t",
+        "t"
+      ],
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

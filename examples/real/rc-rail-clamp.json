@@ -1,0 +1,99 @@
+{
+  "id": "rc-rail-clamp",
+  "title": "RC-triggered supply clamp",
+  "about": "Hastings 3e §14.4.1, Fig 14.31: an RC-triggered rail clamp. An xhigh_po resistor (0.35 × 8.75 µm, about 50 kΩ) from VDD to X and a 14 × 14 µm MIM (about 0.4 pF, bottom plate on VSS, the low-impedance side, Hastings §7.1.3) from X to VSS set τ ≈ 20 ns; three inverters turn a low X into a high gate on an NmosTile(w = 3 µm, nf = 8) clamp from VDD to VSS. Wired on met1 rails along the inverters' taps, met2 risers into the clamp's straps and a met4 lead off the MIM's top plate. ngspice on the reference circuit (LVS ties it to the layout): the gate goes high on a 1 V/ns edge and stays below V_T on 1 ms and 1 µs power-up ramps; with τ fifty times longer (about 1 µs, the wrong way) the 1 µs power-up fires the clamp. A 1 ms ramp does not fire even then, so the false trigger needs a fast power-up. No snapback or current-capability claim: the open kit has no ESD model.",
+  "show": [
+    "RcClamp",
+    "rc_clamp_layout",
+    "_rows",
+    "simulate",
+    "rc_rail_clamp_predicates"
+  ],
+  "source": "examples/esd/real.py",
+  "category": "esd",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "X: R's lower head, the MIM top plate and inverter 0's input",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "components [3, 3, 3]"
+    },
+    {
+      "name": "VDD: R's upper head, every n-tap and the clamp drains",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "components [1, 1, 1, 1, 1, 1, 1, 1]"
+    },
+    {
+      "name": "VSS: the MIM bottom plate, every p-tap and the clamp sources",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "components [0, 0, 0, 0, 0, 0, 0, 0, 0]"
+    },
+    {
+      "name": "the third inverter drives the clamp gates",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "components [2, 2, 2, 2, 2]"
+    },
+    {
+      "name": "VDD and VSS are separate",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "components [1, 0]"
+    },
+    {
+      "name": "fires on a 1 V/ns VDD edge (gate above VDD/2)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "V(G) max 1.811 V, clamp current max 12.726 mA"
+    },
+    {
+      "name": "quiet on a 1 ms power-up ramp (gate below 0.45 V)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "V(G) max 0.103 V, clamp current max 0.000 mA"
+    },
+    {
+      "name": "quiet on a 1 µs power-up ramp (gate below 0.45 V)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "V(G) max 0.188 V, clamp current max 0.001 mA"
+    },
+    {
+      "name": "wrong way: τ × 50 (about 1 µs) false-triggers on the 1 µs power-up",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "V(G) max 1.800 V, clamp current max 12.577 mA"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

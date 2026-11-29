@@ -1,0 +1,82 @@
+{
+  "id": "kelvin-sense",
+  "title": "Four-terminal Kelvin resistor",
+  "about": "One xhigh_po resistor (0.35 µm × 4 µm). On each head the force lead (fhi, flo) leaves west on the lowest met1 track and the sense lead (shi, slo) east on the highest, each through its own mcon: the leads share no metal and meet only in the head's li1, so no force current flows in a sense lead. In LVS each terminal is one pin (hi, lo) labelled on both of its leads: they are one node, and Netgen reads four pins on two nodes as shorted pins.",
+  "show": [
+    "Kelvin",
+    "kelvin_layout",
+    "kelvin_sense"
+  ],
+  "source": "examples/resistors/real.py",
+  "category": "resistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "force and sense leads share no metal (mcon cut away)",
+      "expected": 4,
+      "actual": 4,
+      "passed": true,
+      "detail": "components holding the four met1 leads, without li1-met1 contacts"
+    },
+    {
+      "name": "each force/sense pair meets in its head",
+      "expected": [
+        [
+          "fhi",
+          "shi"
+        ],
+        [
+          "fhi",
+          "shi"
+        ],
+        [
+          "flo",
+          "slo"
+        ],
+        [
+          "flo",
+          "slo"
+        ]
+      ],
+      "actual": [
+        [
+          "fhi",
+          "shi"
+        ],
+        [
+          "fhi",
+          "shi"
+        ],
+        [
+          "flo",
+          "slo"
+        ],
+        [
+          "flo",
+          "slo"
+        ]
+      ],
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

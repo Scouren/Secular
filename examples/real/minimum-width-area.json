@@ -1,0 +1,55 @@
+{
+  "id": "minimum-width-area",
+  "title": "met1 at minimum width and area",
+  "about": "One met1 rectangle exactly met1.1 (140 nm) wide, its length the least on the 5 nm grid that meets met1.6 (83 000 nm²): 595 nm. DRC clean; one grid step shorter would fail met1.6, so the width rule alone does not fix the shape.",
+  "show": [
+    "MinWidthArea",
+    "min_width_area_layout",
+    "minimum_width_area"
+  ],
+  "source": "examples/manufacturing/real.py",
+  "category": "manufacturing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "width = met1.1",
+      "expected": 140,
+      "actual": 140,
+      "passed": true,
+      "detail": "nm"
+    },
+    {
+      "name": "area meets met1.6",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "83300 nm² vs 83000"
+    },
+    {
+      "name": "one grid step shorter fails met1.6",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "82600 nm²: width alone does not decide the length"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-minimum-width-area-wh1eo3z2/reference.spice has no elements and/or nodes.  Not checked.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

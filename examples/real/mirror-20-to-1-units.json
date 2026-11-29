@@ -1,0 +1,61 @@
+{
+  "id": "mirror-20-to-1-units",
+  "title": "20:1 NMOS mirror from identical units",
+  "about": "Hastings 3e §13.2.1, Fig 13.41 (rule 1: ratios from identical units): a 20:1 mirror where every finger is the same NmosTile unit (w = 1 µm, L = 8.1 µm, Table 13.5): the diode-connected reference is four units in series on one diffusion (W/4L; the internal nodes are contacted but unconnected), the output five in parallel (5W/L), so the ratio is 5 × 4 = 20 with no scaled dimension. Gates, sources and outputs on met1 straps, the reference's top drain tied to its gate in li1; a p-tap ring is the bulk. LVS checks the series chain and the five parallel units.",
+  "show": [
+    "Mirror20",
+    "mirror20_layout",
+    "mirror_20_to_1"
+  ],
+  "source": "examples/transistors/real.py",
+  "category": "transistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "mirror ratio (Σ W/L out × Σ L/W reference, drawn)",
+      "expected": "20",
+      "actual": "20",
+      "passed": true,
+      "detail": "4 reference and 5 output fingers"
+    },
+    {
+      "name": "every finger the same unit (L, W)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "nm (L, W): [(8100, 1000)]"
+    },
+    {
+      "name": "reference fingers in series on one diffusion",
+      "expected": [
+        true,
+        1
+      ],
+      "actual": [
+        true,
+        1
+      ],
+      "passed": true,
+      "detail": "reference s/d nets [['s', 'n5', 'n6', 'n7', 'ref']]"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

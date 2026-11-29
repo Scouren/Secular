@@ -1,0 +1,296 @@
+{
+  "id": "resistor-faraday-shield",
+  "title": "Faraday shield between a resistor array and a crossing lead",
+  "about": "The dummied ABBA divider on PrecisionResistorCell(0.69 µm, 10 µm) units under a met1 shield that covers every body between the head tracks and runs 3 µm past the outer heads; a met2 lead agg crosses all six bodies over it, at least 2 µm inside the shield's edges. Shield and dummies are one net, dum, through a via1 onto dum's met2 jump (Hastings §8.2.9 Fig 8.30: shield and dummies to the reference node; the overhang intercepts the lead's fringe field; rules R20-R21). Hastings splits the shield per segment when the poly is very high-sheet or the array spans several volts; a common shield is the Fig 8.30 form. The unshielded body length is the part under each unit's own head li1 and in the shield's 0.28 µm wide-metal clearance (met1.3a) to the head tracks, the same for every unit.",
+  "show": [
+    "ShieldedDivider",
+    "shielded_divider_layout",
+    "wire_row",
+    "resistor_faraday_shield"
+  ],
+  "source": "examples/resistors/real.py",
+  "category": "resistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "every head on its net (rla.connect)",
+      "expected": [
+        [
+          [
+            0,
+            "b"
+          ],
+          "dum"
+        ],
+        [
+          [
+            0,
+            "t"
+          ],
+          "dum"
+        ],
+        [
+          [
+            1,
+            "b"
+          ],
+          "a"
+        ],
+        [
+          [
+            1,
+            "t"
+          ],
+          "hi"
+        ],
+        [
+          [
+            2,
+            "b"
+          ],
+          "bx"
+        ],
+        [
+          [
+            2,
+            "t"
+          ],
+          "mid"
+        ],
+        [
+          [
+            3,
+            "b"
+          ],
+          "bx"
+        ],
+        [
+          [
+            3,
+            "t"
+          ],
+          "lo"
+        ],
+        [
+          [
+            4,
+            "b"
+          ],
+          "a"
+        ],
+        [
+          [
+            4,
+            "t"
+          ],
+          "mid"
+        ],
+        [
+          [
+            5,
+            "b"
+          ],
+          "dum"
+        ],
+        [
+          [
+            5,
+            "t"
+          ],
+          "dum"
+        ]
+      ],
+      "actual": [
+        [
+          [
+            0,
+            "b"
+          ],
+          "dum"
+        ],
+        [
+          [
+            0,
+            "t"
+          ],
+          "dum"
+        ],
+        [
+          [
+            1,
+            "b"
+          ],
+          "a"
+        ],
+        [
+          [
+            1,
+            "t"
+          ],
+          "hi"
+        ],
+        [
+          [
+            2,
+            "b"
+          ],
+          "bx"
+        ],
+        [
+          [
+            2,
+            "t"
+          ],
+          "mid"
+        ],
+        [
+          [
+            3,
+            "b"
+          ],
+          "bx"
+        ],
+        [
+          [
+            3,
+            "t"
+          ],
+          "lo"
+        ],
+        [
+          [
+            4,
+            "b"
+          ],
+          "a"
+        ],
+        [
+          [
+            4,
+            "t"
+          ],
+          "mid"
+        ],
+        [
+          [
+            5,
+            "b"
+          ],
+          "dum"
+        ],
+        [
+          [
+            5,
+            "t"
+          ],
+          "dum"
+        ]
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "every unit's body is 690 × 10000 nm",
+      "expected": {
+        "D": [
+          [
+            690,
+            10000
+          ]
+        ],
+        "A": [
+          [
+            690,
+            10000
+          ]
+        ],
+        "B": [
+          [
+            690,
+            10000
+          ]
+        ]
+      },
+      "actual": {
+        "D": [
+          [
+            690,
+            10000
+          ]
+        ],
+        "A": [
+          [
+            690,
+            10000
+          ]
+        ],
+        "B": [
+          [
+            690,
+            10000
+          ]
+        ]
+      },
+      "passed": true,
+      "detail": "polyres marker less 2 × 60 nm (Magic's xpc grows 60 nm into it); LVS compares w, l too"
+    },
+    {
+      "name": "a dummy at both ends, at the unit pitch",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "row DABBAD, pitch [1520] nm"
+    },
+    {
+      "name": "the lead crosses no body without the shield between them",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "lead over 6 bodies; largest unshielded lead-over-body area 0 nm²"
+    },
+    {
+      "name": "every body under the same shield area",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "cover 94.1 % of each body between its heads (the rest: the met1.3a clearance to the head tracks)"
+    },
+    {
+      "name": "shield ≥ 2 µm past the outer bodies; lead ≥ 2 µm inside the shield's edges",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "shield past bodies 2570 nm, lead to shield edge 4295 nm"
+    },
+    {
+      "name": "shield tied with the dummies (dum)",
+      "expected": [
+        "dum"
+      ],
+      "actual": [
+        "dum"
+      ],
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

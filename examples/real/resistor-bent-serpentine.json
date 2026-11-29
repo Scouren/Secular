@@ -1,0 +1,61 @@
+{
+  "id": "resistor-bent-serpentine",
+  "title": "Bent serpentine xhigh_po",
+  "about": "Hastings 3e §6.2 Fig 6.3A and eq 6.9: one xhigh_po body (SerpentineResistorCell, 0.35 µm wide) folded into three 10 µm legs joined by two square turns, turn spacing equal to the width (as Fig 6.3B assumes) and equal throughout (Fig 8.7B); slotted heads at both ends as PrecisionResistorCell; body terminal on a p-tap. Magic extracts one res_xhigh_po of w = 0.35 µm and l = legs + per turn its spacing and two corner squares at half a square each, Hastings' \"a corner counts half a square\"; LVS compares that l, and the predicate puts it within 1 % of eq 6.9 with 0.5587 squares per corner.",
+  "show": [
+    "BentResistor",
+    "bent_resistor_layout",
+    "resistor_bent_serpentine"
+  ],
+  "source": "examples/resistors/real.py",
+  "category": "resistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "equal turn spacing between the legs (Fig 8.7B)",
+      "expected": [
+        350,
+        350
+      ],
+      "actual": [
+        350,
+        350
+      ],
+      "passed": true,
+      "detail": "nm, drawn poly legs"
+    },
+    {
+      "name": "one body: the polyres pieces form one polygon",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Magic's squares (corner = 1/2, the l LVS compares) within 1 % of Hastings eq 6.9 (corner 0.5587)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "Magic l = 31400 nm = 89.714 □; eq 6.9: 89.949 □ (4 corners)"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

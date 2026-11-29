@@ -1,0 +1,69 @@
+{
+  "id": "mim-capacitor",
+  "title": "One MIM capacitor, 5 µm × 4 µm",
+  "about": "MimCap(5 µm, 4 µm): the capm plate on a met3 bottom plate (capm.3 surround, 1 µm terminal tab), met4 top plate through a via3 array inside capm. Enclosure and area measured on the drawn plates; the plates' nets are traced through the drawn metal, with a via3 inside capm read as Magic's mimcc (capm to met4).",
+  "show": [
+    "MimCap",
+    "mim_capacitor",
+    "mim_capacitor"
+  ],
+  "source": "examples/capacitors/real.py",
+  "category": "capacitors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "met3 bottom plate encloses capm by capm.3",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "margin 140 nm, capm.3 = 140 nm"
+    },
+    {
+      "name": "capm area, nm²",
+      "expected": 20000000,
+      "actual": 20000000,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "top and bottom plates on separate nets",
+      "expected": [
+        [
+          "p"
+        ],
+        [
+          "n"
+        ]
+      ],
+      "actual": [
+        [
+          "p"
+        ],
+        [
+          "n"
+        ]
+      ],
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

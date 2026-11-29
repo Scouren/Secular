@@ -1,0 +1,62 @@
+{
+  "id": "kelvin-sense-junction",
+  "title": "Sense lead joined at the device (Kelvin connection)",
+  "about": "Hastings 3e §6.5.6 Fig 6.18 and §15.4.4 (PDF p.818). NMOS M (w = 4 µm) sinks 1 mA through a 20 µm, 1 µm-wide met1 force lead to its source pin; a met2 sense lead from M's source strip (its own li1-met2 stack, a track below the force mcon) runs to the gate of a sense NMOS by the pin. Sense and force are one net in LVS; the predicate locates where they join and computes the force-lead IR drop the sense would see from the drawn met1: none.",
+  "show": [
+    "KelvinSense",
+    "kelvin_layout",
+    "kelvin"
+  ],
+  "source": "examples/routing/real.py",
+  "category": "routing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "sense lead joins the force lead at the device terminal",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "sense starts at (430, 0); force mcon at (430, 4320)"
+    },
+    {
+      "name": "no force-lead IR drop in the sensed voltage",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "0.000 mV at 1 mA; force lead 2.644 mV end to end"
+    },
+    {
+      "name": "the force path does not use the sense lead (open sense, M still on s; rla.connect)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sense lead reaches the sense gate",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "components [0, 0]"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

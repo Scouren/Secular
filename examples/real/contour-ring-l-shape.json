@@ -1,0 +1,74 @@
+{
+  "id": "contour-ring-l-shape",
+  "title": "p-tap ring following an L-shaped device group",
+  "about": "A tall NMOS (w = 4 µm) beside a row of three 1 µm units, bottoms aligned by the solver: an L. The p-tap ring is rla.region's square-corner offset of the tile outlines (0.5 µm out, one licon plus licon.7 wide), with psdm and li1 bands and licons along each straight side, clear of the corners. Measured: the footprint is below the bbox ring's; the tap area is the same, since a monotone L has its bbox's perimeter.",
+  "show": [
+    "LPair",
+    "l_pair_layout",
+    "contour_ring",
+    "contour_ring_l_shape"
+  ],
+  "source": "examples/isolation/real.py",
+  "category": "isolation",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "ring closed: one tap polygon with one hole",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "devices inside the ring (4 units)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "diffusion area outside the hole, nm²"
+    },
+    {
+      "name": "ring is one component on one net",
+      "expected": [
+        "VSS"
+      ],
+      "actual": [
+        "VSS"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "footprint (ring and what it encloses) below the bbox ring's",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "40.028 µm² vs 53.538 µm²"
+    },
+    {
+      "name": "tap area equals the bbox ring's (same perimeter: the saving is the enclosed notch)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "11.332 µm² vs 11.332 µm²"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

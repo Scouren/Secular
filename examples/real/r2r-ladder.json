@@ -1,0 +1,507 @@
+{
+  "id": "r2r-ladder",
+  "title": "R-2R ladder from nine identical units, end dummies",
+  "about": "Nine PrecisionResistorCell(0.69 µm, 4 µm) units (xhigh_po, vertical, li1 heads) in one row between end dummies, the atlas ladder: series R from N0 to N1 to N2 to N3 and a 2R shunt (two units through X0..X2) from each of N0..N2 to VREF. VREF and dum land on both head rows, so their met1 tracks run past the row and join on met2. Units are 0.69 µm wide, twice the 0.35 µm minimum (H §8.3.1 R4). End dummies D at the unit pitch, same body, both heads on `dum` (tie it to the analog ground): H §8.2.3 Figs 8.3B-8.4, rule R9. Every connection is a met1 track across a row of heads with a cuts-only mcon on each head it joins; tracks are shared where nets do not overlap.",
+  "show": [
+    "Ladder",
+    "dummied",
+    "res_row_layout",
+    "r2r_ladder"
+  ],
+  "source": "examples/resistors/real.py",
+  "category": "resistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "unit counts",
+      "expected": {
+        "S": 3,
+        "H": 6,
+        "D": 2
+      },
+      "actual": {
+        "D": 2,
+        "H": 6,
+        "S": 3
+      },
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "every unit's body is 690 × 4000 nm",
+      "expected": {
+        "D": [
+          [
+            690,
+            4000
+          ]
+        ],
+        "H": [
+          [
+            690,
+            4000
+          ]
+        ],
+        "S": [
+          [
+            690,
+            4000
+          ]
+        ]
+      },
+      "actual": {
+        "D": [
+          [
+            690,
+            4000
+          ]
+        ],
+        "H": [
+          [
+            690,
+            4000
+          ]
+        ],
+        "S": [
+          [
+            690,
+            4000
+          ]
+        ]
+      },
+      "passed": true,
+      "detail": "polyres marker less 2 × 60 nm (Magic's xpc grows 60 nm into it); LVS compares w, l too"
+    },
+    {
+      "name": "every head on its net (rla.connect)",
+      "expected": [
+        [
+          [
+            0,
+            "b"
+          ],
+          "dum"
+        ],
+        [
+          [
+            0,
+            "t"
+          ],
+          "dum"
+        ],
+        [
+          [
+            1,
+            "b"
+          ],
+          "X0"
+        ],
+        [
+          [
+            1,
+            "t"
+          ],
+          "N0"
+        ],
+        [
+          [
+            2,
+            "b"
+          ],
+          "X0"
+        ],
+        [
+          [
+            2,
+            "t"
+          ],
+          "VREF"
+        ],
+        [
+          [
+            3,
+            "b"
+          ],
+          "N1"
+        ],
+        [
+          [
+            3,
+            "t"
+          ],
+          "N0"
+        ],
+        [
+          [
+            4,
+            "b"
+          ],
+          "N1"
+        ],
+        [
+          [
+            4,
+            "t"
+          ],
+          "X1"
+        ],
+        [
+          [
+            5,
+            "b"
+          ],
+          "VREF"
+        ],
+        [
+          [
+            5,
+            "t"
+          ],
+          "X1"
+        ],
+        [
+          [
+            6,
+            "b"
+          ],
+          "N1"
+        ],
+        [
+          [
+            6,
+            "t"
+          ],
+          "N2"
+        ],
+        [
+          [
+            7,
+            "b"
+          ],
+          "X2"
+        ],
+        [
+          [
+            7,
+            "t"
+          ],
+          "N2"
+        ],
+        [
+          [
+            8,
+            "b"
+          ],
+          "X2"
+        ],
+        [
+          [
+            8,
+            "t"
+          ],
+          "VREF"
+        ],
+        [
+          [
+            9,
+            "b"
+          ],
+          "N3"
+        ],
+        [
+          [
+            9,
+            "t"
+          ],
+          "N2"
+        ],
+        [
+          [
+            10,
+            "b"
+          ],
+          "dum"
+        ],
+        [
+          [
+            10,
+            "t"
+          ],
+          "dum"
+        ]
+      ],
+      "actual": [
+        [
+          [
+            0,
+            "b"
+          ],
+          "dum"
+        ],
+        [
+          [
+            0,
+            "t"
+          ],
+          "dum"
+        ],
+        [
+          [
+            1,
+            "b"
+          ],
+          "X0"
+        ],
+        [
+          [
+            1,
+            "t"
+          ],
+          "N0"
+        ],
+        [
+          [
+            2,
+            "b"
+          ],
+          "X0"
+        ],
+        [
+          [
+            2,
+            "t"
+          ],
+          "VREF"
+        ],
+        [
+          [
+            3,
+            "b"
+          ],
+          "N1"
+        ],
+        [
+          [
+            3,
+            "t"
+          ],
+          "N0"
+        ],
+        [
+          [
+            4,
+            "b"
+          ],
+          "N1"
+        ],
+        [
+          [
+            4,
+            "t"
+          ],
+          "X1"
+        ],
+        [
+          [
+            5,
+            "b"
+          ],
+          "VREF"
+        ],
+        [
+          [
+            5,
+            "t"
+          ],
+          "X1"
+        ],
+        [
+          [
+            6,
+            "b"
+          ],
+          "N1"
+        ],
+        [
+          [
+            6,
+            "t"
+          ],
+          "N2"
+        ],
+        [
+          [
+            7,
+            "b"
+          ],
+          "X2"
+        ],
+        [
+          [
+            7,
+            "t"
+          ],
+          "N2"
+        ],
+        [
+          [
+            8,
+            "b"
+          ],
+          "X2"
+        ],
+        [
+          [
+            8,
+            "t"
+          ],
+          "VREF"
+        ],
+        [
+          [
+            9,
+            "b"
+          ],
+          "N3"
+        ],
+        [
+          [
+            9,
+            "t"
+          ],
+          "N2"
+        ],
+        [
+          [
+            10,
+            "b"
+          ],
+          "dum"
+        ],
+        [
+          [
+            10,
+            "t"
+          ],
+          "dum"
+        ]
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "resistor edges (head nets of each unit)",
+      "expected": [
+        [
+          "N0",
+          "N1"
+        ],
+        [
+          "N0",
+          "X0"
+        ],
+        [
+          "N1",
+          "N2"
+        ],
+        [
+          "N1",
+          "X1"
+        ],
+        [
+          "N2",
+          "N3"
+        ],
+        [
+          "N2",
+          "X2"
+        ],
+        [
+          "VREF",
+          "X0"
+        ],
+        [
+          "VREF",
+          "X1"
+        ],
+        [
+          "VREF",
+          "X2"
+        ]
+      ],
+      "actual": [
+        [
+          "N0",
+          "N1"
+        ],
+        [
+          "N0",
+          "X0"
+        ],
+        [
+          "N1",
+          "N2"
+        ],
+        [
+          "N1",
+          "X1"
+        ],
+        [
+          "N2",
+          "N3"
+        ],
+        [
+          "N2",
+          "X2"
+        ],
+        [
+          "VREF",
+          "X0"
+        ],
+        [
+          "VREF",
+          "X1"
+        ],
+        [
+          "VREF",
+          "X2"
+        ]
+      ],
+      "passed": true,
+      "detail": "3 series R, three 2R shunts to VREF"
+    },
+    {
+      "name": "a dummy at both ends, at the unit pitch",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "row DHHSHHSHHSD, pitch [1520] nm"
+    },
+    {
+      "name": "VREF joins 3 heads",
+      "expected": 3,
+      "actual": 3,
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

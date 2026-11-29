@@ -1,0 +1,68 @@
+{
+  "id": "hierarchical-group",
+  "title": "Two NMOS sub-blocks mirrored about a tail",
+  "about": "Pair is its own block (two one-finger NMOS, placed relationally inside it). The top places the axis NMOS 0.5 µm from the left Pair's bounding box and a second Pair in MY mirrored about the axis: the group is placed by its bbox, not its members, and its members (a1-b2, a2-b1) come out mirrored.",
+  "show": [
+    "Placed",
+    "placed_layout",
+    "hierarchical_group"
+  ],
+  "source": "examples/placement/real.py",
+  "category": "placement",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "left group holds two devices",
+      "expected": [
+        "a1",
+        "a2"
+      ],
+      "actual": [
+        "a1",
+        "a2"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "right group is the mirror image of left",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "34 shapes, axis x = 3940 nm"
+    },
+    {
+      "name": "b2 is the mirror image of a1",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "17 shapes, axis x = 3940 nm"
+    },
+    {
+      "name": "b1 is the mirror image of a2",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "17 shapes, axis x = 3940 nm"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

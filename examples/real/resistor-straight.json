@@ -1,0 +1,99 @@
+{
+  "id": "resistor-straight",
+  "title": "One xhigh_po resistor",
+  "about": "One PrecisionResistorCell(0.35 µm, 4 µm) unit (xhigh_po, vertical, li1 heads), its heads (slotted licon under li1) strapped to met1 pins r0 and r1. Magic extracts w and l, which LVS compares with w = 0.35, l = 4; the predicate measures the polyres body and the head contacts' alignment on the strip.",
+  "show": [
+    "Single",
+    "res_row_layout",
+    "resistor_straight"
+  ],
+  "source": "examples/resistors/real.py",
+  "category": "resistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "every unit's body is 350 × 4000 nm",
+      "expected": {
+        "R": [
+          [
+            350,
+            4000
+          ]
+        ]
+      },
+      "actual": {
+        "R": [
+          [
+            350,
+            4000
+          ]
+        ]
+      },
+      "passed": true,
+      "detail": "polyres marker less 2 × 60 nm (Magic's xpc grows 60 nm into it); LVS compares w, l too"
+    },
+    {
+      "name": "both head contacts on the strip's centre line",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "x centres [175.0] nm; contacts at y [(-8240, -6240), (-2080, -80)]"
+    },
+    {
+      "name": "every head on its net (rla.connect)",
+      "expected": [
+        [
+          [
+            0,
+            "b"
+          ],
+          "r1"
+        ],
+        [
+          [
+            0,
+            "t"
+          ],
+          "r0"
+        ]
+      ],
+      "actual": [
+        [
+          [
+            0,
+            "b"
+          ],
+          "r1"
+        ],
+        [
+          [
+            0,
+            "t"
+          ],
+          "r0"
+        ]
+      ],
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

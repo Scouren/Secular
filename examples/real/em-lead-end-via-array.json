@@ -1,0 +1,78 @@
+{
+  "id": "em-lead-end-via-array",
+  "title": "EM: via array across the current, widths from the PDK",
+  "about": "Hastings 3e §5.1.3, Fig 5.3 (only the cuts facing the incoming current conduct much of it) and eq 5.11 (width from current), with Lienig and Thiele, Fundamentals of Electromigration-Aware IC Design, §3.5.2 and §4.6. A met1 lead hands a stated 2 mA DC to a met2 lead through a via1 array 7 cuts across the current and 2 along it. The limits are SKY130's own (sky130_fd_sc_hd tech LEF, Tj = 90 °C): 2.8 mA/µm on met1 and met2, 0.29 mA per via1 cut. The 7-cut leading row carries 2.03 mA; the leads, 2.24 µm wide to hold it, are above the 0.71 µm EM width. The current is a stated value, not simulated; no per-cut current is extracted.",
+  "show": [
+    "LeadEnd",
+    "lead_end_layout",
+    "lead_end_checks",
+    "em_lead_end_via_array"
+  ],
+  "source": "examples/reliability/real.py",
+  "category": "reliability",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "met1 width carries 2.0 mA at the PDK's 2.8 mA/µm",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "2.240 µm × 2.8 = 6.27 mA"
+    },
+    {
+      "name": "met2 width carries 2.0 mA at the PDK's 2.8 mA/µm",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "2.240 µm × 2.8 = 6.27 mA"
+    },
+    {
+      "name": "enough cuts in all (14 × 0.29 mA ≥ 2.0 mA)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "4.06 mA"
+    },
+    {
+      "name": "the leading row alone carries 2.0 mA (7 cuts × 0.29 mA)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "2.03 mA"
+    },
+    {
+      "name": "limits as in the PDK's tech LEF (sky130_fd_sc_hd nom, 90 °C)",
+      "expected": {
+        "met1": 2.8,
+        "met2": 2.8,
+        "via": 0.29
+      },
+      "actual": {
+        "met1": 2.8,
+        "met2": 2.8,
+        "via": 0.29
+      },
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-em-lead-end-via-array-1yb9d3xq/reference.spice has no elements and/or nodes.  Not checked.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

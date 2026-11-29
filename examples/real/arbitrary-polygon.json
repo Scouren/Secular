@@ -1,0 +1,61 @@
+{
+  "id": "arbitrary-polygon",
+  "title": "Beveled met1 octagon with 45° edges",
+  "about": "The atlas's beveled octagon, 2.4 × 1.6 µm, drawn from its eight relative edge steps as one met1 polygon with four 45° edges, every vertex on the 5 nm grid. Magic DRC reads the 45° edges as drawn; LVS: one pin, A, on the polygon.",
+  "show": [
+    "Bevel",
+    "bevel_layout",
+    "arbitrary_polygon"
+  ],
+  "source": "examples/geometry/real.py",
+  "category": "geometry",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "every edge at a multiple of 45°, some at 45°",
+      "expected": [
+        true,
+        4
+      ],
+      "actual": [
+        true,
+        4
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "vertices on the 5 nm grid",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "simple, and no two non-adjacent edges closer than met1.1",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "566 nm"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-arbitrary-polygon-59m4pmnv/reference.spice has no elements and/or nodes.  Not checked.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

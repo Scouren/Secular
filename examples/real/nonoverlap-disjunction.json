@@ -1,0 +1,48 @@
+{
+  "id": "nonoverlap-disjunction",
+  "title": "Non-overlap as a disjunction of four orders",
+  "about": "B (one finger) must clear A (nf=2) by 0.3 µm on one of four sides (`cell.either`); with bottoms aligned the solver keeps the first feasible order, B right of A.",
+  "show": [
+    "Placed",
+    "placed_layout",
+    "nonoverlap_disjunction"
+  ],
+  "source": "examples/placement/real.py",
+  "category": "placement",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "A and B apart by >= 0.3 µm on one side (drawn extents)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "300 nm"
+    },
+    {
+      "name": "witness: the first feasible order",
+      "expected": "A left of B",
+      "actual": "A left of B",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

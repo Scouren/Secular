@@ -1,0 +1,77 @@
+{
+  "id": "power-ring",
+  "title": "VDD and VSS rings around an inverter pair",
+  "about": "Two examples/inverter cells 1.5 µm apart inside a 1 µm met3 VDD ring and a met4 VSS ring on the same footprint. Each n-tap goes up a `power_stack` (0.9 µm pads, the largest cut array at each level: 2 x 2 mcon, via1, via2 and via3, never one cut on a supply, Hastings 3e §15.4.1 Fig 15.21) and a met3 strap N to the VDD ring; each p-tap up a stack to met4 and a strap S to the VSS ring.",
+  "show": [
+    "PowerRing",
+    "power_ring_layout",
+    "to_ring",
+    "power_ring"
+  ],
+  "source": "examples/routing/real.py",
+  "category": "routing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "every supply layer change has >= 2 cuts (Hastings Tab 15.3)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "{'vdd0': {'mcon': 4, 'via': 4, 'via2': 4}, 'vdd1': {'mcon': 4, 'via': 4, 'via2': 4}, 'vss0': {'mcon': 4, 'via': 4, 'via2': 4, 'via3': 4}, 'vss1': {'mcon': 4, 'via': 4, 'via2': 4, 'via3': 4}}"
+    },
+    {
+      "name": "VDD ring closed: one met3 polygon with one hole (rla.region)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "VSS ring closed: one met4 polygon with one hole",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "both n-taps on the VDD ring (rla.connect)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "components [0, 0, 0]"
+    },
+    {
+      "name": "both p-taps on the VSS ring",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "components [1, 1, 1]"
+    },
+    {
+      "name": "VDD and VSS are separate nets",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "components [0, 1]"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

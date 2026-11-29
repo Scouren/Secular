@@ -1,0 +1,56 @@
+{
+  "id": "contact-over-gate",
+  "title": "A contact on the active gate (counterexample)",
+  "about": "Hastings 3e §13.3 rule 16: never contact a gate over the channel; contact it on field poly beside the diffusion (as every NmosTile does). Here one NmosTile(w = 1 µm, L = 1 µm) also gets li1, a licon and npc in the middle of its channel. Magic reads that licon over diffusion as a diffusion contact, not a poly contact: DRC flags licon.11 (diffusion contact to gate) and diff/tap.2 (the transistor slivers beside it), and LVS no longer finds the one-device reference, since the contact splits the channel.",
+  "show": [
+    "GateContact",
+    "gate_contact_layout"
+  ],
+  "source": "examples/matching/real.py",
+  "category": "matching",
+  "expect": {
+    "drc": {
+      "fails": [
+        "diff/tap.2",
+        "licon.11"
+      ]
+    },
+    "lvs": {
+      "mismatch": "the licon on the channel is read as a diffusion contact: the device splits"
+    }
+  },
+  "predicates": [
+    {
+      "name": "the licon lies inside the channel (poly ∩ diff)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 5,
+    "by_rule": {
+      "diff/tap.2": 2,
+      "licon.11": 6
+    }
+  },
+  "lvs": {
+    "match": false,
+    "final": "Top level cell failed pin matching.",
+    "mismatches": [
+      "Netlists match uniquely with port and property errors.",
+      "d                                          |(no matching pin)",
+      "Cell pin lists for top and top altered to match.",
+      "Final result: Top level cell failed pin matching.",
+      "The following cells had property errors:"
+    ]
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "id": "guard-ring",
+  "title": "NMOS pair in a p-tap guard ring",
+  "about": "The common-centroid-1d pair as Hastings 3e §13.3 sizes it (DABBAD, L = 2.9 µm for 5.8 µm² of gate per device, Table 13.4 minimal class; end dummies, rule 12; straps across the row, rule 17) inside a contacted p-tap ring 0.5 µm outside the array (Hastings §14.2, Charbon et al. §8.5): tap one licon plus licon.7 each side wide, psdm around it, a licon row along every side and li1 over them, labelled VSS. The ring is the transistors' bulk in LVS, pinned on the tap's li1.",
+  "show": [
+    "GuardedPair",
+    "guarded_pair_layout",
+    "guard_ring"
+  ],
+  "source": "examples/isolation/real.py",
+  "category": "isolation",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "ring closed: one tap polygon with one hole",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "devices inside the ring (6 units)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "diffusion area outside the hole, nm²"
+    },
+    {
+      "name": "ring is one component on one net",
+      "expected": [
+        "VSS"
+      ],
+      "actual": [
+        "VSS"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "one orientation for every matched unit (4)",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "['R0']"
+    },
+    {
+      "name": "equal SA/SB on every matched finger",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "(SA, SB) nm: [(355, 355)]"
+    },
+    {
+      "name": "identical met1 over every matched gate",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "met1 over gate, nm²: [2088000]"
+    },
+    {
+      "name": "every diffusion within 15 µm of a tap (LU.2)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "nm² of diffusion out of reach"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

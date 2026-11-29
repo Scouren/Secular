@@ -1,0 +1,55 @@
+{
+  "id": "crossover",
+  "title": "met1 under met2: two bits that swap",
+  "about": "Two drivers and two loads; b0 goes from driver 0 to load 1 with its horizontal leg on met1 (`Via` legs to met1 and back), b1 from driver 1 to load 0 on met2 only, so b1's drop crosses over b0's met1 with no via between them.",
+  "show": [
+    "Crossover",
+    "crossover_layout",
+    "crossover"
+  ],
+  "source": "examples/routing/real.py",
+  "category": "routing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "b0's met1 and b1's met2 cross (overlap area, nm²)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "136900 nm²"
+    },
+    {
+      "name": "no short (rla.connect: shorts)",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "b0 and b1 are two separate nets",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "{3} {4}"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

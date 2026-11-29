@@ -1,0 +1,55 @@
+{
+  "id": "density-union-overlap",
+  "title": "Density counts overlapping met1 once",
+  "about": "Two 20 × 70 µm met1 rectangles overlapping by 10 µm in one 70 µm tile (a 1 µm met1 mark in the far corner makes the layout's bbox the tile, which check_density.py measures within). The script reports 3/7 of the tile, the union; summing the rectangles would say 4/7.",
+  "show": [
+    "OverlapWindow",
+    "overlap_window_layout",
+    "density_union_overlap"
+  ],
+  "source": "examples/manufacturing/real.py",
+  "category": "manufacturing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "union density = 30 × 70 µm + the 1 µm² mark, of the tile",
+      "expected": 2101000000,
+      "actual": 2101000000,
+      "passed": true,
+      "detail": "0.428776"
+    },
+    {
+      "name": "summed rectangles double-count the overlap",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "sum 0.571633"
+    },
+    {
+      "name": "check_density.py MET1 = the union, not the sum",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "tool 0.42877551913261414, union 0.428776, sum 0.571633"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-density-union-overlap-ffqoixm7/reference.spice has no elements and/or nodes.  Not checked.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

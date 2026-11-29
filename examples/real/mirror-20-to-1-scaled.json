@@ -1,0 +1,61 @@
+{
+  "id": "mirror-20-to-1-scaled",
+  "title": "20:1 NMOS mirror by scaled W and L (wrong way)",
+  "about": "The wrong way of mirror-20-to-1-units (Hastings 3e §13.2.1, rule 1): the same 20:1 drawn as one reference of W = 1 µm, L = 32.4 µm and one output of W = 5 µm, L = 8.1 µm. DRC and LVS are clean and the drawn ratio is 20, but the units differ, so width and length bias (and their mismatch) no longer cancel between the devices (expected negative).",
+  "show": [
+    "Mirror20",
+    "mirror20_layout",
+    "mirror_20_to_1"
+  ],
+  "source": "examples/transistors/real.py",
+  "category": "transistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "mirror ratio (Σ W/L out × Σ L/W reference, drawn)",
+      "expected": "20",
+      "actual": "20",
+      "passed": true,
+      "detail": "1 reference and 1 output fingers"
+    },
+    {
+      "name": "every finger the same unit (L, W)",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "nm (L, W): [(8100, 5000), (32400, 1000)]"
+    },
+    {
+      "name": "reference fingers in series on one diffusion",
+      "expected": [
+        false,
+        1
+      ],
+      "actual": [
+        false,
+        1
+      ],
+      "passed": true,
+      "detail": "reference s/d nets [['s', 'ref']]"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

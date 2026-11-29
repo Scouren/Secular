@@ -1,0 +1,67 @@
+{
+  "id": "fishbone-routing",
+  "title": "VSS fishbone to a row of NMOS sources",
+  "about": "Four NmosTile(w = 1 µm) units on one pitch. A met1 trunk 0.6 µm above the row ends on a p-tap; `cell.comb` drops one branch from it to an mcon on each source. The gates share a met1 rail; the drains are pins.",
+  "show": [
+    "Fishbone",
+    "fishbone_layout",
+    "nmos_row",
+    "rail",
+    "fishbone_routing"
+  ],
+  "source": "examples/routing/real.py",
+  "category": "routing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "one branch per source, each perpendicular from the trunk",
+      "expected": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "branches on one pitch (nm)",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "[345, 1735, 3125, 4515]"
+    },
+    {
+      "name": "sources and the p-tap are one VSS net",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "components [1, 1, 1, 1, 1]"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

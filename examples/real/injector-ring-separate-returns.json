@@ -1,0 +1,75 @@
+{
+  "id": "injector-ring-separate-returns",
+  "title": "Ring the injector; each ground on its own return",
+  "about": "Hastings 3e §14.1, Figs 14.3 and 14.40, and Charbon et al., Substrate Noise, §8.5–8.6 and §8.8 (Figs 8.15–8.17, 8.26): the noise source gets the guard ring, and the ring, the source and the sensitive device each return on their own pin. A switching NMOS (w = 2 µm, nf = 4, source on VSSD) sits in a contacted p-tap ring on VSUB, its bulk; the victim NMOS is in an isolated p-well (IsoNmosTile: deep n-well, n-well ring on VDDA) 3 µm to the right, its p-well tap on VSS_Q. LVS keeps all three returns apart. The victim must be in the isolated p-well: two p-taps on bare substrate are one LVS node (checked: Magic writes `equiv` for them at 10 and 50 µm), so \"separately grounded\" rings on bare substrate only look separate. No substrate network is extracted, so the isolation itself is not claimed in dB.",
+  "show": [
+    "RingedInjector",
+    "ringed_injector_layout",
+    "injector_ring_separate_returns"
+  ],
+  "source": "examples/isolation/real.py",
+  "category": "isolation",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "injector ring closed: one tap polygon with one hole",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "the ring holds the injector, not the victim",
+      "expected": [
+        0,
+        0
+      ],
+      "actual": [
+        0,
+        0
+      ],
+      "passed": true,
+      "detail": "nm²: injector diffusion outside the hole, victim diffusion inside it"
+    },
+    {
+      "name": "victim diffusion in the isolated p-well (deep n-well minus n-well)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "nm² outside"
+    },
+    {
+      "name": "injector ring and the quiet return VSS_Q are separate conductors (rla.connect)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "ring component nets ['VSUB']"
+    },
+    {
+      "name": "two p-taps on bare substrate extract as one port (why the victim needs the isolated p-well)",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "extracted ports ['B']"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

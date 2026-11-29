@@ -1,0 +1,62 @@
+{
+  "id": "kelvin-junction-counterexample",
+  "title": "Sense lead tapped on the force lead (wrong way)",
+  "about": "kelvin-sense-junction with the sense lead's via1 on the force lead at the pin end instead of on the device. Same nets, so DRC and LVS are clean, as Hastings warns (§15.4.4): the sense now reads the pin, short of the whole force-lead drop (about 2.6 mV at 1 mA). Expected negative.",
+  "show": [
+    "KelvinSense",
+    "kelvin_layout",
+    "kelvin"
+  ],
+  "source": "examples/routing/real.py",
+  "category": "routing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "sense lead joins the force lead at the device terminal",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "sense starts at (-19570, 5475); force mcon at (430, 4320)"
+    },
+    {
+      "name": "no force-lead IR drop in the sensed voltage",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "2.644 mV at 1 mA; force lead 2.644 mV end to end"
+    },
+    {
+      "name": "the force path does not use the sense lead (open sense, M still on s; rla.connect)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sense lead reaches the sense gate",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "components [0, 0]"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

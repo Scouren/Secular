@@ -1,0 +1,84 @@
+{
+  "id": "diffusion-short-counterexample",
+  "title": "Abutted NMOS on different nets",
+  "about": "Two NmosTile(w = 1 µm) placed by the solver so A's drain diffusion edge meets B's source diffusion edge. DRC is clean (touching diffusion merges), but the merged diffusion is one conductor: Netgen finds dA and sB shorted against the two-transistor reference.",
+  "show": [
+    "Abutted",
+    "abutted_layout",
+    "diffusion_short_counterexample"
+  ],
+  "source": "examples/counterexamples/real.py",
+  "category": "counterexamples",
+  "expect": {
+    "drc": "clean",
+    "lvs": {
+      "mismatch": "dA and sB shorted through the abutted diffusion"
+    }
+  },
+  "predicates": [
+    {
+      "name": "the two diffusions are one region",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "source/drain pieces joining two nets (rla.connect)",
+      "expected": [
+        [
+          "dA",
+          "sB"
+        ]
+      ],
+      "actual": [
+        [
+          "dA",
+          "sB"
+        ]
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Netgen: the layout has one net fewer (layout, reference)",
+      "expected": [
+        6,
+        7
+      ],
+      "actual": [
+        6,
+        7
+      ],
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": false,
+    "final": "Top level cell failed pin matching.",
+    "mismatches": [
+      "Number of nets: 6 **Mismatch**             |Number of nets: 7 **Mismatch**",
+      "NET mismatches: Class fragments follow (with fanout counts):",
+      "(no matching net)                          |Net: dA",
+      "Netlists do not match.",
+      "dB                                         |dA **Mismatch**",
+      "sB                                         |dB **Mismatch**",
+      "gA                                         |gB **Mismatch**",
+      "gB                                         |gA **Mismatch**",
+      "Cell pin lists for top and top altered to match.",
+      "Final result: Top level cell failed pin matching."
+    ]
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

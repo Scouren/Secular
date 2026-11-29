@@ -1,0 +1,48 @@
+{
+  "id": "thermal-isolation",
+  "title": "Matched pair kept away from a hot output device",
+  "about": "Hastings 3e Figs 10.28–10.29 and Lampaert et al. §4.12.4 (keep matched devices away from power devices): the same three NMOS with A and B side by side and the 10 µm output device H required 10 µm (diffusion edge to edge) to their right. Measured on the drawn diffusions.",
+  "show": [
+    "HotPair",
+    "hot_pair_layout",
+    "thermal_isolation"
+  ],
+  "source": "examples/isolation/real.py",
+  "category": "isolation",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "pair diffusion to the hot device's, ≥ 10 µm",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "10000 nm"
+    },
+    {
+      "name": "hot device to one side of the pair (no pair device nearer the aggressor)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

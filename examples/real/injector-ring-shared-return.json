@@ -1,0 +1,77 @@
+{
+  "id": "injector-ring-shared-return",
+  "title": "Counterexample: the ring shares the quiet return",
+  "about": "The wrong way in Charbon et al., §8.6, and Hastings 3e §14.1: the same layout as injector-ring-separate-returns with one met1 strap from the injector ring to the victim's p-well tap, so the noise the ring collects returns on the victim's quiet ground. DRC is clean; Netgen finds VSUB and VSS_Q merged into one net against the reference with separate returns.",
+  "show": [
+    "RingedInjector",
+    "ringed_injector_layout",
+    "injector_ring_shared_return"
+  ],
+  "source": "examples/isolation/real.py",
+  "category": "isolation",
+  "expect": {
+    "drc": "clean",
+    "lvs": {
+      "mismatch": "the strap merges VSUB and VSS_Q"
+    }
+  },
+  "predicates": [
+    {
+      "name": "injector ring closed: one tap polygon with one hole",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "the ring holds the injector, not the victim",
+      "expected": [
+        0,
+        0
+      ],
+      "actual": [
+        0,
+        0
+      ],
+      "passed": true,
+      "detail": "nm²: injector diffusion outside the hole, victim diffusion inside it"
+    },
+    {
+      "name": "victim diffusion in the isolated p-well (deep n-well minus n-well)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "nm² outside"
+    },
+    {
+      "name": "injector ring and the quiet return VSS_Q are separate conductors (rla.connect)",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "ring component nets ['VSS_Q', 'VSUB']"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": false,
+    "final": "Top level cell failed pin matching.",
+    "mismatches": [
+      "Number of nets: 7 **Mismatch**             |Number of nets: 8 **Mismatch**",
+      "NET mismatches: Class fragments follow (with fanout counts):",
+      "(no matching net)                          |Net: VSS_Q",
+      "Netlists do not match.",
+      "Cell pin lists for top and top altered to match.",
+      "Final result: Top level cell failed pin matching."
+    ]
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

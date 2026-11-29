@@ -1,0 +1,62 @@
+{
+  "id": "seal-ring",
+  "title": "PDK seal ring around a chip area",
+  "about": "The PDK's seal_ring_generator run for a 50 × 50 µm chip area (rla.sky130.seal_ring), kept as the generator's GDS; the chip area is a prBoundary at the generator's 6 µm offset. Magic checks the generator's abstract view (the ring's mask geometry is outside the sky130A Magic deck). The ring's 45° corners reach into the chip area's corners, so the core keeps clear of them. The core is the guard-ring pair; LVS checks it (Netgen flattens the ring's empty black box). Building it runs Magic.",
+  "show": [
+    "SealedChip",
+    "sealed_chip_layout",
+    "seal_ring_case"
+  ],
+  "source": "examples/isolation/real.py",
+  "category": "isolation",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "the core inside the chip area",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no seal-ring shape over the core (bounding boxes)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "788 ring shapes"
+    },
+    {
+      "name": "the ring's 45° corners reach into the chip area's corners",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "184 ring shapes over the chip area"
+    },
+    {
+      "name": "ring outer edge equally far outside the chip area on all four sides",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "nm: {'W': 4550, 'S': 4550, 'E': 4550, 'N': 4550}"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

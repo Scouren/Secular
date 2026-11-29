@@ -1,0 +1,7 @@
+.zig-cache/
+zig-out/
+*.abi3.so
+__pycache__/
+.ruff_cache/
+result
+result-*

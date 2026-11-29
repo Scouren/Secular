@@ -1,0 +1,55 @@
+{
+  "id": "boundary-port-location",
+  "title": "Inverter output pinned to the envelope's top centre",
+  "about": "The upstream inverter (nw 1.2 µm, pw 2.4 µm) is placed so its output strip is under the top-centre of a 6 × 12 µm prBoundary; a met2 port sits on that boundary edge and a met2 wire runs from an mcon/via1 on the output strip to it. LVS sees inv_out only on the port, so the port is the output.",
+  "show": [
+    "Placed",
+    "placed_layout",
+    "boundary_port_location"
+  ],
+  "source": "examples/placement/real.py",
+  "category": "placement",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "port's top edge on the boundary's top edge",
+      "expected": 12000,
+      "actual": 12000,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "port centred on the boundary",
+      "expected": 3000,
+      "actual": 3000,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "port inside the boundary",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

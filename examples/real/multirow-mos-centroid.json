@@ -1,0 +1,84 @@
+{
+  "id": "multirow-mos-centroid",
+  "title": "Two-row NMOS pair, ABBA / BAAB",
+  "about": "Eight NmosTile(w = 1 µm, nf = 1, L = 1.45 µm: 5.8 µm² per device, Hastings Table 13.4 minimal-class voltage matching) units on ABBA / BAAB with equal centroids required in the solver, a full dummy at each row end (H rule 12). Each row has its own met1 straps (s, da, db, ga, gb), run across the whole row so every gate has the same metal over it (H rule 17, minimal class); every net's rows meet in a met2 column west of the array (`strap_mos`). A p-tap ring is the bulk.",
+  "show": [
+    "MultiRowPair",
+    "multirow_pair_layout",
+    "multirow_mos_centroid"
+  ],
+  "source": "examples/transistors/real.py",
+  "category": "transistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "unit counts",
+      "expected": {
+        "A": 4,
+        "B": 4,
+        "D": 4
+      },
+      "actual": {
+        "A": 4,
+        "B": 4,
+        "D": 4
+      },
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "first moments equal (A, B)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "nm^1: {'A': {'01': '0', '10': '0'}, 'B': {'01': '0', '10': '0'}}"
+    },
+    {
+      "name": "one orientation for every matched unit (8)",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "['R0']"
+    },
+    {
+      "name": "equal SA/SB on every matched finger",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "(SA, SB) nm: [(355, 355)]"
+    },
+    {
+      "name": "identical met1 over every matched gate",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "met1 over gate, nm²: [1044000]"
+    },
+    {
+      "name": "every diffusion within 15 µm of a tap (LU.2)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "nm² of diffusion out of reach"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

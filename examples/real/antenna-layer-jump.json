@@ -1,0 +1,66 @@
+{
+  "id": "antenna-layer-jump",
+  "title": "Antenna: met2 jump next to the gate",
+  "about": "Two NmosTile(w = 420 nm) gates, each driving 200 µm of met1. G1's run starts at its gate; G2's run reaches its gate over a 3 µm met2 bridge, so while met1 is etched G2 carries only a stub. The PDK's check_antenna.py (rla.verify.antenna_job) flags G1 on metal1 and passes G2.",
+  "show": [
+    "AntennaPair",
+    "antenna_pair_layout",
+    "_gate_run",
+    "antenna_layer_jump"
+  ],
+  "source": "examples/manufacturing/real.py",
+  "category": "manufacturing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "met1 on G2 at the met1 etch is only its stub",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "G1 60060000 nm², G2 94700 nm²"
+    },
+    {
+      "name": "check_antenna.py ran",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "violations: only the unprotected gate (G1), on metal1",
+      "expected": [
+        [
+          "metal1",
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "metal1",
+          true
+        ]
+      ],
+      "passed": true,
+      "detail": "ratio 2291.89 > 400.0 (G2 (met2 jump) clean)"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

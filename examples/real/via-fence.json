@@ -1,0 +1,75 @@
+{
+  "id": "via-fence",
+  "title": "Signal between via-fenced VSS rails",
+  "about": "A's drain to B's gate on met1, `cell.shield` both sides at 200 nm on met1 and again on met2; `cell.vias` stitches each met1 rail to the met2 rail over it with a row of via1 cuts at the minimum pitch. A met2 bar joins the rails and a met1 drop ties them to a p-tap (VSS = bulk).",
+  "show": [
+    "Fence",
+    "fence_layout",
+    "via_fence"
+  ],
+  "source": "examples/vias/real.py",
+  "category": "vias",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "signal flanked by VSS both sides within 200 nm (rla.check shield_cover)",
+      "expected": "satisfied",
+      "actual": "satisfied",
+      "passed": true,
+      "detail": "1"
+    },
+    {
+      "name": "each rail stitched by a via1 row at the minimum pitch (cuts, pitches)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "[(13, {320}), (13, {320})]"
+    },
+    {
+      "name": "met1 and met2 spacing (rla.check, 140 nm)",
+      "expected": [
+        "satisfied",
+        "satisfied"
+      ],
+      "actual": [
+        "satisfied",
+        "satisfied"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "rails, fence and p-tap one VSS component (rla.connect)",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "the signal joins A's drain to B's gate",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "components [1, 1]"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

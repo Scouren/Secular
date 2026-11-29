@@ -1,0 +1,95 @@
+{
+  "id": "metal-over-gate-routed",
+  "title": "Metal over matched gates as routed (wrong way)",
+  "about": "The wrong way of metal-over-gate-policy (Hastings 3e rule 17): the same DABBAD pair strapped on the tile's own met1 tracks, each strap only from its first port to its last, so db crosses the B gates and not the A ones and the outer units have less metal over them than the inner ones. DRC and LVS are clean; the met1 over each gate differs (expected negative).",
+  "show": [
+    "DiffPair",
+    "diff_pair_layout",
+    "metal_policy_predicates"
+  ],
+  "source": "examples/matching/real.py",
+  "category": "matching",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "unit counts",
+      "expected": {
+        "A": 2,
+        "B": 2,
+        "D": 2
+      },
+      "actual": {
+        "A": 2,
+        "B": 2,
+        "D": 2
+      },
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "first moments equal (A, B)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "nm^1: {'A': {'01': '0', '10': '0'}, 'B': {'01': '0', '10': '0'}}"
+    },
+    {
+      "name": "dummy gate, drain and source on s (2 units)",
+      "expected": [
+        "s"
+      ],
+      "actual": [
+        "s"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "one orientation for every matched unit (4)",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "['R0']"
+    },
+    {
+      "name": "equal SA/SB on every matched finger",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "(SA, SB) nm: [(355, 355)]"
+    },
+    {
+      "name": "every diffusion within 15 µm of a tap (LU.2)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "nm² of diffusion out of reach"
+    },
+    {
+      "name": "the same met1 over every matched gate",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "nm² per unit {'unit.A.0.1': 604000, 'unit.B.0.2': 1747200, 'unit.B.0.3': 2088000, 'unit.A.0.4': 1740000}"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

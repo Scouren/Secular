@@ -1,0 +1,99 @@
+{
+  "id": "four-device-centroid",
+  "title": "Four matched NMOS outputs, ABCEECBA",
+  "about": "ABCEECBA between end dummies: ten NmosTile(w = 2 µm, nf = 1, L = 8.1 µm: Hastings Table 13.5) units on a common gate and source, drains da, db, dc, de. w = 2 µm gives five s/d met1 tracks (source and four drains); the four centroids are required equal in the solver. A full dummy ends each row (H rule 12, every terminal on s); every met1 strap crosses the whole row, so each gate has the same metal over it (H rule 17, minimal class); one orientation and centred gates give equal SA/SB (H §13.2.2); a contacted p-tap ring (the bulk b) keeps every diffusion within LU.2's 15 µm.",
+  "show": [
+    "Bank4",
+    "bank_layout",
+    "_bank"
+  ],
+  "source": "examples/matching/real.py",
+  "category": "matching",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "unit counts",
+      "expected": {
+        "A": 2,
+        "B": 2,
+        "C": 2,
+        "D": 2,
+        "E": 2
+      },
+      "actual": {
+        "A": 2,
+        "B": 2,
+        "C": 2,
+        "D": 2,
+        "E": 2
+      },
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "first moments equal (A, B, C, E)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "nm^1: {'A': {'01': '0', '10': '0'}, 'B': {'01': '0', '10': '0'}, 'C': {'01': '0', '10': '0'}, 'E': {'01': '0', '10': '0'}}"
+    },
+    {
+      "name": "dummy gate, drain and source on s (2 units)",
+      "expected": [
+        "s"
+      ],
+      "actual": [
+        "s"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "one orientation for every matched unit (8)",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "['R0']"
+    },
+    {
+      "name": "equal SA/SB on every matched finger",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "(SA, SB) nm: [(355, 355)]"
+    },
+    {
+      "name": "identical met1 over every matched gate",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "met1 over gate, nm²: [11664000]"
+    },
+    {
+      "name": "every diffusion within 15 µm of a tap (LU.2)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "nm² of diffusion out of reach"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

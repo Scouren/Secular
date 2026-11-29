@@ -1,0 +1,73 @@
+{
+  "id": "guard-ring-contacts",
+  "title": "Guard ring with licon and mcon rows",
+  "about": "An NmosTile(w = 1 µm) inside isolation/real.py's contacted p-tap ring (`tap_ring`: tap, psdm, a licon row per side, li1) plus a met1 ring over the li1 ring with an mcon row per side, pinned VSS on met1. The ring is the transistor's bulk in LVS.",
+  "show": [
+    "RingContacts",
+    "ring_contacts_layout",
+    "guard_ring_contacts"
+  ],
+  "source": "examples/vias/real.py",
+  "category": "vias",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "ring closed: one tap polygon with one hole",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "devices inside the ring (1 units)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "diffusion area outside the hole, nm²"
+    },
+    {
+      "name": "ring is one component on one net",
+      "expected": [
+        "VSS"
+      ],
+      "actual": [
+        "VSS"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "every side has a licon and an mcon row, each on one pitch (licon 340, mcon 360 nm)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "{'S.licon1': 8, 'S.mcon': 8, 'N.licon1': 8, 'N.mcon': 8, 'W.licon1': 10, 'W.mcon': 9, 'E.licon1': 10, 'E.mcon': 9}"
+    },
+    {
+      "name": "met1 ring on the tap ring (rla.connect)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "components [0, 0]"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

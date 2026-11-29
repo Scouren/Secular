@@ -1,0 +1,55 @@
+{
+  "id": "grid-legalization",
+  "title": "NMOS offset on the track pitches",
+  "about": "B is required 4 li1 track pitches (4 × 430 nm) right of A and one met1 track pitch (540 nm) up, so the s/d strips of both devices share one li1 and one met1 track grid; solved positions are 5 nm grid units.",
+  "show": [
+    "Placed",
+    "placed_layout",
+    "grid_legalization"
+  ],
+  "source": "examples/placement/real.py",
+  "category": "placement",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "every drawn edge on the 5 nm grid",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "all s/d strips on one li1 track grid (430 nm)",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "5 strips"
+    },
+    {
+      "name": "all s/d strips on one met1 track grid (540 nm)",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

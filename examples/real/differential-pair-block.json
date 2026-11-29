@@ -1,0 +1,119 @@
+{
+  "id": "differential-pair-block",
+  "title": "ABBA NMOS pair with tail and guard ring",
+  "about": "The ABBA pair of common-centroid-1d (NmosTile(w = 1 µm, nf = 1, L = 2.9 µm) units: 5.8 µm² of gate per device, Hastings Table 13.4 minimal-class voltage matching; a full dummy at each end, H rule 12; centroids required equal) with a two-finger tail NMOS as a free instance required 0.5 µm below the row and centred on it. The tail's drain strap rises on met2 to the pair's common-source strap (net s, not a pin); its source strap runs on met1 to the contacted p-tap ring, which is VSS and the bulk. Every met1 strap crosses its whole row, so each matched gate has the same metal over it (H rule 17, minimal class); the ring keeps every diffusion within LU.2's 15 µm.",
+  "show": [
+    "DiffPairBlock",
+    "diff_pair_block_layout",
+    "tie_to_ring",
+    "differential_pair_block"
+  ],
+  "source": "examples/integration/real.py",
+  "category": "integration",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "unit counts",
+      "expected": {
+        "A": 2,
+        "B": 2,
+        "D": 2,
+        "T": 1
+      },
+      "actual": {
+        "A": 2,
+        "B": 2,
+        "D": 2,
+        "T": 1
+      },
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "first moments equal (A, B)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "nm^1: {'A': {'01': '0', '10': '0'}, 'B': {'01': '0', '10': '0'}}"
+    },
+    {
+      "name": "tail gate centred under the pair",
+      "expected": 15120,
+      "actual": 15120,
+      "passed": true,
+      "detail": "channel centroid x, nm"
+    },
+    {
+      "name": "ring closed: one tap polygon with one hole",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "devices inside the ring (7 units)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "diffusion area outside the hole, nm²"
+    },
+    {
+      "name": "ring is one component on one net",
+      "expected": [
+        "VSS"
+      ],
+      "actual": [
+        "VSS"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "one orientation for every matched unit (4)",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "['R0']"
+    },
+    {
+      "name": "equal SA/SB on every matched finger",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "(SA, SB) nm: [(355, 355)]"
+    },
+    {
+      "name": "identical met1 over every matched gate",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "met1 over gate, nm²: [2088000]"
+    },
+    {
+      "name": "every diffusion within 15 µm of a tap (LU.2)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "nm² of diffusion out of reach"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

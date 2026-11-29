@@ -1,0 +1,68 @@
+{
+  "id": "route-length-tuning",
+  "title": "Two outputs equalised by a meander",
+  "about": "Both outputs end at one x on met2, past the devices; outb starts a drain pitch (16.76 µm, the pair at L = 8.1 µm, Hastings 3e Tables 13.4-13.5) nearer that end. Its route carries a four-period `meander` beyond the devices whose amplitude is a free variable, and `cell.require(a.length == b.length)` makes the solver pick it (2095 nm). The signatures differ: length only is matched.",
+  "show": [
+    "LengthTuned",
+    "length_tuned_layout",
+    "route_length_tuning"
+  ],
+  "source": "examples/routing/real.py",
+  "category": "routing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "drawn centreline lengths equal (nm)",
+      "expected": 25160,
+      "actual": 25160,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "outb carries the meander: drawn legs (outa, outb)",
+      "expected": [
+        1,
+        17
+      ],
+      "actual": [
+        1,
+        17
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "signatures equal (rla.check: per-layer length, area, vias; corners are not in it)",
+      "expected": "satisfied",
+      "actual": "satisfied",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "met2 spacing (rla.check, 140 nm)",
+      "expected": "satisfied",
+      "actual": "satisfied",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

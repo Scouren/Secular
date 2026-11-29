@@ -1,0 +1,76 @@
+{
+  "id": "fin-quantization",
+  "title": "Finger quantization: W = 3 × 0.42 µm",
+  "about": "SKY130 is planar, so the case is finger quantization: an NmosTile with three fingers of the narrowest legal width (diff/tap.2, 0.42 µm) gives W = 1.26 µm; any other W is a different finger count or width.",
+  "show": [
+    "FoldedMos",
+    "folded_mos_layout",
+    "fin_quantization"
+  ],
+  "source": "examples/transistors/real.py",
+  "category": "transistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "fingers",
+      "expected": 3,
+      "actual": 3,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "every finger is the 420 nm quantum (diff/tap.2)",
+      "expected": [
+        420,
+        420,
+        420
+      ],
+      "actual": [
+        420,
+        420,
+        420
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "W is a whole number of fingers",
+      "expected": [
+        true,
+        3
+      ],
+      "actual": [
+        true,
+        3
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "fingers on one pitch",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "centres ['645', '1075', '1505']"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

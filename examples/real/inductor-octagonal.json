@@ -1,0 +1,56 @@
+{
+  "id": "inductor-octagonal",
+  "title": "Octagonal spiral winding with 45° corners",
+  "about": "The same winding with every corner cut 4 µm back at 45°, drawn as one met5 polygon whose vertices stay on the 5 nm grid (45° edges 1415 nm off the centreline along x: 1000.6 nm across); the inner leg is 4 µm shorter to clear the outer turn's corner. via4 to a met4 bridge. DRC clean; LVS of the metal alone. No inductance claim.",
+  "show": [
+    "OctagonalSpiral",
+    "octagonal_spiral_layout",
+    "_offset",
+    "_chamfer"
+  ],
+  "source": "examples/rf/real.py",
+  "category": "rf",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "every edge at a multiple of 45°",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "18 diagonal edges of 40"
+    },
+    {
+      "name": "conductor width ≥ met5.1 (1.6 µm) on every segment, 45° ones included",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "min 2000.0 nm"
+    },
+    {
+      "name": "vertices on the 5 nm grid",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-inductor-octagonal-drcdiy9v/reference.spice has no elements and/or nodes.  Not checked.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

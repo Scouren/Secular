@@ -1,0 +1,61 @@
+{
+  "id": "ordered-aligned-row",
+  "title": "NMOS row with one shared gap",
+  "about": "Three NMOS of different widths (1, 2, 1.5 µm) in a fixed order, bottoms aligned; both steps use one free gap variable (0.6-1 µm), so the gaps are equal by construction and the solver picks the value.",
+  "show": [
+    "Placed",
+    "placed_layout",
+    "ordered_aligned_row"
+  ],
+  "source": "examples/placement/real.py",
+  "category": "placement",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "order A < B < C",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "equal gaps A-B, B-C",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "600, 600 nm"
+    },
+    {
+      "name": "diffusion bottoms aligned",
+      "expected": [
+        0,
+        0
+      ],
+      "actual": [
+        0,
+        0
+      ],
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

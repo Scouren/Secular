@@ -1,0 +1,88 @@
+{
+  "id": "power-mesh",
+  "title": "VDD ring and mesh over an inverter pair",
+  "about": "The pair in a met3 VDD ring sized so its centreline frame is 2 x 4 pitches of 3 µm; `cell.mesh` over that frame draws five 0.8 µm met3 rails and three met4 straps, its outer rails on the ring, and each of the 15 crossings gets a 2 x 2 via3 array (Hastings 3e §15.4.1: at least two cuts per layer change on a supply). The n-taps go up `power_stack`s to the ring; VSS is the p-taps.",
+  "show": [
+    "PowerMesh",
+    "power_mesh_layout",
+    "power_mesh"
+  ],
+  "source": "examples/routing/real.py",
+  "category": "routing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "rails (met3 across, met4 up)",
+      "expected": [
+        5,
+        3
+      ],
+      "actual": [
+        5,
+        3
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "outer rails on the ring's sides",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "a via3 array at every crossing, each >= 2 cuts (Hastings Tab 15.3)",
+      "expected": [
+        15,
+        true
+      ],
+      "actual": [
+        15,
+        true
+      ],
+      "passed": true,
+      "detail": "cuts per crossing: [4]"
+    },
+    {
+      "name": "mesh, ring and both n-taps one VDD net (rla.connect)",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "{0}"
+    },
+    {
+      "name": "VDD ring closed (rla.region)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "every supply layer change has >= 2 cuts (Hastings Tab 15.3)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "{'vdd0': {'mcon': 4, 'via': 4, 'via2': 4}, 'vdd1': {'mcon': 4, 'via': 4, 'via2': 4}}"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

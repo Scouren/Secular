@@ -1,0 +1,79 @@
+{
+  "id": "capacitor-binary-grid",
+  "title": "4-bit binary MIM capacitor DAC",
+  "about": "Fifteen MimCap(2 µm × 2 µm) units on the atlas pattern 23332 / 31013 / 23332 (bit k has 2^k units), centroids required equal in the solver. One met4 strap per column joins the top plates to a rail north of the array, so no top-plate wire crosses a bottom-plate wire (DAC §II-A, IV-B Fig 9d) and every unit's top lead crosses its own bottom plate equally (H §8.2.4 Fig 8.9B: a dead-end stub past the lowest plate); each unit's met3 tab drops through a via2 to a met2 lane in the column gap and down to its bit's met1 bus. With the tools, Magic's extracted top-to-bit parasitic per unit agrees across the bits within 0.05 fF (0.63-0.66 fF).",
+  "show": [
+    "CapArray",
+    "mim_array_layout",
+    "capacitor_binary_grid"
+  ],
+  "source": "examples/capacitors/real.py",
+  "category": "capacitors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "unit counts",
+      "expected": {
+        "0": 1,
+        "1": 2,
+        "2": 4,
+        "3": 8
+      },
+      "actual": {
+        "0": 1,
+        "1": 2,
+        "2": 4,
+        "3": 8
+      },
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "first moments equal (0, 1, 2, 3)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "nm^1: {'0': {'01': '0', '10': '0'}, '1': {'01': '0', '10': '0'}, '2': {'01': '0', '10': '0'}, '3': {'01': '0', '10': '0'}}"
+    },
+    {
+      "name": "top-plate wiring crosses no bottom-plate wire",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "plan-view top-over-bottom wiring area 0 nm² (C_TB, code-dependent in a DAC)"
+    },
+    {
+      "name": "every unit's top lead crosses its bottom plate equally",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "top-lead-over-own-bottom-plate areas [280000] nm² over 15 units"
+    },
+    {
+      "name": "extracted top-to-bit parasitic per unit within 0.05 fF across bits",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "fF per unit {'0': 0.6324, '1': 0.6403, '2': 0.6362, '3': 0.6615}, spread 0.0292"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

@@ -1,0 +1,690 @@
+{
+  "id": "resistor-noninteger-ratio",
+  "title": "Non-integer ratio 200 k : 146 k from per-resistor segment lengths",
+  "about": "Hastings' non-integer pair (§8.2.7, Figs 8.18-8.19): R_A : R_B = 200 : 146 from N_A = 11 and N_B = round(11 · 146/200) = 8 series segments (eq 8.28), A segments PrecisionResistorCell(0.69 µm, 8 µm) and B segments 8.03 µm, so both resistors' segments differ by 0.4 % and the heads' resistance, which does not scale with length, moves the ratio by only S = 0.37 % of a head-to-segment ratio (eqs 8.27-8.28, App D; the least S for N_A ≤ 11). Each B unit is centred on the row's axis, both heads moved out 15 nm (Fig 8.18); the coded layers (urpm, psdm, npc) of neighbours merge, so no embedded dummies are needed. The interdigitation ABABABAABABAABABABA is a palindrome, so the centroids coincide; end dummies on dum (Fig 8.3B). Each chain joins alternate heads on met1 tracks; LVS checks the summed l per resistor (88 µm, 64.24 µm), the predicates the units.",
+  "show": [
+    "SeriesRatio",
+    "chains",
+    "dummied",
+    "_place_row",
+    "resistor_noninteger_ratio"
+  ],
+  "source": "examples/resistors/real.py",
+  "category": "resistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "unit counts",
+      "expected": {
+        "A": 11,
+        "B": 8,
+        "D": 2
+      },
+      "actual": {
+        "A": 11,
+        "B": 8,
+        "D": 2
+      },
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "every head on its net (rla.connect)",
+      "expected": [
+        [
+          [
+            0,
+            "b"
+          ],
+          "dum"
+        ],
+        [
+          [
+            0,
+            "t"
+          ],
+          "dum"
+        ],
+        [
+          [
+            1,
+            "b"
+          ],
+          "xA1"
+        ],
+        [
+          [
+            1,
+            "t"
+          ],
+          "ain"
+        ],
+        [
+          [
+            2,
+            "b"
+          ],
+          "xB1"
+        ],
+        [
+          [
+            2,
+            "t"
+          ],
+          "bin"
+        ],
+        [
+          [
+            3,
+            "b"
+          ],
+          "xA1"
+        ],
+        [
+          [
+            3,
+            "t"
+          ],
+          "xA2"
+        ],
+        [
+          [
+            4,
+            "b"
+          ],
+          "xB1"
+        ],
+        [
+          [
+            4,
+            "t"
+          ],
+          "xB2"
+        ],
+        [
+          [
+            5,
+            "b"
+          ],
+          "xA3"
+        ],
+        [
+          [
+            5,
+            "t"
+          ],
+          "xA2"
+        ],
+        [
+          [
+            6,
+            "b"
+          ],
+          "xB3"
+        ],
+        [
+          [
+            6,
+            "t"
+          ],
+          "xB2"
+        ],
+        [
+          [
+            7,
+            "b"
+          ],
+          "xA3"
+        ],
+        [
+          [
+            7,
+            "t"
+          ],
+          "xA4"
+        ],
+        [
+          [
+            8,
+            "b"
+          ],
+          "xA5"
+        ],
+        [
+          [
+            8,
+            "t"
+          ],
+          "xA4"
+        ],
+        [
+          [
+            9,
+            "b"
+          ],
+          "xB3"
+        ],
+        [
+          [
+            9,
+            "t"
+          ],
+          "xB4"
+        ],
+        [
+          [
+            10,
+            "b"
+          ],
+          "xA5"
+        ],
+        [
+          [
+            10,
+            "t"
+          ],
+          "xA6"
+        ],
+        [
+          [
+            11,
+            "b"
+          ],
+          "xB5"
+        ],
+        [
+          [
+            11,
+            "t"
+          ],
+          "xB4"
+        ],
+        [
+          [
+            12,
+            "b"
+          ],
+          "xA7"
+        ],
+        [
+          [
+            12,
+            "t"
+          ],
+          "xA6"
+        ],
+        [
+          [
+            13,
+            "b"
+          ],
+          "xA7"
+        ],
+        [
+          [
+            13,
+            "t"
+          ],
+          "xA8"
+        ],
+        [
+          [
+            14,
+            "b"
+          ],
+          "xB5"
+        ],
+        [
+          [
+            14,
+            "t"
+          ],
+          "xB6"
+        ],
+        [
+          [
+            15,
+            "b"
+          ],
+          "xA9"
+        ],
+        [
+          [
+            15,
+            "t"
+          ],
+          "xA8"
+        ],
+        [
+          [
+            16,
+            "b"
+          ],
+          "xB7"
+        ],
+        [
+          [
+            16,
+            "t"
+          ],
+          "xB6"
+        ],
+        [
+          [
+            17,
+            "b"
+          ],
+          "xA9"
+        ],
+        [
+          [
+            17,
+            "t"
+          ],
+          "xA10"
+        ],
+        [
+          [
+            18,
+            "b"
+          ],
+          "xB7"
+        ],
+        [
+          [
+            18,
+            "t"
+          ],
+          "bout"
+        ],
+        [
+          [
+            19,
+            "b"
+          ],
+          "aout"
+        ],
+        [
+          [
+            19,
+            "t"
+          ],
+          "xA10"
+        ],
+        [
+          [
+            20,
+            "b"
+          ],
+          "dum"
+        ],
+        [
+          [
+            20,
+            "t"
+          ],
+          "dum"
+        ]
+      ],
+      "actual": [
+        [
+          [
+            0,
+            "b"
+          ],
+          "dum"
+        ],
+        [
+          [
+            0,
+            "t"
+          ],
+          "dum"
+        ],
+        [
+          [
+            1,
+            "b"
+          ],
+          "xA1"
+        ],
+        [
+          [
+            1,
+            "t"
+          ],
+          "ain"
+        ],
+        [
+          [
+            2,
+            "b"
+          ],
+          "xB1"
+        ],
+        [
+          [
+            2,
+            "t"
+          ],
+          "bin"
+        ],
+        [
+          [
+            3,
+            "b"
+          ],
+          "xA1"
+        ],
+        [
+          [
+            3,
+            "t"
+          ],
+          "xA2"
+        ],
+        [
+          [
+            4,
+            "b"
+          ],
+          "xB1"
+        ],
+        [
+          [
+            4,
+            "t"
+          ],
+          "xB2"
+        ],
+        [
+          [
+            5,
+            "b"
+          ],
+          "xA3"
+        ],
+        [
+          [
+            5,
+            "t"
+          ],
+          "xA2"
+        ],
+        [
+          [
+            6,
+            "b"
+          ],
+          "xB3"
+        ],
+        [
+          [
+            6,
+            "t"
+          ],
+          "xB2"
+        ],
+        [
+          [
+            7,
+            "b"
+          ],
+          "xA3"
+        ],
+        [
+          [
+            7,
+            "t"
+          ],
+          "xA4"
+        ],
+        [
+          [
+            8,
+            "b"
+          ],
+          "xA5"
+        ],
+        [
+          [
+            8,
+            "t"
+          ],
+          "xA4"
+        ],
+        [
+          [
+            9,
+            "b"
+          ],
+          "xB3"
+        ],
+        [
+          [
+            9,
+            "t"
+          ],
+          "xB4"
+        ],
+        [
+          [
+            10,
+            "b"
+          ],
+          "xA5"
+        ],
+        [
+          [
+            10,
+            "t"
+          ],
+          "xA6"
+        ],
+        [
+          [
+            11,
+            "b"
+          ],
+          "xB5"
+        ],
+        [
+          [
+            11,
+            "t"
+          ],
+          "xB4"
+        ],
+        [
+          [
+            12,
+            "b"
+          ],
+          "xA7"
+        ],
+        [
+          [
+            12,
+            "t"
+          ],
+          "xA6"
+        ],
+        [
+          [
+            13,
+            "b"
+          ],
+          "xA7"
+        ],
+        [
+          [
+            13,
+            "t"
+          ],
+          "xA8"
+        ],
+        [
+          [
+            14,
+            "b"
+          ],
+          "xB5"
+        ],
+        [
+          [
+            14,
+            "t"
+          ],
+          "xB6"
+        ],
+        [
+          [
+            15,
+            "b"
+          ],
+          "xA9"
+        ],
+        [
+          [
+            15,
+            "t"
+          ],
+          "xA8"
+        ],
+        [
+          [
+            16,
+            "b"
+          ],
+          "xB7"
+        ],
+        [
+          [
+            16,
+            "t"
+          ],
+          "xB6"
+        ],
+        [
+          [
+            17,
+            "b"
+          ],
+          "xA9"
+        ],
+        [
+          [
+            17,
+            "t"
+          ],
+          "xA10"
+        ],
+        [
+          [
+            18,
+            "b"
+          ],
+          "xB7"
+        ],
+        [
+          [
+            18,
+            "t"
+          ],
+          "bout"
+        ],
+        [
+          [
+            19,
+            "b"
+          ],
+          "aout"
+        ],
+        [
+          [
+            19,
+            "t"
+          ],
+          "xA10"
+        ],
+        [
+          [
+            20,
+            "b"
+          ],
+          "dum"
+        ],
+        [
+          [
+            20,
+            "t"
+          ],
+          "dum"
+        ]
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "a dummy at both ends, at the unit pitch",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "row DABABABAABABAABABABAD, pitch [1520] nm"
+    },
+    {
+      "name": "first moments equal (A, B)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "nm^1: {'A': {'01': '0', '10': '0'}, 'B': {'01': '0', '10': '0'}}"
+    },
+    {
+      "name": "drawn body squares R_A : R_B = 200 : 146",
+      "expected": "100/73",
+      "actual": "100/73",
+      "passed": true,
+      "detail": "A 11 × 8.00 µm, B 8 × 8.03 µm, w 0.69 µm"
+    },
+    {
+      "name": "N_B = round(N_A · R_B / R_A) (H eq 8.28)",
+      "expected": 8,
+      "actual": 8,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "head sensitivity S = |1 − N_B·R_A / (N_A·R_B)| least at N_A = 11 (N_A ≤ 11)",
+      "expected": 11,
+      "actual": 11,
+      "passed": true,
+      "detail": "S = 0.374 %: the ratio's fractional error per head resistance, in segment resistances (H eqs 8.27, App D)"
+    },
+    {
+      "name": "both ends of a longer unit moved out equally (one axis, H Fig 8.18)",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "body centres on one horizontal line"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

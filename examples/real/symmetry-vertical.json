@@ -1,0 +1,55 @@
+{
+  "id": "symmetry-vertical",
+  "title": "NMOS pairs mirrored about a symmetric tail",
+  "about": "The axis is a two-finger NMOS whose gate contact is central, so it is its own mirror image. A and C are one-finger NMOS left of it; B and D are the same tile in MY, required to mirror them about the axis's diffusion centre. Measured: every drawn shape of B (D) is the reflection of A (C).",
+  "show": [
+    "Placed",
+    "placed_layout",
+    "symmetry_vertical"
+  ],
+  "source": "examples/placement/real.py",
+  "category": "placement",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "b is the mirror image of a",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "17 shapes, axis x = 860 nm"
+    },
+    {
+      "name": "d is the mirror image of c",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "17 shapes, axis x = 860 nm"
+    },
+    {
+      "name": "axis (self-symmetric) is the mirror image of axis",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "23 shapes, axis x = 860 nm"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

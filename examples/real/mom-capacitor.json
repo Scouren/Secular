@@ -1,0 +1,67 @@
+{
+  "id": "mom-capacitor",
+  "title": "MOM capacitor: the PDK's cap_vpp cell",
+  "about": "The PDK's fixed interdigitated capacitor sky130_fd_pr__cap_vpp_08p6x07p8_m1m2m3_shieldl1 (met1/met2/met3 combs over an li1 shield), read from sky130_fd_pr.gds and placed as its own structure. Magic extracts it as the PDK device (its C comes from the model, not from extracted coupling), so LVS checks the device and its terminals. Measured on the cell's geometry: the two combs are separate components, their met1 fingers alternate on met3, and the least met2 finger gap.",
+  "show": [
+    "MomCap",
+    "mom_cap_layout",
+    "mom_capacitor"
+  ],
+  "source": "examples/capacitors/real.py",
+  "category": "capacitors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "combs c0 and c1: two components, no short",
+      "expected": [
+        [
+          "c0",
+          "c1"
+        ],
+        []
+      ],
+      "actual": [
+        [
+          "c0",
+          "c1"
+        ],
+        []
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "met3 fingers alternate c0/c1 across the cell",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "13 pieces on a line across the cell: 0101010101010"
+    },
+    {
+      "name": "met2 fingers closer than met2.2 (140 nm): the vpp cell's own spacing",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "least c0-c1 met2 gap 130 nm (to 10 nm); DRC clean under the cell's marker"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

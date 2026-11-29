@@ -1,0 +1,75 @@
+{
+  "id": "symmetry-island-5t",
+  "title": "5T OTA devices as one symmetry island on one axis",
+  "about": "Balasa-Graeb §2.2.2 Def 2.1 Figs 2.5-2.6 (symmetry island) and §3.2.2.2 Figs 3.13-3.15 (one axis across blocks); Lampaert-Gielen-Sansen §4.12.2. Tail M5 (nf = 2, gate contact central, so self-symmetric) on the axis; input pair M1/M2 (W·L = 6 µm², Hastings 3e Table 13.4 rule 2) and PMOS load pair M3/M4 (L = 8.1 µm, Table 13.5 rule 3) each R0 left and MY right, required mirrored about the tail's diffusion centre and stacked within 1 µm, the load wells merged. Unrouted: every terminal is a pin.",
+  "show": [
+    "Placed",
+    "placed_layout",
+    "five_t"
+  ],
+  "source": "examples/placement/real.py",
+  "category": "placement",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "input pair M2 is the mirror image of m1",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "21 shapes, axis x = 2560 nm"
+    },
+    {
+      "name": "load pair M4 is the mirror image of m3",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "21 shapes, axis x = 2560 nm"
+    },
+    {
+      "name": "tail M5 (self-symmetric) is the mirror image of m5",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "29 shapes, axis x = 2560 nm"
+    },
+    {
+      "name": "one symmetry island: extents within 1000 nm form one region (rla.region)",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "each pair from one generated cell (same W, L, fingers)",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

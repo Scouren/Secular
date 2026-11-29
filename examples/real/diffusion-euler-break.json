@@ -1,0 +1,48 @@
+{
+  "id": "diffusion-euler-break",
+  "title": "Four NMOS on one source: a diffusion break",
+  "about": "Four NMOS (A, B, C, E) share a source; each has its own drain and gate. The terminal graph has four odd-degree nets (each drain), so no single trail exists: two abutted pairs A|B and C|E, a diffusion break between them, the two source contacts strapped on met1.",
+  "show": [
+    "FourOnSource",
+    "four_on_source_layout",
+    "diffusion_euler_break"
+  ],
+  "source": "examples/transistors/real.py",
+  "category": "transistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "Euler trail through all four devices",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "odd-degree nets ['da', 'db', 'dc', 'de'], degrees {'da': 1, 's': 4, 'db': 1, 'dc': 1, 'de': 1}"
+    },
+    {
+      "name": "diffusion strips = trails needed",
+      "expected": 2,
+      "actual": 2,
+      "passed": true,
+      "detail": "s/d nets per strip [['da', 's', 'db'], ['dc', 's', 'de']]"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

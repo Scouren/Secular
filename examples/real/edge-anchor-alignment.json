@@ -1,0 +1,62 @@
+{
+  "id": "edge-anchor-alignment",
+  "title": "NMOS placed from a neighbour's edges",
+  "about": "A is NmosTile(2 µm, nf=2). B (one finger) is required 1 µm right of A's diffusion with bottoms aligned; C (two fingers) 2 µm above A's diffusion, left edges aligned. B and C are free instances placed by the solver.",
+  "show": [
+    "Placed",
+    "placed_layout",
+    "edge_anchor_alignment"
+  ],
+  "source": "examples/placement/real.py",
+  "category": "placement",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "B's diffusion 1 µm right of A's",
+      "expected": 1000,
+      "actual": 1000,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "C's diffusion 2 µm above A's",
+      "expected": 2000,
+      "actual": 2000,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "A and B diffusion bottoms aligned",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "A and C diffusion left edges aligned",
+      "expected": 215,
+      "actual": 215,
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

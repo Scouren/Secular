@@ -1,0 +1,49 @@
+{
+  "id": "cc-lod-two-row",
+  "title": "LOD: ABBA over BAAB in two diffusions",
+  "about": "Karmokar et al., CC review §V-A Fig 9, and Hastings 3e §13.2.2 (LOD, rule 12): in one shared diffusion dA S dB S dA the outer fingers (A) sit next to the trench and the inner ones (B) do not, so SA/SB differ between the devices even though the centroids match. Two rows with the roles swapped, ABBA over BAAB, give A and B the same multiset of (SA, SB). Each row is an NmosTile(nf = 4, L = 1.45 µm: Table 13.4 area over four fingers) strapped on met1 and joined per net by met2 columns. cc-lod-single-row is the one-row version.",
+  "show": [
+    "abba_tile",
+    "LodRows",
+    "lod_rows_layout",
+    "sa_sb"
+  ],
+  "source": "examples/transistors/real.py",
+  "category": "transistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "A and B have the same (SA, SB) multiset",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "nm: A [(355, 5545), (2085, 3815), (3815, 2085), (5545, 355)], B [(355, 5545), (2085, 3815), (3815, 2085), (5545, 355)]"
+    },
+    {
+      "name": "first moments equal (A, B)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "nm^1: {'A': {'01': '0', '10': '0'}, 'B': {'01': '0', '10': '0'}}"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

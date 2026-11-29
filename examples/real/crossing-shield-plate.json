@@ -1,0 +1,63 @@
+{
+  "id": "crossing-shield-plate",
+  "title": "Clock crossing a high-Z lead over a grounded plate",
+  "about": "Hastings 3e §14.1 eq 14.1 and §15.4.4 Fig 15.28A (PDF p.820). A met3 clock line (the gate of NMOS MC) crosses the 10 µm met1 gate lead of NMOS MV, a high-impedance node. Between them a met2 plate on VSS (a p-tap under it, li1-met2 stack) reaches 3 µm past the crossing on every side, Hastings' 2-3 µm. Magic's extracted clk-hz coupling is checked against 10 aF, eq 14.1 for a 100 kΩ node, a 1 V/ns edge and a 1 mV upset (about 8 aF drawn; 10 aF at 2.5 µm, 52 aF with no plate). The price is about 2 fF more from hz to the plate.",
+  "show": [
+    "Crossing",
+    "crossing_layout",
+    "coupling_ff",
+    "crossing"
+  ],
+  "source": "examples/routing/real.py",
+  "category": "routing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "the clock (met3) crosses the high-Z lead (met1)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "met2 plate reaches >= 2 µm past the crossing on every side (nm)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "3000 nm"
+    },
+    {
+      "name": "plate on VSS through the p-tap (rla.connect)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "components [1, 1]"
+    },
+    {
+      "name": "extracted clk-hz coupling within 10 aF (Magic)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "7.74 aF"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

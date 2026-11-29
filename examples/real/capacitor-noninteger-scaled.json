@@ -1,0 +1,48 @@
+{
+  "id": "capacitor-noninteger-scaled",
+  "title": "Non-integer MIM ratio 1.3 from a scaled square (expected negative)",
+  "about": "The 1.3 ratio as a 4 µm square and a 4.56 µm square (side × √1.3): the areas are right, but the larger square has 14 % more area per unit periphery, so any edge bias changes the ratio (Hastings §8.2.2, the text before Fig 8.2). DRC and LVS are clean; the area/periphery check fails, the case's point.",
+  "show": [
+    "RatioPair",
+    "ratio_pair_layout",
+    "capacitor_noninteger_scaled"
+  ],
+  "source": "examples/capacitors/real.py",
+  "category": "capacitors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "area ratio B : A = 1.3 within 0.1 %",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "1.29960; B 4560 × 4560 nm"
+    },
+    {
+      "name": "equal area/periphery (edge bias cancels in the ratio)",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "A/P of B / A − 1 = 14.000 %"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

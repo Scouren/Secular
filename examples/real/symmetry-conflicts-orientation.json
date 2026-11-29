@@ -1,0 +1,48 @@
+{
+  "id": "symmetry-conflicts-orientation",
+  "title": "Mirrored pair, opposite current",
+  "about": "Two NmosTile(w = 1 µm) units, B the MY mirror of A about the axis between them, on a common source. Every drawn rectangle of B mirrors A's, and DRC and LVS pass (a netlist has no orientation), yet B's source is on its right: current runs the opposite way in B, which a geometric mirror check alone does not catch.",
+  "show": [
+    "MirroredPair",
+    "mirrored_pair_layout",
+    "symmetry_conflicts_orientation"
+  ],
+  "source": "examples/counterexamples/real.py",
+  "category": "counterexamples",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "B (every drawn rectangle) is the mirror image of unit.A.0.0",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "17 shapes, axis x = 1340 nm"
+    },
+    {
+      "name": "same source-to-drain direction",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "{'A': 1, 'B': -1}"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

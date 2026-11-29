@@ -1,0 +1,77 @@
+{
+  "id": "antenna-diode",
+  "title": "Antenna: diode on the gate net",
+  "about": "The same two gates on 200 µm of met1 each; G2 also has a 1 × 1 µm diode_pw2nd_05v5 (Diode) beside the gate, joined to its run by a met1 stub. Magic's antenna check treats a net with non-FET diffusion as tied down (sky130A.tech `tiedown alldiffnonfet`), so check_antenna.py flags only G1. LVS sees the diode as the PDK's D element.",
+  "show": [
+    "AntennaPair",
+    "antenna_pair_layout",
+    "_gate_run",
+    "antenna_diode"
+  ],
+  "source": "examples/manufacturing/real.py",
+  "category": "manufacturing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "both gates carry the whole run at the met1 etch",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "G1 60060000 nm², G2 60526100 nm² (the run alone 60000000)"
+    },
+    {
+      "name": "the diode's diffusion is on G2's net",
+      "expected": [
+        "G2"
+      ],
+      "actual": [
+        "G2"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "check_antenna.py ran",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "violations: only the unprotected gate (G1), on metal1",
+      "expected": [
+        [
+          "metal1",
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "metal1",
+          true
+        ]
+      ],
+      "passed": true,
+      "detail": "ratio 2291.89 > 400.0 (G2 (diode) clean)"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

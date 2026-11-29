@@ -1,0 +1,75 @@
+{
+  "id": "patterned-ground-shield",
+  "title": "Spiral over a slotted met1 ground shield",
+  "about": "The square spiral over a met1 comb on VSS: a 3 µm bus and seventeen 2 µm fingers at a 3 µm pitch, open at the top so the shield has no loop. Fingers run north-south: across the winding's east-west sides, along its north-south ones (a Manhattan comb, as in the atlas). LVS: L and VSS are two nets. No Q claim.",
+  "show": [
+    "ShieldedSpiral",
+    "shielded_spiral_layout"
+  ],
+  "source": "examples/rf/real.py",
+  "category": "rf",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "shield has no closed loop (one polygon, no hole)",
+      "expected": [
+        1,
+        1
+      ],
+      "actual": [
+        1,
+        1
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shield is one conductor on VSS",
+      "expected": [
+        "VSS"
+      ],
+      "actual": [
+        "VSS"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "winding is one conductor on L, apart from the shield",
+      "expected": [
+        "L"
+      ],
+      "actual": [
+        "L"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shield spans the winding's footprint",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-patterned-ground-shield-em6lo0rh/reference.spice has no elements and/or nodes.  Not checked.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

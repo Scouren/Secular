@@ -1,0 +1,63 @@
+{
+  "id": "symmetric-routing",
+  "title": "Differential pair drains to a PMOS load, mirrored routes",
+  "about": "An NMOS pair (one NmosTile, nf = 2, a gate contact per finger, common source in the middle) under a PMOS load (PmosTile, nf = 2, one common gate), all at w = 1 µm, L = 8.1 µm (Hastings 3e Table 13.4 rule 2: pair W·L >= 5.8 µm²; Table 13.5 rule 3: load L >= 8.1 µm), each bulk on a contacted tap beside its tile. Drain A to load A is a met1 route with an outward jog; drain B's route is `cell.mirror` of it about the middle s/d track.",
+  "show": [
+    "Symmetric",
+    "symmetric_layout",
+    "diff_load",
+    "symmetric_routing"
+  ],
+  "source": "examples/routing/real.py",
+  "category": "routing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "route B is route A mirrored about the pair's channel axis",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "axis x = 16760 nm; A [(8380, 540), (7780, 540), (7780, 3510), (8380, 3510)]; B [(25140, 540), (25740, 540), (25740, 3510), (25140, 3510)]"
+    },
+    {
+      "name": "equal drawn lengths",
+      "expected": 4170,
+      "actual": 4170,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "A drain reaches its load",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "components [0, 0]"
+    },
+    {
+      "name": "B drain reaches its load",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "components [1, 1]"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

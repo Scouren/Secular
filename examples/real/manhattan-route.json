@@ -1,0 +1,55 @@
+{
+  "id": "manhattan-route",
+  "title": "Inverter output to a load gate, one L route",
+  "about": "The examples/inverter cell (nw = 1.2 µm, pw = 2.4 µm) drives the gate of an NmosTile(w = 1 µm) placed by the solver 2 µm to its right with its gate 2 µm above the output's centre. One met1 route, E then N, from an mcon on the output li1 to an mcon on the load's gate contact.",
+  "show": [
+    "Manhattan",
+    "manhattan_layout",
+    "manhattan_route"
+  ],
+  "source": "examples/routing/real.py",
+  "category": "routing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "route is Manhattan (axis-parallel legs)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "vertices [(860, 2345), (4030, 2345), (4030, 4345)]"
+    },
+    {
+      "name": "legs",
+      "expected": 2,
+      "actual": 2,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "inverter output reaches the load gate",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "components [0, 0]"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

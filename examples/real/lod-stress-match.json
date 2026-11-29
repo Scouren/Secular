@@ -1,0 +1,90 @@
+{
+  "id": "lod-stress-match",
+  "title": "Two NMOS on equal separate diffusions",
+  "about": "Two NmosTile(w = 1 µm, nf = 1, L = 5.8 µm: Hastings Table 13.4 area) on separate diffusions; the generator centres each gate in its diffusion, so SA = SB on both (H §13.2.2: equal SA/SB on every finger). SA and SB (gate to diffusion edge) are measured on the drawn channel and diffusion; the straps cross both devices alike (H rule 17) and a p-tap ring is the bulk.",
+  "show": [
+    "LodPair",
+    "lod_pair_layout",
+    "lod_stress_match"
+  ],
+  "source": "examples/transistors/real.py",
+  "category": "transistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "separate diffusions",
+      "expected": 2,
+      "actual": 2,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "A gate centred (SA = SB)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "nm (355, 355)"
+    },
+    {
+      "name": "B gate centred (SA = SB)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "nm (355, 355)"
+    },
+    {
+      "name": "equal SA, SB and diffusion size",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "nm: SA/SB {'ga': (355, 355), 'gb': (355, 355)}, size {'ga': (6510, 1000), 'gb': (6510, 1000)}"
+    },
+    {
+      "name": "one orientation for every matched unit (2)",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "['R0']"
+    },
+    {
+      "name": "equal SA/SB on every matched finger",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "(SA, SB) nm: [(355, 355)]"
+    },
+    {
+      "name": "identical met1 over every matched gate",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "met1 over gate, nm²: [4176000]"
+    },
+    {
+      "name": "every diffusion within 15 µm of a tap (LU.2)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "nm² of diffusion out of reach"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

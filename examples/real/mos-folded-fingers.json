@@ -1,0 +1,82 @@
+{
+  "id": "mos-folded-fingers",
+  "title": "Four-finger NMOS, W = 4 µm",
+  "about": "One NmosTile(w = 1 µm, nf = 4): four gates on one diffusion, s/d contacts alternating source and drain, sources and drains each strapped on met1. The reference is one device, W = 4 µm, nf = 4; Netgen merges the four extracted fingers and compares the total W (a 3 µm reference fails).",
+  "show": [
+    "FoldedMos",
+    "folded_mos_layout",
+    "mos_folded_fingers"
+  ],
+  "source": "examples/transistors/real.py",
+  "category": "transistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "fingers on one diffusion",
+      "expected": [
+        4
+      ],
+      "actual": [
+        4
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "s/d contacts alternate",
+      "expected": [
+        [
+          "s",
+          "d",
+          "s",
+          "d",
+          "s"
+        ]
+      ],
+      "actual": [
+        [
+          "s",
+          "d",
+          "s",
+          "d",
+          "s"
+        ]
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "total W, nm",
+      "expected": 4000,
+      "actual": 4000,
+      "passed": true,
+      "detail": "sum of the channel widths"
+    },
+    {
+      "name": "one trail covers the fingers (Euler)",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "edges [('s', 'd'), ('d', 's'), ('s', 'd'), ('d', 's')]"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

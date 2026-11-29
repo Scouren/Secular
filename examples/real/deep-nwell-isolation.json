@@ -1,0 +1,68 @@
+{
+  "id": "deep-nwell-isolation",
+  "title": "NMOS in an isolated p-well (deep n-well)",
+  "about": "IsoNmosTile(w = 1 µm): the NMOS in a p-well isolated by deep n-well and an n-well ring over its edge (nwell.5a/7), the ring's n-tap is net w; a substrate p-tap (VSS) 1 µm to the left. LVS sees the isolated p-well b and the substrate VSS as two nets. IsoNmosTile's own p-tap in the isolated p-well (LU.2.1) is b.",
+  "show": [
+    "IsolatedNmos",
+    "isolated_nmos_layout",
+    "deep_nwell_isolation"
+  ],
+  "source": "examples/isolation/real.py",
+  "category": "isolation",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "NMOS diffusion inside the isolated p-well (deep n-well minus n-well)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "diffusion outside, nm²"
+    },
+    {
+      "name": "n-well ring closed around the device",
+      "expected": [
+        true,
+        0
+      ],
+      "actual": [
+        true,
+        0
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "n-well covers the deep n-well edge, 400 nm out and 1030 nm in (nwell.5a/7)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "uncovered, nm²"
+    },
+    {
+      "name": "substrate p-tap outside the deep n-well and its ring",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "overlap, nm²"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

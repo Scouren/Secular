@@ -1,0 +1,81 @@
+{
+  "id": "dual-diode-narrow-leads",
+  "title": "Dual diodes on signal-width leads (wrong way)",
+  "about": "Hastings 3e §14.4.1 (Dual Diodes), Fig 14.28 and eq 14.4: the dual-diode-pad layout with 0.35 µm met1 leads, a signal width. DRC and LVS pass; each 8 µm lead is 2.86 Ω, over the two-ohm limit on the metal an ESD current crosses, so the lead predicates fail (expected).",
+  "show": [
+    "DualDiodes",
+    "_lead_checks",
+    "dual_diode_narrow"
+  ],
+  "source": "examples/esd/real.py",
+  "category": "esd",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "IO: the landing, D1's cathode and D2's anode",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "components [4, 4, 4]"
+    },
+    {
+      "name": "VDD: D2's cathode (its n-tap) and the outer n-tap ring",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "components [2, 2]"
+    },
+    {
+      "name": "D1's anode: a closed p-tap ring round it on VSS (the substrate contact)",
+      "expected": [
+        true,
+        0,
+        [
+          "VSS"
+        ]
+      ],
+      "actual": [
+        true,
+        0,
+        [
+          "VSS"
+        ]
+      ],
+      "passed": true,
+      "detail": "ring closed, D1 diffusion outside the hole (nm²), net"
+    },
+    {
+      "name": "metal pad to D1 at most 2 Ω (Hastings §14.4.1)",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "8 µm × 0.35 µm of met1 at 0.125 Ω/□: 2.86 Ω"
+    },
+    {
+      "name": "metal pad to D2 at most 2 Ω (Hastings §14.4.1)",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "8 µm × 0.35 µm of met1 at 0.125 Ω/□: 2.86 Ω"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

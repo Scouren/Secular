@@ -1,0 +1,123 @@
+{
+  "id": "current-mirror-block",
+  "title": "1:4 NMOS current mirror with dummies and guard ring",
+  "about": "Seven NmosTile(w = 1 µm, nf = 1, L = 8.1 µm: Hastings Table 13.5, minimal-class current matching at 1 µA) units DAABAAD, centroids required equal in the solver. B is the diode-connected reference, the four A drains are `out`; the end dummies have gate and drain tied in li1 and both s/d on the VSS source strap, which runs on met1 to the p-tap ring (VSS, the bulk). The reference lists the dummies as nfets with every terminal on VSS. Every met1 strap crosses the whole row (identical metal over every gate, H rule 17, minimal class).",
+  "show": [
+    "MirrorBlock",
+    "mirror_block_layout",
+    "tie_to_ring",
+    "current_mirror_block"
+  ],
+  "source": "examples/integration/real.py",
+  "category": "integration",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "unit counts",
+      "expected": {
+        "A": 4,
+        "B": 1,
+        "D": 2
+      },
+      "actual": {
+        "A": 4,
+        "B": 1,
+        "D": 2
+      },
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "first moments equal (A, B)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "nm^1: {'A': {'01': '0', '10': '0'}, 'B': {'01': '0', '10': '0'}}"
+    },
+    {
+      "name": "dummies are the two end units",
+      "expected": [
+        12570,
+        68610
+      ],
+      "actual": [
+        12570,
+        68610
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "ring closed: one tap polygon with one hole",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "devices inside the ring (7 units)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "diffusion area outside the hole, nm²"
+    },
+    {
+      "name": "ring is one component on one net",
+      "expected": [
+        "VSS"
+      ],
+      "actual": [
+        "VSS"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "one orientation for every matched unit (5)",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "['R0']"
+    },
+    {
+      "name": "equal SA/SB on every matched finger",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "(SA, SB) nm: [(355, 355)]"
+    },
+    {
+      "name": "identical met1 over every matched gate",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "met1 over gate, nm²: [4860000]"
+    },
+    {
+      "name": "every diffusion within 15 µm of a tap (LU.2)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "nm² of diffusion out of reach"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

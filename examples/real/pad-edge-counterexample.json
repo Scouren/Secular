@@ -1,0 +1,55 @@
+{
+  "id": "pad-edge-counterexample",
+  "title": "Matched pair across a bond pad's edge (wrong way)",
+  "about": "pad-keepout with A centred on the pad's right edge: DRC and LVS are clean, but one device sits under met5 and the other beside it, in different stress. Expected negative: the edge-crossing and clearance predicates fail.",
+  "show": [
+    "Placed",
+    "placed_layout",
+    "pad_pair"
+  ],
+  "source": "examples/placement/real.py",
+  "category": "placement",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "no met5 pad edge across the matched pair",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "edges across: ['right']"
+    },
+    {
+      "name": "pair's diffusion >= 10 µm clear of the pad",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "-430 nm"
+    },
+    {
+      "name": "pair in one orientation",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

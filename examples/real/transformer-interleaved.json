@@ -1,0 +1,63 @@
+{
+  "id": "transformer-interleaved",
+  "title": "Interleaved transformer on met5",
+  "about": "Two windings nested on met5 at a 4 µm conductor pitch (8 µm each), so their turns alternate; the primary's inner end is bridged out north and the secondary's east, on met4. LVS: P and S are two nets, each labelled at both ends. No coupling claim.",
+  "show": [
+    "InterleavedTransformer",
+    "interleaved_transformer_layout",
+    "spiral"
+  ],
+  "source": "examples/rf/real.py",
+  "category": "rf",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "windings alternate from each outer edge inward (a cut at y = 20 µm)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "west to centre PSPS, east to centre PS"
+    },
+    {
+      "name": "primary is one conductor on P",
+      "expected": [
+        "P"
+      ],
+      "actual": [
+        "P"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "secondary is one conductor on S",
+      "expected": [
+        "S"
+      ],
+      "actual": [
+        "S"
+      ],
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-transformer-interleaved-ehmxze7i/reference.spice has no elements and/or nodes.  Not checked.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

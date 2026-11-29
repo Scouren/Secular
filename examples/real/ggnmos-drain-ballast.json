@@ -1,0 +1,113 @@
+{
+  "id": "ggnmos-drain-ballast",
+  "title": "GGNMOS clamp with drain ballast and a wide electron ring",
+  "about": "Hastings 3e §14.4.1 (GGNMOS, Fig 14.30): a gate-grounded NmosTile(w = 2 µm, nf = 8) clamp, drain IO, gate, source and bulk VSS, with `ballast` so every drain contact sits 1 µm from its gate (\"larger overlaps of NMoat over contact improve robustness\") while every source contact keeps licon.11 (55 nm). A contacted p-tap ring on VSS, and outside it an n-tap ring in its own n-well on VDD that is 1.1 µm wide: Hastings §14.2.3 Fig 14.12 wants an electron-collecting ring at least as wide as the well is deep, and the SkyWater PDK's junction-depth table (rules/assumptions, Table 3b) gives the n-well 1.1 µm (p-well 0.75 µm). SKY130's s/d is silicided and the open deck has no silicide block or ESD rule, so the 1 µm is this example's choice and no ballast resistance is claimed: the spacing, rings and connectivity are.",
+  "show": [
+    "BallastedClamp",
+    "ballasted_clamp_layout",
+    "_contact_to_gate",
+    "ggnmos_drain_ballast"
+  ],
+  "source": "examples/esd/real.py",
+  "category": "esd",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "drain contact to gate: DCGS (1 µm) at every drain side",
+      "expected": [
+        1000
+      ],
+      "actual": [
+        1000
+      ],
+      "passed": true,
+      "detail": "nm, 8 gates; licon.11 is 55"
+    },
+    {
+      "name": "source contact to gate: licon.11 (the ballast is the drain side only)",
+      "expected": [
+        55
+      ],
+      "actual": [
+        55
+      ],
+      "passed": true,
+      "detail": "nm"
+    },
+    {
+      "name": "n-tap ring (ECGR) at least the n-well depth (1100 nm) wide, its n-well wider",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "passed": true,
+      "detail": "tap 1100 nm, n-well 1530 nm"
+    },
+    {
+      "name": "both rings closed, the clamp diffusion inside the p-tap ring",
+      "expected": [
+        true,
+        true,
+        0
+      ],
+      "actual": [
+        true,
+        true,
+        0
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "p-tap ring on VSS, n-tap ring on VDD",
+      "expected": [
+        [
+          "VSS"
+        ],
+        [
+          "VDD"
+        ]
+      ],
+      "actual": [
+        [
+          "VSS"
+        ],
+        [
+          "VDD"
+        ]
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "gate grounded: gates, sources and the p-tap ring one conductor",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "components [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

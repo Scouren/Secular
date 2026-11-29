@@ -1,0 +1,62 @@
+{
+  "id": "coplanar-waveguide",
+  "title": "Coplanar line on met3",
+  "about": "A 60 µm met3 signal (4 µm) between two 6 µm VSS rails at 3 µm gaps, the rails tied over the signal at both ends by met4 straps on via3 arrays. LVS: SIG labelled at both ends, VSS on both rails. No impedance claim (that needs the stack and EM).",
+  "show": [
+    "CoplanarLine",
+    "coplanar_line_layout"
+  ],
+  "source": "examples/rf/real.py",
+  "category": "rf",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "equal gaps both sides along the whole line",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "(3000, 3000) nm"
+    },
+    {
+      "name": "signal is one conductor on SIG",
+      "expected": [
+        "SIG"
+      ],
+      "actual": [
+        "SIG"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "both rails and their ties one conductor on VSS",
+      "expected": [
+        "VSS"
+      ],
+      "actual": [
+        "VSS"
+      ],
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-coplanar-waveguide-3e8hsoq0/reference.spice has no elements and/or nodes.  Not checked.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

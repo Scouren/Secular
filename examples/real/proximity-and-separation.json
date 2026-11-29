@@ -1,0 +1,55 @@
+{
+  "id": "proximity-and-separation",
+  "title": "Matched NMOS pair kept away from a noisy NMOS",
+  "about": "B is required within 2 µm (gate to gate) and at least 0.6 µm (diffusion) from A; the large NMOS (2 µm, nf=4) is required at least 5 µm past B. Inequalities only: the solver picks the positions.",
+  "show": [
+    "Placed",
+    "placed_layout",
+    "proximity_and_separation"
+  ],
+  "source": "examples/placement/real.py",
+  "category": "placement",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "matched pair: gate distance <= 2 µm",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "1460 nm"
+    },
+    {
+      "name": "matched pair: diffusion gap >= 0.6 µm",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "600 nm"
+    },
+    {
+      "name": "noisy device >= 5 µm from the pair",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "5000 nm"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

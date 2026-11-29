@@ -1,0 +1,93 @@
+{
+  "id": "hole-collecting-ring",
+  "title": "Hole-collecting guard ring round a pad PMOS",
+  "about": "Hastings 3e §14.2.4 Fig 14.13 (and §5.4.4): pure CMOS cannot block holes, but a ring of PMoat round the injector inside the n-well collects them; tie it to ground to deepen its depletion and make it about as wide as the well is deep. A PmosTile(w = 2 µm, nf = 2) output device (drain IO, source VDD, its n-well tied to the source by butted n-taps, the MosTile `butt` option) inside a 1.1 µm P+ diffusion ring on VSS (tap_ring kind = p_in_nwell: diff in psdm, since a p-tap in n-well is illegal, diff/tap.11), all in one n-well 180 nm past the ring. 1.1 µm is the n-well depth in the SkyWater PDK's junction-depth table (rules/assumptions, Table 3b). Magic extracts the ring as a plain P+ node, so LVS checks the PMOS and that the ring is a separate VSS; collection efficiency needs a device simulator and is not claimed.",
+  "show": [
+    "HoleCollected",
+    "hole_collected_layout",
+    "hole_collecting_ring"
+  ],
+  "source": "examples/isolation/real.py",
+  "category": "isolation",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "ring closed: one tap polygon with one hole",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "devices inside the ring (1 units)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "diffusion area outside the hole, nm²"
+    },
+    {
+      "name": "ring is one component on one net",
+      "expected": [
+        "VSS"
+      ],
+      "actual": [
+        "VSS"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "the ring is P+ diffusion (diff in psdm), inside the n-well by diff/tap.8 (180 nm)",
+      "expected": [
+        0,
+        0
+      ],
+      "actual": [
+        0,
+        0
+      ],
+      "passed": true,
+      "detail": "nm² outside psdm, nm² of ring + 180 nm outside the n-well"
+    },
+    {
+      "name": "ring at least the n-well depth (1100 nm) wide (Hastings: ideally)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "1100 nm"
+    },
+    {
+      "name": "PMOS bulk (butted n-taps) on its source, VDD",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "components [0, 0, 0]"
+    },
+    {
+      "name": "ring and PMOS source separate (ring on ground, not the well's VDD)",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "components [0, 3]"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

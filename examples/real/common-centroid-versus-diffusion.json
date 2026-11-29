@@ -1,0 +1,80 @@
+{
+  "id": "common-centroid-versus-diffusion",
+  "title": "ABBA contiguous versus ABAB broken",
+  "about": "Two common-source NMOS pairs. ABBA is one NmosTile(nf = 4) with contacts dA S dB S dA: common centroid and no break, because every abutment is one net. ABAB has no common centroid, and no finger orientation makes its abutments agree (an A|B junction meets dA|dB or a drain|S), so it is drawn as four unit diffusions.",
+  "show": [
+    "CentroidVsDiffusion",
+    "centroid_vs_diffusion_layout",
+    "common_centroid_versus_diffusion"
+  ],
+  "source": "examples/transistors/real.py",
+  "category": "transistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "first moments equal (A, B)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "nm^1: {'A': {'01': '0', '10': '0'}, 'B': {'01': '0', '10': '0'}}"
+    },
+    {
+      "name": "first moments equal (A, B)",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "nm^1: {'A': {'01': '0', '10': '-695'}, 'B': {'01': '0', '10': '695'}}"
+    },
+    {
+      "name": "ABBA: one diffusion, every abutment one net",
+      "expected": [
+        1,
+        [
+          "da1",
+          "s1",
+          "db1",
+          "s1",
+          "da1"
+        ]
+      ],
+      "actual": [
+        1,
+        [
+          "da1",
+          "s1",
+          "db1",
+          "s1",
+          "da1"
+        ]
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "ABAB: some finger orientation shares every abutment",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "devices' s/d nets [('s2', 'da2'), ('s2', 'db2'), ('s2', 'da2'), ('s2', 'db2')]; A|B abutments meet da2|db2 or a drain|s2; drawn as 4 diffusions"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

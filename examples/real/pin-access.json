@@ -1,0 +1,72 @@
+{
+  "id": "pin-access",
+  "title": "Output pin on a met2 track",
+  "about": "An NmosTile(w = 1 µm) drain strapped on met1, a via1 and a met2 riser up to an OUT pin on the first met2 track (met2.1 + met2.2 pitch) clear above the device. The gate's met2 line runs two tracks higher, so the pin's track and both neighbours over the pin stay free (the access region, drawn on rla.keepout).",
+  "show": [
+    "PinOnTrack",
+    "pin_on_track_layout",
+    "pin_access"
+  ],
+  "source": "examples/manufacturing/real.py",
+  "category": "manufacturing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "pin centred on a met2 track",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "pitch 280 nm"
+    },
+    {
+      "name": "access region (the pin's track and both neighbours) free of other met2",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "nm²"
+    },
+    {
+      "name": "pin reaches the drain, on its net alone",
+      "expected": [
+        [
+          "OUT"
+        ],
+        true
+      ],
+      "actual": [
+        [
+          "OUT"
+        ],
+        true
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pin lies over the device",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

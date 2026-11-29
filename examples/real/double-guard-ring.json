@@ -1,0 +1,119 @@
+{
+  "id": "double-guard-ring",
+  "title": "NMOS pair in a p-tap ring inside an n-tap ring",
+  "about": "Hastings 3e §5.4.2 Fig 5.29 and §14.2: the guard-ring pair (DABBAD, L = 2.9 µm, Table 13.4) in its p-tap ring (VSS, the bulk), and 0.6 µm outside it a contacted n-tap ring in an 840 nm n-well ring, net NW. LVS sees two nets: the rings are not shorted through the substrate (the n-well ring is its own node).",
+  "show": [
+    "DoubleGuardedPair",
+    "double_guarded_pair_layout",
+    "double_guard_ring"
+  ],
+  "source": "examples/isolation/real.py",
+  "category": "isolation",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "ring closed: one tap polygon with one hole",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "devices inside the ring (6 units)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "diffusion area outside the hole, nm²"
+    },
+    {
+      "name": "ring is one component on one net",
+      "expected": [
+        "VSS"
+      ],
+      "actual": [
+        "VSS"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "ring closed: one tap polygon with one hole",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "devices inside the ring (6 units)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "diffusion area outside the hole, nm²"
+    },
+    {
+      "name": "ring is one component on one net",
+      "expected": [
+        "NW"
+      ],
+      "actual": [
+        "NW"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "n-tap ring inside its n-well by diff/tap.10 (180 nm)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "tap + 180 nm outside the n-well, nm²"
+    },
+    {
+      "name": "one orientation for every matched unit (4)",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "['R0']"
+    },
+    {
+      "name": "equal SA/SB on every matched finger",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "(SA, SB) nm: [(355, 355)]"
+    },
+    {
+      "name": "identical met1 over every matched gate",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "met1 over gate, nm²: [2088000]"
+    },
+    {
+      "name": "every diffusion within 15 µm of a tap (LU.2)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "nm² of diffusion out of reach"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

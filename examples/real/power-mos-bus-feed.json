@@ -1,0 +1,55 @@
+{
+  "id": "power-mos-bus-feed",
+  "title": "Power NMOS: met1 fingers, met2 buses fed from opposite ends",
+  "about": "Hastings 3e §13.1.1, Fig 13.2 and Fig 13.6B (App. E, rule of one-third): a wide NMOS (NmosTile w = 5 µm, nf = 20, W = 100 µm) with met1 down every source and drain finger and two perpendicular met2 buses over it, S over the lower half and D over the upper, via1 arrays where a finger meets its own bus. The S lead leaves at the west end and the D lead at the east end, so the bus length from lead to finger to lead is the same for every finger (± one pitch) and the current spreads evenly. power-mos-same-end is the wrong way.",
+  "show": [
+    "PowerMos",
+    "power_mos_layout",
+    "power_mos"
+  ],
+  "source": "examples/transistors/real.py",
+  "category": "transistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "S and D leads at opposite ends of the buses",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "lead centres x {'s': Fraction(-205, 1), 'd': Fraction(9665, 1)}"
+    },
+    {
+      "name": "every finger sees the same bus length S lead → finger → D lead (± one pitch)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "spread 860 nm over 20 fingers, pitch 430 nm"
+    },
+    {
+      "name": "a via1 column into its own bus on every s/d finger",
+      "expected": 21,
+      "actual": 21,
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

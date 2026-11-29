@@ -1,0 +1,118 @@
+{
+  "id": "cross-coupled-half-dummies",
+  "title": "Cross-coupled pair with half dummies",
+  "about": "Hastings 3e §13.2.6 Fig 13.59 (and §13.2.2 Fig 13.45C): a cross-coupled pair AB/BA with a common gate, each unit an NmosTile(w = 1 µm, nf = 2, l = 1 µm, half_dummy) whose end gates are half dummies: one source/drain termination, the diffusion ending under the dummy poly, the poly running poly.8 (130 nm) on over field (Hastings: moat over poly plus poly over moat). Magic reads that channel end as a gate end, so the dummy channel is at least diff/tap.2 (420 nm) long; here it equals L. Each dummy's poly is contacted above the diffusion and tied in li1 to its source track, so Magic extracts it as a device with every terminal on s (listed in the reference). Units in a p-tap ring (bulk b); equal first moments of A and B about the array centre.",
+  "show": [
+    "CrossCoupledHalfDummies",
+    "cross_coupled_layout",
+    "cross_coupled_half_dummies"
+  ],
+  "source": "examples/matching/real.py",
+  "category": "matching",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "unit counts",
+      "expected": {
+        "A": 2,
+        "B": 2
+      },
+      "actual": {
+        "A": 2,
+        "B": 2
+      },
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "half dummies: every unit's diffusion ends under its end polys, poly.8 short of their outer edges",
+      "expected": [
+        [
+          130,
+          130,
+          1000,
+          1000
+        ],
+        [
+          130,
+          130,
+          1000,
+          1000
+        ],
+        [
+          130,
+          130,
+          1000,
+          1000
+        ],
+        [
+          130,
+          130,
+          1000,
+          1000
+        ]
+      ],
+      "actual": [
+        [
+          130,
+          130,
+          1000,
+          1000
+        ],
+        [
+          130,
+          130,
+          1000,
+          1000
+        ],
+        [
+          130,
+          130,
+          1000,
+          1000
+        ],
+        [
+          130,
+          130,
+          1000,
+          1000
+        ]
+      ],
+      "passed": true,
+      "detail": "per unit (left overhang, right overhang, left channel, right channel), nm"
+    },
+    {
+      "name": "every half dummy gate on its source (s)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "components [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+    },
+    {
+      "name": "first moments equal (A, B)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "nm^1: {'A': {'01': '0', '10': '0'}, 'B': {'01': '0', '10': '0'}}"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

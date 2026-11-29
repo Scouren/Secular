@@ -1,0 +1,279 @@
+{
+  "id": "resistor-series-ratio",
+  "title": "2:1 from three identical units, ABA, end dummies",
+  "about": "Three PrecisionResistorCell(0.69 µm, 4 µm) units (xhigh_po, vertical, li1 heads), ABA between end dummies: the two A units in series through net x (R_A = 2R), B alone (R_B = R); A and B share a centroid. Ratios come from identical units, never a scaled strip (H §8.3.1 R2, R5). Netgen merges series units, so LVS would also pass one 8 µm strip for A: the 2-unit chain is the predicates' (unit count, x joins exactly two heads). Units are 0.69 µm wide, twice the 0.35 µm minimum (H §8.3.1 R4). End dummies D at the unit pitch, same body, both heads on `dum` (tie it to the analog ground): H §8.2.3 Figs 8.3B-8.4, rule R9. Every connection is a met1 track across a row of heads with a cuts-only mcon on each head it joins; tracks are shared where nets do not overlap.",
+  "show": [
+    "SeriesRatio",
+    "dummied",
+    "res_row_layout",
+    "resistor_series_ratio"
+  ],
+  "source": "examples/resistors/real.py",
+  "category": "resistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "unit counts",
+      "expected": {
+        "A": 2,
+        "B": 1,
+        "D": 2
+      },
+      "actual": {
+        "A": 2,
+        "B": 1,
+        "D": 2
+      },
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "first moments equal (A, B)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "nm^1: {'A': {'01': '0', '10': '0'}, 'B': {'01': '0', '10': '0'}}"
+    },
+    {
+      "name": "every unit's body is 690 × 4000 nm",
+      "expected": {
+        "D": [
+          [
+            690,
+            4000
+          ]
+        ],
+        "A": [
+          [
+            690,
+            4000
+          ]
+        ],
+        "B": [
+          [
+            690,
+            4000
+          ]
+        ]
+      },
+      "actual": {
+        "D": [
+          [
+            690,
+            4000
+          ]
+        ],
+        "A": [
+          [
+            690,
+            4000
+          ]
+        ],
+        "B": [
+          [
+            690,
+            4000
+          ]
+        ]
+      },
+      "passed": true,
+      "detail": "polyres marker less 2 × 60 nm (Magic's xpc grows 60 nm into it); LVS compares w, l too"
+    },
+    {
+      "name": "every head on its net (rla.connect)",
+      "expected": [
+        [
+          [
+            0,
+            "b"
+          ],
+          "dum"
+        ],
+        [
+          [
+            0,
+            "t"
+          ],
+          "dum"
+        ],
+        [
+          [
+            1,
+            "b"
+          ],
+          "x"
+        ],
+        [
+          [
+            1,
+            "t"
+          ],
+          "ain"
+        ],
+        [
+          [
+            2,
+            "b"
+          ],
+          "bout"
+        ],
+        [
+          [
+            2,
+            "t"
+          ],
+          "bin"
+        ],
+        [
+          [
+            3,
+            "b"
+          ],
+          "x"
+        ],
+        [
+          [
+            3,
+            "t"
+          ],
+          "aout"
+        ],
+        [
+          [
+            4,
+            "b"
+          ],
+          "dum"
+        ],
+        [
+          [
+            4,
+            "t"
+          ],
+          "dum"
+        ]
+      ],
+      "actual": [
+        [
+          [
+            0,
+            "b"
+          ],
+          "dum"
+        ],
+        [
+          [
+            0,
+            "t"
+          ],
+          "dum"
+        ],
+        [
+          [
+            1,
+            "b"
+          ],
+          "x"
+        ],
+        [
+          [
+            1,
+            "t"
+          ],
+          "ain"
+        ],
+        [
+          [
+            2,
+            "b"
+          ],
+          "bout"
+        ],
+        [
+          [
+            2,
+            "t"
+          ],
+          "bin"
+        ],
+        [
+          [
+            3,
+            "b"
+          ],
+          "x"
+        ],
+        [
+          [
+            3,
+            "t"
+          ],
+          "aout"
+        ],
+        [
+          [
+            4,
+            "b"
+          ],
+          "dum"
+        ],
+        [
+          [
+            4,
+            "t"
+          ],
+          "dum"
+        ]
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "a dummy at both ends, at the unit pitch",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "row DABAD, pitch [1520] nm"
+    },
+    {
+      "name": "x joins 2 heads",
+      "expected": 2,
+      "actual": 2,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "bin joins 1 head",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "bout joins 1 head",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "id": "capacitor-binary-dummy",
+  "title": "4-bit MIM DAC inside a dummy ring",
+  "about": "The binary grid of capacitor-binary-grid (23332 / 31013 / 23332) inside a ring of 20 dummy MimCap(2 µm × 2 µm) units; 35 units, centroids required equal in the solver. The dummies are real MIMs on the common top plate with their own bottom-plate net bD (tie it to VSS), so LVS sees them. One met4 strap per column joins the top plates to a rail north of the array, so no top-plate wire crosses a bottom-plate wire (DAC §II-A, IV-B Fig 9d) and every unit's top lead crosses its own bottom plate equally (H §8.2.4 Fig 8.9B: a dead-end stub past the lowest plate); each unit's met3 tab drops through a via2 to a met2 lane in the column gap and down to its group's met1 bus (bottom_lanes).",
+  "show": [
+    "DummyArray",
+    "mim_array_layout",
+    "capacitor_binary_dummy"
+  ],
+  "source": "examples/capacitors/real.py",
+  "category": "capacitors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "unit counts",
+      "expected": {
+        "0": 1,
+        "1": 2,
+        "2": 4,
+        "3": 8,
+        "D": 20
+      },
+      "actual": {
+        "0": 1,
+        "1": 2,
+        "2": 4,
+        "3": 8,
+        "D": 20
+      },
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "first moments equal (0, 1, 2, 3)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "nm^1: {'0': {'01': '0', '10': '0'}, '1': {'01': '0', '10': '0'}, '2': {'01': '0', '10': '0'}, '3': {'01': '0', '10': '0'}}"
+    },
+    {
+      "name": "dummy border complete, no D inside",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "20 border sites of a 7×5 grid hold ['D']; 0 D inside"
+    },
+    {
+      "name": "top-plate wiring crosses no bottom-plate wire",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "plan-view top-over-bottom wiring area 0 nm² (C_TB, code-dependent in a DAC)"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

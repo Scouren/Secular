@@ -1,0 +1,55 @@
+{
+  "id": "pad-keepout",
+  "title": "Matched pair kept clear of a bond pad",
+  "about": "Hastings 3e §15.3.3 Figs 15.12-15.14: no matched device under a bond pad or across a met5 edge, where bonding stress is high. A 60 µm met5 pad (no opening layer in the open kit) and an NMOS pair, both R0, 0.6 µm apart, required 10 µm right of the pad's edge and level with its centre (the 10 µm is this example's choice).",
+  "show": [
+    "Placed",
+    "placed_layout",
+    "pad_pair"
+  ],
+  "source": "examples/placement/real.py",
+  "category": "placement",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "no met5 pad edge across the matched pair",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "edges across: []"
+    },
+    {
+      "name": "pair's diffusion >= 10 µm clear of the pad",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "10000 nm"
+    },
+    {
+      "name": "pair in one orientation",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

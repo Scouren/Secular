@@ -1,0 +1,54 @@
+{
+  "id": "inductor-square-spiral",
+  "title": "Square spiral winding on met5",
+  "about": "The atlas's 2.5-turn square winding on met5, 2 µm wide at a 4 µm pitch, with a 6 µm lead; its inner end drops through a via4 to a met4 bridge out under two sides. DRC clean; LVS of the metal alone: both ends labelled L, so an open or a short would fail. No inductance claim: the open kit has no inductor model.",
+  "show": [
+    "SquareSpiral",
+    "square_spiral_layout",
+    "spiral",
+    "wire",
+    "via"
+  ],
+  "source": "examples/rf/real.py",
+  "category": "rf",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "winding and bridge are one conductor (rla.connect)",
+      "expected": [
+        "L"
+      ],
+      "actual": [
+        "L"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "met4 bridge under the winding: its via landing plus two crossed sides",
+      "expected": 3,
+      "actual": 3,
+      "passed": true,
+      "detail": "pieces of bridge ∩ winding (projected)"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-inductor-square-spiral-4toxiggo/reference.spice has no elements and/or nodes.  Not checked.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

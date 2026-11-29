@@ -1,0 +1,191 @@
+{
+  "id": "resistor-thermoelectric-additive",
+  "title": "Series units wired so thermoelectric EMFs add (expected negative)",
+  "about": "The resistor-serpentine units (four PrecisionResistorCell(0.35 µm, 4 µm), same R) wired as Hastings Fig 8.22A: every unit is entered at its top head, each bottom head returning to the next top head on a met2 jump past the row. A temperature difference between the head rows gives each unit an EMF S·ΔT (eq 8.34) in the same direction, so they add four times instead of cancelling. DRC and LVS are clean (the same netlist as the serpentine); the signed-traversal check fails, the case's point.",
+  "show": [
+    "Single",
+    "res_row_layout",
+    "resistor_thermoelectric_additive",
+    "directions"
+  ],
+  "source": "examples/resistors/real.py",
+  "category": "resistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "every unit's body is 350 × 4000 nm",
+      "expected": {
+        "R": [
+          [
+            350,
+            4000
+          ]
+        ]
+      },
+      "actual": {
+        "R": [
+          [
+            350,
+            4000
+          ]
+        ]
+      },
+      "passed": true,
+      "detail": "polyres marker less 2 × 60 nm (Magic's xpc grows 60 nm into it); LVS compares w, l too"
+    },
+    {
+      "name": "every head on its net (rla.connect)",
+      "expected": [
+        [
+          [
+            0,
+            "b"
+          ],
+          "x1"
+        ],
+        [
+          [
+            0,
+            "t"
+          ],
+          "r0"
+        ],
+        [
+          [
+            1,
+            "b"
+          ],
+          "x2"
+        ],
+        [
+          [
+            1,
+            "t"
+          ],
+          "x1"
+        ],
+        [
+          [
+            2,
+            "b"
+          ],
+          "x3"
+        ],
+        [
+          [
+            2,
+            "t"
+          ],
+          "x2"
+        ],
+        [
+          [
+            3,
+            "b"
+          ],
+          "r1"
+        ],
+        [
+          [
+            3,
+            "t"
+          ],
+          "x3"
+        ]
+      ],
+      "actual": [
+        [
+          [
+            0,
+            "b"
+          ],
+          "x1"
+        ],
+        [
+          [
+            0,
+            "t"
+          ],
+          "r0"
+        ],
+        [
+          [
+            1,
+            "b"
+          ],
+          "x2"
+        ],
+        [
+          [
+            1,
+            "t"
+          ],
+          "x1"
+        ],
+        [
+          [
+            2,
+            "b"
+          ],
+          "x3"
+        ],
+        [
+          [
+            2,
+            "t"
+          ],
+          "x2"
+        ],
+        [
+          [
+            3,
+            "b"
+          ],
+          "r1"
+        ],
+        [
+          [
+            3,
+            "t"
+          ],
+          "x3"
+        ]
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "series body length = 4 × unit, nm",
+      "expected": 16000,
+      "actual": 16000,
+      "passed": true,
+      "detail": "the same R as the serpentine"
+    },
+    {
+      "name": "thermoelectric EMFs cancel: Σ signed traversal = 0",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "traversal from r0 (+1 top head first): [1, 1, 1, 1], Σ = 4"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "symmetry-horizontal",
+  "title": "NMOS mirrored about a p-tap strip",
+  "about": "A PtapTile(6, 1) strip ties the substrate to VSS; NMOS A (nf=2) sits 1.5 µm above the tap and B, the same tile in MX, is required to mirror it about the tap's centre line.",
+  "show": [
+    "Placed",
+    "placed_layout",
+    "symmetry_horizontal"
+  ],
+  "source": "examples/placement/real.py",
+  "category": "placement",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "b is the mirror image of a",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "23 shapes, axis y = 0 nm"
+    },
+    {
+      "name": "tap strip (self-symmetric) is the mirror image of axis",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "11 shapes, axis y = 0 nm"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

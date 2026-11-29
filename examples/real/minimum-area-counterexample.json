@@ -1,0 +1,54 @@
+{
+  "id": "minimum-area-counterexample",
+  "title": "met1 wide enough, too small",
+  "about": "A 250 × 300 nm met1 rectangle: wider than met1.1 (140 nm) both ways, 75 000 nm² against met1.6's 83 000. Magic DRC fails met1.6 and nothing else: width is not full DRC.",
+  "show": [
+    "SmallMetal",
+    "small_metal_layout",
+    "minimum_area_counterexample"
+  ],
+  "source": "examples/counterexamples/real.py",
+  "category": "counterexamples",
+  "expect": {
+    "drc": {
+      "fails": [
+        "met1.6"
+      ]
+    },
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "passes met1.1 width",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "250 × 300 nm"
+    },
+    {
+      "name": "meets met1.6 area",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "75000 nm² < 83000"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 1,
+    "by_rule": {
+      "met1.6": 1
+    }
+  },
+  "lvs": {
+    "match": true,
+    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-minimum-area-counterexample-45y65nsz/reference.spice has no elements and/or nodes.  Not checked.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

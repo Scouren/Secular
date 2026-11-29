@@ -1,0 +1,72 @@
+{
+  "id": "capacitor-plate-overlap",
+  "title": "4-bit MIM DAC with top-plate straps over the bottom-plate lanes (expected negative)",
+  "about": "The capacitor-binary-grid array routed the plain way (real_common.route_plates): a met4 strap along each row joins the top plates across every column gap, over the met3 tabs and met2 bottom-plate lanes there. DRC and LVS are clean and the centroids coincide, but each crossing is a top-to-bottom-plate capacitance on whichever bit owns the lane, so the bit ratios pick up code-dependent C_TB (DAC paper §II-A, IV-B Fig 9; CCR Fig 4): the overlap check fails, and Magic's extracted top-to-bit parasitic per unit spreads by 0.13 fF across the bits (0.68-0.80 fF), the case's point.",
+  "show": [
+    "CapArray",
+    "mim_array_layout",
+    "capacitor_plate_overlap"
+  ],
+  "source": "examples/capacitors/real.py",
+  "category": "capacitors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "unit counts",
+      "expected": {
+        "0": 1,
+        "1": 2,
+        "2": 4,
+        "3": 8
+      },
+      "actual": {
+        "0": 1,
+        "1": 2,
+        "2": 4,
+        "3": 8
+      },
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "first moments equal (0, 1, 2, 3)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "nm^1: {'0': {'01': '0', '10': '0'}, '1': {'01': '0', '10': '0'}, '2': {'01': '0', '10': '0'}, '3': {'01': '0', '10': '0'}}"
+    },
+    {
+      "name": "top-plate wiring crosses no bottom-plate wire",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "plan-view top-over-bottom wiring area 21360000 nm² (C_TB, code-dependent in a DAC)"
+    },
+    {
+      "name": "extracted top-to-bit parasitic per unit within 0.05 fF across bits",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "fF per unit {'0': 0.7901, '1': 0.8044, '2': 0.6773, '3': 0.7644}, spread 0.1271"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

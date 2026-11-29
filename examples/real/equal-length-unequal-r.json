@@ -1,0 +1,88 @@
+{
+  "id": "equal-length-unequal-r",
+  "title": "Equal length, unequal resistance",
+  "about": "Two xhigh_po resistors (PrecisionResistorCell) of the same 5 µm length, 0.35 µm and 0.69 µm wide. A reference that takes equal length for equal R (both 0.35 µm) fails LVS on W: Netgen compares the extracted w and l.",
+  "show": [
+    "TwoResistors",
+    "two_resistors_layout",
+    "equal_length_unequal_r"
+  ],
+  "source": "examples/counterexamples/real.py",
+  "category": "counterexamples",
+  "expect": {
+    "drc": "clean",
+    "lvs": {
+      "mismatch": "R2's extracted w (0.69 µm) is not the reference's 0.35"
+    }
+  },
+  "predicates": [
+    {
+      "name": "equal drawn length",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "{'R1': 5120, 'R2': 5120} nm"
+    },
+    {
+      "name": "widths",
+      "expected": {
+        "R1": 350,
+        "R2": 690
+      },
+      "actual": {
+        "R1": 350,
+        "R2": 690
+      },
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "equal resistance (squares L/W)",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "R1 14.29 sq, R2 7.25 sq"
+    },
+    {
+      "name": "Netgen property errors (layout, reference)",
+      "expected": {
+        "w": [
+          [
+            0.69,
+            0.35
+          ]
+        ]
+      },
+      "actual": {
+        "w": [
+          [
+            0.69,
+            0.35
+          ]
+        ]
+      },
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": false,
+    "final": "Circuits match uniquely.",
+    "mismatches": [
+      "Netlists match uniquely with property errors.",
+      "Property errors were found.",
+      "The following cells had property errors:"
+    ]
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

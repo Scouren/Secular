@@ -1,0 +1,55 @@
+{
+  "id": "power-mos-same-end",
+  "title": "Power NMOS fed from one end (wrong way)",
+  "about": "The wrong way of power-mos-bus-feed (Hastings 3e Fig 13.6A vs 13.6B): the same device with both leads at the west end. DRC and LVS are clean, but the fingers nearest the leads see a short bus path and the far ones twice the bus length, so the current crowds at the lead end and R_on rises (expected negative; the predicate measures the path spread on the drawn leads and fingers).",
+  "show": [
+    "PowerMos",
+    "power_mos_layout",
+    "power_mos"
+  ],
+  "source": "examples/transistors/real.py",
+  "category": "transistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "S and D leads at opposite ends of the buses",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "lead centres x {'s': Fraction(-205, 1), 'd': Fraction(-205, 1)}"
+    },
+    {
+      "name": "every finger sees the same bus length S lead → finger → D lead (± one pitch)",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "spread 16340 nm over 20 fingers, pitch 430 nm"
+    },
+    {
+      "name": "a via1 column into its own bus on every s/d finger",
+      "expected": 21,
+      "actual": 21,
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "id": "star-vs-daisy-return",
+  "title": "Mirror sources returned to ground at a star",
+  "about": "Hastings 3e §15.4.4, Fig 15.26 (PDF pp.817–818); Balasa-Graeb §4.4.1 Fig 4.12. A 1:1 NMOS mirror (w = 2 µm, L = 8.1 µm per Hastings Table 13.5 rule 3, both R0 side by side) and a 1 mA dump NMOS above it. Each source has its own met1 lead to one p-tap (`cell.star`, star_only), the tap midway over the mirror, so the dump's current never flows in a matched lead. Measured on the drawn met1 (0.125 Ω/□, 100 µA per side): the two mirror sources sit at one potential.",
+  "show": [
+    "GroundReturn",
+    "ground_return_layout",
+    "return_voltages",
+    "ground_return"
+  ],
+  "source": "examples/routing/real.py",
+  "category": "routing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "mirror sources at one return potential (V(M2 src) = V(M1 src), drawn met1 R)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "ΔV = 0.00 µV; the dump's 1 mA alone gives 0.00 µV; common drop 261.33 µV"
+    },
+    {
+      "name": "the dump current drops nothing across the matched pair",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "0.00 µV"
+    },
+    {
+      "name": "every source and the tap one VSS net (rla.connect)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "components [1, 1, 1, 1]"
+    },
+    {
+      "name": "VSS leads meet only on the root square over the tap, +5 nm (rla.check star_only)",
+      "expected": "satisfied",
+      "actual": "satisfied",
+      "passed": true,
+      "detail": "[]"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

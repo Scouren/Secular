@@ -1,0 +1,62 @@
+{
+  "id": "differential-parallel",
+  "title": "Differential outputs as a parallel met2 pair",
+  "about": "The symmetric-routing pair and load (L = 8.1 µm, bulks on taps), drains strapped to their loads in li1. Each output leaves its drain through a li1-met2 ViaStack and runs 4 µm E on met2; outb is outa translated, 600 nm higher (230 nm edge gap), so both have one signature.",
+  "show": [
+    "Parallel",
+    "parallel_layout",
+    "differential_parallel"
+  ],
+  "source": "examples/routing/real.py",
+  "category": "routing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "equal signatures (rla.check: per-layer length, area, vias)",
+      "expected": "satisfied",
+      "actual": "satisfied",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "parallel: translated copies",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "edge gap between the pair (nm)",
+      "expected": 230,
+      "actual": 230,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "met2 spacing (rla.check, 140 nm)",
+      "expected": "satisfied",
+      "actual": "satisfied",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

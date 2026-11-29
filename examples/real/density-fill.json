@@ -1,0 +1,62 @@
+{
+  "id": "density-fill",
+  "title": "met1 fill in a 70 µm density tile",
+  "about": "A 70 µm window (check_density.py's tile) with one 1 µm met1 signal wire across it, then 2.2 µm met1 fill squares on a 3.39 µm pitch kept 1 µm off the wire. Alone the wire is far below the PDK's met1 minimum; with fill the tile sits inside check_density.py's MET1 limits. The script applies its limits only to whole 700 µm windows, so this tile's density is compared to them here, and must equal the drawn union.",
+  "show": [
+    "FilledWindow",
+    "filled_window_layout",
+    "density_fill"
+  ],
+  "source": "examples/manufacturing/real.py",
+  "category": "manufacturing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "tile is the window (70 µm, check_density.py's step)",
+      "expected": 70000,
+      "actual": 70000,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "signal wire alone is below the met1 minimum",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "0.0143 < 0.35"
+    },
+    {
+      "name": "filled window is within the met1 limits",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "0.35 <= 0.4291 <= 0.6"
+    },
+    {
+      "name": "check_density.py MET1 of the tile = drawn union / tile",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "tool 0.42914286255836487, drawn 0.429143"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-density-fill-b2k_doed/reference.spice has no elements and/or nodes.  Not checked.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

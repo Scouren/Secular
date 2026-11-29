@@ -1,0 +1,97 @@
+{
+  "id": "capacitor-common-top-plate",
+  "title": "Common top plate over separate bottom plates, ABBA",
+  "about": "Four MimCap(2 µm × 2 µm) units, ABBA: one met4 strap is the common top plate of all four; A's and B's bottom plates go to separate met1 buses. Measured through the drawn metal: every top plate is on `top`, the bottom plates on bA and bB.",
+  "show": [
+    "PairArray",
+    "mim_array_layout",
+    "capacitor_common_top_plate"
+  ],
+  "source": "examples/capacitors/real.py",
+  "category": "capacitors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "first moments equal (A, B)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "nm^1: {'A': {'01': '0', '10': '0'}, 'B': {'01': '0', '10': '0'}}"
+    },
+    {
+      "name": "unit top plates on their nets",
+      "expected": {
+        "A": [
+          "top"
+        ],
+        "B": [
+          "top"
+        ]
+      },
+      "actual": {
+        "A": [
+          "top"
+        ],
+        "B": [
+          "top"
+        ]
+      },
+      "passed": true,
+      "detail": "4 plates"
+    },
+    {
+      "name": "unit bottom plates on their nets",
+      "expected": {
+        "A": [
+          "bA"
+        ],
+        "B": [
+          "bB"
+        ]
+      },
+      "actual": {
+        "A": [
+          "bA"
+        ],
+        "B": [
+          "bB"
+        ]
+      },
+      "passed": true,
+      "detail": "4 plates"
+    },
+    {
+      "name": "top-plate wiring crosses no bottom-plate wire",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "plan-view top-over-bottom wiring area 0 nm² (C_TB, code-dependent in a DAC)"
+    },
+    {
+      "name": "every unit's top lead crosses its bottom plate equally",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "top-lead-over-own-bottom-plate areas [280000] nm² over 4 units"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

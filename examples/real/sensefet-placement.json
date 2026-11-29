@@ -1,0 +1,62 @@
+{
+  "id": "sensefet-placement",
+  "title": "SenseFET inside a 24-finger NMOS",
+  "about": "Hastings 3e §13.1.4, Figs 13.20–13.21 and §14.1.3: the sense device of a current-sensing FET is made of whole fingers of the power device, never the outermost, split into two halves placed symmetrically about mid-span so gradients and edge effects cancel. One NmosTile(w = 1 µm, nf = 24): the source contacts at ±¼ of the span (s/d indices 6 and 18, two fingers each) are the sense source ss on their own met1 strap; drain and gate are shared. LVS sees 20 main against 4 sense fingers. (A separate Kelvin tap on the main source is not drawn: Netgen would see it as the same net.)",
+  "show": [
+    "SenseFet",
+    "sensefet_layout",
+    "sensefet"
+  ],
+  "source": "examples/transistors/real.py",
+  "category": "transistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "main : sense fingers",
+      "expected": "20:4",
+      "actual": "20:4",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no sense finger at either end of the device",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sense halves at ±¼ of the span from the centre (within a finger pitch)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "offsets ['-2580', '2580'] nm, ¼ span 4945/2 nm"
+    },
+    {
+      "name": "sense centroid on the device centre",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "id": "cap-plate-swapped",
+  "title": "AC-coupling MIMs with the plates swapped (expected negative)",
+  "about": "cap-plate-orientation with each capacitor's plates swapped: the met3 bottom plate, and its parasitic to the substrate, now hangs on the high-impedance nodes gp, gn, where substrate noise couples in and the extra load divides the coupled signal (H §8.3.2 rule C6). Against the designer's reference (top plates, MIM c0, on gp, gn) Netgen fails pin matching (inp ↔ gp, inn ↔ gn): a capacitor's plates are not interchangeable in LVS. The plate-role check and Magic's extracted C to the substrate (now larger on gp, gn) fail too, the case's point.",
+  "show": [
+    "CouplingPair",
+    "coupling_pair_layout",
+    "cap_plate_swapped"
+  ],
+  "source": "examples/capacitors/real.py",
+  "category": "capacitors",
+  "expect": {
+    "drc": "clean",
+    "lvs": {
+      "mismatch": "plates swapped: gp, gn on the bottom plates where the reference has inp, inn (pin matching fails)"
+    }
+  },
+  "predicates": [
+    {
+      "name": "no high-impedance node on a bottom (met3) plate",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "bottom plates on ['gn', 'gp']; high-Z nodes ['gp', 'gn']"
+    },
+    {
+      "name": "unit counts",
+      "expected": {
+        "P": 1,
+        "N": 1
+      },
+      "actual": {
+        "N": 1,
+        "P": 1
+      },
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "extracted C to substrate: high-Z node < its driven node",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "fF {'inp': 0.4509, 'inn': 0.43657, 'gp': 0.92006, 'gn': 0.92006}"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": false,
+    "final": "Top level cell failed pin matching.",
+    "mismatches": [
+      "inp                                        |gp **Mismatch**",
+      "inn                                        |gn **Mismatch**",
+      "gp                                         |inp **Mismatch**",
+      "gn                                         |inn **Mismatch**",
+      "Cell pin lists for top and top altered to match.",
+      "Final result: Top level cell failed pin matching."
+    ]
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

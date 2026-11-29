@@ -1,0 +1,62 @@
+{
+  "id": "via-stack",
+  "title": "li1 to met3 ViaStacks between two devices",
+  "about": "The same two NMOS; A's drain goes up a ViaStack(li1, met3) (mcon, via, via2 stacked on one centre, each level's pad at its width and area rules), 3.8 µm across on met3, and down a second ViaStack onto B's gate contact.",
+  "show": [
+    "Stacked",
+    "stacked_layout",
+    "via_stack"
+  ],
+  "source": "examples/vias/real.py",
+  "category": "vias",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "up: one mcon, via, via2, stacked on one centre",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "{'mcon': [(860, 540)], 'via': [(860, 540)], 'via2': [(860, 540)]}"
+    },
+    {
+      "name": "down: one mcon, via, via2, stacked on one centre",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "{'mcon': [(4980, 540)], 'via': [(4980, 540)], 'via2': [(4980, 540)]}"
+    },
+    {
+      "name": "A's drain reaches B's gate through met3 (rla.connect)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "components [0, 0]"
+    },
+    {
+      "name": "the net uses every cut level up to met3",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "['li1', 'licon1', 'mcon', 'met1', 'met2', 'met3', 'poly', 'via', 'via2']"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

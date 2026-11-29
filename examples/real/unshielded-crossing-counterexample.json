@@ -1,0 +1,48 @@
+{
+  "id": "unshielded-crossing-counterexample",
+  "title": "Clock crossing a high-Z lead with no plate (wrong way)",
+  "about": "crossing-shield-plate without the met2 plate: DRC and LVS are clean, but the met3-met1 overlap couples the clock straight into the high-Z node, V = R·S·C in Hastings' eq 14.1. Magic's extracted clk-hz capacitance is over the 10 aF budget. Expected negative.",
+  "show": [
+    "Crossing",
+    "crossing_layout",
+    "crossing"
+  ],
+  "source": "examples/routing/real.py",
+  "category": "routing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "the clock (met3) crosses the high-Z lead (met1)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "extracted clk-hz coupling within 10 aF (Magic)",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "51.64 aF"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

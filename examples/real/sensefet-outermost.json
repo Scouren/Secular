@@ -1,0 +1,62 @@
+{
+  "id": "sensefet-outermost",
+  "title": "SenseFET on the outermost fingers (wrong way)",
+  "about": "The wrong way of sensefet-placement (Hastings 3e Figs 13.20–13.21): the sense source on the two end contacts (s/d indices 0 and 24), one end finger each. DRC and LVS are clean (22:2), the sense centroid is still central, but the sense fingers see the device's edge (LOD, etch, temperature) and not the mid-span average (expected negative).",
+  "show": [
+    "SenseFet",
+    "sensefet_layout",
+    "sensefet"
+  ],
+  "source": "examples/transistors/real.py",
+  "category": "transistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "main : sense fingers",
+      "expected": "22:2",
+      "actual": "22:2",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no sense finger at either end of the device",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sense halves at ±¼ of the span from the centre (within a finger pitch)",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "offsets ['-4945', '4945'] nm, ¼ span 4945/2 nm"
+    },
+    {
+      "name": "sense centroid on the device centre",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "id": "cap-plate-orientation",
+  "title": "AC-coupling MIMs with the bottom plate on the driven side",
+  "about": "Two MimCap(4 µm × 4 µm) coupling capacitors from driven inputs inp, inn to high-impedance nodes gp, gn (gates, say). Each bottom plate (met3, the plate facing the substrate, with the larger parasitic) is on the driven node and each top plate (met4) on the high-impedance one, as Hastings §8.3.2 rule C6 and §7.1.3 and Charbon ch. 7 §4.1 ask. The predicate traces which nets reach the met3 plates; with the tools, Magic's extracted C to the substrate is about half as large on gp, gn (0.45 fF) as on inp, inn (0.92 fF).",
+  "show": [
+    "CouplingPair",
+    "coupling_pair_layout",
+    "cap_plate_orientation"
+  ],
+  "source": "examples/capacitors/real.py",
+  "category": "capacitors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "no high-impedance node on a bottom (met3) plate",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "bottom plates on ['inn', 'inp']; high-Z nodes ['gp', 'gn']"
+    },
+    {
+      "name": "unit counts",
+      "expected": {
+        "P": 1,
+        "N": 1
+      },
+      "actual": {
+        "N": 1,
+        "P": 1
+      },
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "extracted C to substrate: high-Z node < its driven node",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "fF {'inp': 0.92006, 'inn': 0.92006, 'gp': 0.4509, 'gn': 0.43657}"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

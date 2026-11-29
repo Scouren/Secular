@@ -1,0 +1,58 @@
+{
+  "id": "capacitor-thermometer",
+  "title": "Thermometer MIM groups ABCE / ECBA",
+  "about": "Eight MimCap(2 µm × 2 µm) units, four equal thermometer groups, each a point-mirrored pair; all four centroids required equal. One met4 strap per column joins the top plates to a rail north of the array, so no top-plate wire crosses a bottom-plate wire (DAC §II-A, IV-B Fig 9d) and every unit's top lead crosses its own bottom plate equally (H §8.2.4 Fig 8.9B: a dead-end stub past the lowest plate); each unit's met3 tab drops through a via2 to a met2 lane in the column gap and down to its group's met1 bus (bottom_lanes).",
+  "show": [
+    "QuadArray",
+    "mim_array_layout",
+    "capacitor_thermometer"
+  ],
+  "source": "examples/capacitors/real.py",
+  "category": "capacitors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "unit counts",
+      "expected": {
+        "A": 2,
+        "B": 2,
+        "C": 2,
+        "E": 2
+      },
+      "actual": {
+        "A": 2,
+        "B": 2,
+        "C": 2,
+        "E": 2
+      },
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "first moments equal (A, B, C, E)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "nm^1: {'A': {'01': '0', '10': '0'}, 'B': {'01': '0', '10': '0'}, 'C': {'01': '0', '10': '0'}, 'E': {'01': '0', '10': '0'}}"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

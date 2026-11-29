@@ -1,0 +1,62 @@
+{
+  "id": "shielded-differential",
+  "title": "Differential outputs between VSS shields",
+  "about": "The parallel met2 outputs, each with `cell.shield(side=\"both\", gap=200 nm, net=\"VSS\")`; the shield between them is shared. The shields run back to a met2 bar that drops to a p-tap, so they are the pair's bulk, VSS, in LVS.",
+  "show": [
+    "Shielded",
+    "shielded_layout",
+    "shielded_differential"
+  ],
+  "source": "examples/routing/real.py",
+  "category": "routing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "outa flanked by VSS both sides, 200 nm (rla.check shield_cover)",
+      "expected": "satisfied",
+      "actual": "satisfied",
+      "passed": true,
+      "detail": "1"
+    },
+    {
+      "name": "outb flanked by VSS both sides, 200 nm (rla.check shield_cover)",
+      "expected": "satisfied",
+      "actual": "satisfied",
+      "passed": true,
+      "detail": "1"
+    },
+    {
+      "name": "met2 spacing (rla.check, 140 nm)",
+      "expected": "satisfied",
+      "actual": "satisfied",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shields are one VSS component with the p-tap (rla.connect)",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

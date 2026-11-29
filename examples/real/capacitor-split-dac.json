@@ -1,0 +1,109 @@
+{
+  "id": "capacitor-split-dac",
+  "title": "Split MIM DAC with a bridge capacitor",
+  "about": "One row of MimCap(2 µm × 2 µm) units: LSB array ABA (top plate tl), the bridge capacitor X, MSB array PQQP (top plate tm). The LSB met4 strap runs on over the bridge's top plate; the bridge's met3 tab goes up through via3 to a met4 bar into the MSB top plate, so the bridge is a capacitor from tl to tm in LVS. Each array's bottom plates go to their own buses (route_plates per array).",
+  "show": [
+    "SplitDac",
+    "split_dac_layout",
+    "capacitor_split_dac"
+  ],
+  "source": "examples/capacitors/real.py",
+  "category": "capacitors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "first moments equal (A, B)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "nm^1: {'A': {'01': '0', '10': '0'}, 'B': {'01': '0', '10': '0'}}"
+    },
+    {
+      "name": "first moments equal (P, Q)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "nm^1: {'P': {'01': '0', '10': '0'}, 'Q': {'01': '0', '10': '0'}}"
+    },
+    {
+      "name": "unit top plates on their nets",
+      "expected": {
+        "A": [
+          "tl"
+        ],
+        "B": [
+          "tl"
+        ],
+        "P": [
+          "tm"
+        ],
+        "Q": [
+          "tm"
+        ]
+      },
+      "actual": {
+        "A": [
+          "tl"
+        ],
+        "B": [
+          "tl"
+        ],
+        "P": [
+          "tm"
+        ],
+        "Q": [
+          "tm"
+        ]
+      },
+      "passed": true,
+      "detail": "7 plates"
+    },
+    {
+      "name": "bridge: top plate on tl, bottom plate on tm",
+      "expected": [
+        [
+          "tl"
+        ],
+        [
+          "tm"
+        ]
+      ],
+      "actual": [
+        [
+          "tl"
+        ],
+        [
+          "tm"
+        ]
+      ],
+      "passed": true,
+      "detail": "the bridge is a capacitor edge between the arrays' top plates, not a short"
+    },
+    {
+      "name": "top-plate wiring crosses no bottom-plate wire",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "plan-view top-over-bottom wiring area 0 nm² (C_TB, code-dependent in a DAC)"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

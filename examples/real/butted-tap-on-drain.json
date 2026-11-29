@@ -1,0 +1,69 @@
+{
+  "id": "butted-tap-on-drain",
+  "title": "Butted tap on a drain (wrong way)",
+  "about": "Hastings 3e §12.2.8 Fig 12.25, the wrong way: a one-finger NmosTile with its tap butted to the drain end (butt = \"drain\"). DRC passes (the butting rules do not know which end is the source); the tap shorts the bulk to the drain, so LVS against the reference's bulk on VSS fails.",
+  "show": [
+    "ButtedNmos",
+    "butted_tap_on_drain"
+  ],
+  "source": "examples/transistors/real.py",
+  "category": "transistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": {
+      "mismatch": "the butted tap ties the bulk to the drain d, not VSS"
+    }
+  },
+  "predicates": [
+    {
+      "name": "a tap abuts the diffusion at each end it is butted to; that end's outer track is",
+      "expected": [
+        "drain"
+      ],
+      "actual": [
+        "drain"
+      ],
+      "passed": true,
+      "detail": "per tap: the s/d kind of the track at the abutting diffusion edge"
+    },
+    {
+      "name": "psdm and nsdm split at the butting edge (no overlap)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "bulk (the butted taps) is one conductor with",
+      "expected": [
+        "d"
+      ],
+      "actual": [
+        "d"
+      ],
+      "passed": true,
+      "detail": "nets of the taps' component (rla.connect through licon and li1)"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": false,
+    "final": "Top level cell failed pin matching.",
+    "mismatches": [
+      "VSS                                        |d **Mismatch**",
+      "d                                          |VSS **Mismatch**",
+      "Cell pin lists for top and top altered to match.",
+      "Final result: Top level cell failed pin matching."
+    ]
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

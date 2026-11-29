@@ -1,0 +1,286 @@
+{
+  "id": "resistor-string",
+  "title": "Four-unit resistor string with taps, end dummies",
+  "about": "Four PrecisionResistorCell(0.69 µm, 4 µm) units (xhigh_po, vertical, li1 heads) in series between end dummies, every node a pin: t0 → t1 → t2 → t3 → t4. The taps are ratios of the string, so it is laid out as a matched array. Units are 0.69 µm wide, twice the 0.35 µm minimum (H §8.3.1 R4). End dummies D at the unit pitch, same body, both heads on `dum` (tie it to the analog ground): H §8.2.3 Figs 8.3B-8.4, rule R9. Every connection is a met1 track across a row of heads with a cuts-only mcon on each head it joins; tracks are shared where nets do not overlap.",
+  "show": [
+    "TapString",
+    "dummied",
+    "res_row_layout",
+    "resistor_string"
+  ],
+  "source": "examples/resistors/real.py",
+  "category": "resistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "unit counts",
+      "expected": {
+        "R": 4,
+        "D": 2
+      },
+      "actual": {
+        "D": 2,
+        "R": 4
+      },
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "every unit's body is 690 × 4000 nm",
+      "expected": {
+        "D": [
+          [
+            690,
+            4000
+          ]
+        ],
+        "R": [
+          [
+            690,
+            4000
+          ]
+        ]
+      },
+      "actual": {
+        "D": [
+          [
+            690,
+            4000
+          ]
+        ],
+        "R": [
+          [
+            690,
+            4000
+          ]
+        ]
+      },
+      "passed": true,
+      "detail": "polyres marker less 2 × 60 nm (Magic's xpc grows 60 nm into it); LVS compares w, l too"
+    },
+    {
+      "name": "every head on its net (rla.connect)",
+      "expected": [
+        [
+          [
+            0,
+            "b"
+          ],
+          "dum"
+        ],
+        [
+          [
+            0,
+            "t"
+          ],
+          "dum"
+        ],
+        [
+          [
+            1,
+            "b"
+          ],
+          "t1"
+        ],
+        [
+          [
+            1,
+            "t"
+          ],
+          "t0"
+        ],
+        [
+          [
+            2,
+            "b"
+          ],
+          "t1"
+        ],
+        [
+          [
+            2,
+            "t"
+          ],
+          "t2"
+        ],
+        [
+          [
+            3,
+            "b"
+          ],
+          "t3"
+        ],
+        [
+          [
+            3,
+            "t"
+          ],
+          "t2"
+        ],
+        [
+          [
+            4,
+            "b"
+          ],
+          "t3"
+        ],
+        [
+          [
+            4,
+            "t"
+          ],
+          "t4"
+        ],
+        [
+          [
+            5,
+            "b"
+          ],
+          "dum"
+        ],
+        [
+          [
+            5,
+            "t"
+          ],
+          "dum"
+        ]
+      ],
+      "actual": [
+        [
+          [
+            0,
+            "b"
+          ],
+          "dum"
+        ],
+        [
+          [
+            0,
+            "t"
+          ],
+          "dum"
+        ],
+        [
+          [
+            1,
+            "b"
+          ],
+          "t1"
+        ],
+        [
+          [
+            1,
+            "t"
+          ],
+          "t0"
+        ],
+        [
+          [
+            2,
+            "b"
+          ],
+          "t1"
+        ],
+        [
+          [
+            2,
+            "t"
+          ],
+          "t2"
+        ],
+        [
+          [
+            3,
+            "b"
+          ],
+          "t3"
+        ],
+        [
+          [
+            3,
+            "t"
+          ],
+          "t2"
+        ],
+        [
+          [
+            4,
+            "b"
+          ],
+          "t3"
+        ],
+        [
+          [
+            4,
+            "t"
+          ],
+          "t4"
+        ],
+        [
+          [
+            5,
+            "b"
+          ],
+          "dum"
+        ],
+        [
+          [
+            5,
+            "t"
+          ],
+          "dum"
+        ]
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "a dummy at both ends, at the unit pitch",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "row DRRRRD, pitch [1520] nm"
+    },
+    {
+      "name": "t0 joins 1 head",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "t2 joins 2 heads",
+      "expected": 2,
+      "actual": 2,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "t4 joins 1 head",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

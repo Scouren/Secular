@@ -1,0 +1,95 @@
+{
+  "id": "via-max-fit",
+  "title": "Drain to gate through max-fit via1 arrays",
+  "about": "NMOS A's drain to NMOS B's gate (B placed by the solver 3 µm right, gate on A's drain track). A 1.2 µm met1 pad on each, mcons max-fit in the li1 under it; one met2 strap over both pads and `cell.vias` puts the largest centred via1 array (150 nm cuts, 170 nm space, 85 nm enclosure) in each pad ∩ strap: 3 x 3.",
+  "show": [
+    "MaxFit",
+    "max_fit_layout",
+    "via_max_fit"
+  ],
+  "source": "examples/vias/real.py",
+  "category": "vias",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "padA: via1 array is the max fit in pad ∩ strap (cols, rows)",
+      "expected": [
+        3,
+        3
+      ],
+      "actual": [
+        3,
+        3
+      ],
+      "passed": true,
+      "detail": "1200 x 1200 nm overlap; cut 150, space 170, enclosure 85"
+    },
+    {
+      "name": "padA: one more column would break the enclosure",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "padA: least enclosure of the array (nm)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "205 nm"
+    },
+    {
+      "name": "padB: via1 array is the max fit in pad ∩ strap (cols, rows)",
+      "expected": [
+        3,
+        3
+      ],
+      "actual": [
+        3,
+        3
+      ],
+      "passed": true,
+      "detail": "1200 x 1200 nm overlap; cut 150, space 170, enclosure 85"
+    },
+    {
+      "name": "padB: one more column would break the enclosure",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "padB: least enclosure of the array (nm)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "205 nm"
+    },
+    {
+      "name": "A's drain reaches B's gate (rla.connect)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "components [0, 0]"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

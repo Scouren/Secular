@@ -1,0 +1,65 @@
+{
+  "id": "balanced-h-tree",
+  "title": "Clock to four inverters through an H-tree",
+  "about": "Four examples/inverter cells in 2 x 2, 3 µm apart, placed by the solver. `cell.htree` draws met2 arms and met3 legs with via2 at the junctions; its free arm ends are required symmetric about a free root, and each leaf lands on a li1-met3 ViaStack on an inverter input.",
+  "show": [
+    "ClockTree",
+    "clock_tree_layout",
+    "balanced_h_tree"
+  ],
+  "source": "examples/routing/real.py",
+  "category": "routing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "root-to-leaf lengths equal (drawn, nm)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "{'lt': 8410, 'lb': 8410, 'rt': 8410, 'rb': 8410}"
+    },
+    {
+      "name": "each leaf ends on its inverter input's centre",
+      "expected": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "clk reaches all four inputs",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "components [1, 1, 1, 1]"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

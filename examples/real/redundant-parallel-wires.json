@@ -1,0 +1,61 @@
+{
+  "id": "redundant-parallel-wires",
+  "title": "Inverter output to a load gate over two wires",
+  "about": "manhattan-route's circuit with the load placed so both of its gate contact's met1 tracks meet the inverter output: two straight met1 wires, 220 nm apart, each with its own mcons. Removing either keeps the net; removing both opens it (rla.connect).",
+  "show": [
+    "Doubled",
+    "doubled_layout",
+    "redundant_parallel_wires"
+  ],
+  "source": "examples/routing/real.py",
+  "category": "routing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "still joined with either wire removed (rla.connect)",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "open with both removed",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "met1 spacing (rla.check, 140 nm)",
+      "expected": "satisfied",
+      "actual": "satisfied",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

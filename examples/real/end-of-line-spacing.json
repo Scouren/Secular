@@ -1,0 +1,48 @@
+{
+  "id": "end-of-line-spacing",
+  "title": "Line end: not in the SKY130 deck",
+  "about": "A minimum-width met1 line ends 140 nm (met1.2) from a met1 bar of another net. DRC clean: the Magic deck has no end-of-line rule, so a line end needs only side spacing. Reported as not in the deck, not as checked.",
+  "show": [
+    "LineEnd",
+    "line_end_layout",
+    "end_of_line_spacing"
+  ],
+  "source": "examples/manufacturing/real.py",
+  "category": "manufacturing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "line end to the bar = met1.2 (side spacing)",
+      "expected": 140,
+      "actual": 140,
+      "passed": true,
+      "detail": "nm"
+    },
+    {
+      "name": "end-of-line rules in the SKY130 Magic deck: none",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-end-of-line-spacing-ugeefx30/reference.spice has no elements and/or nodes.  Not checked.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

@@ -1,0 +1,3720 @@
+{
+ "about": "Every Magic rule id of rules/sky130A.json (sky130A.tech) and the KLayout-only rules that matter, classified for rla: a = guaranteed by construction; b = guaranteed inside a generator's tested domain; c = can occur, rla.check can precheck it, Magic drc(fast) catches it; d = can occur, caught by Magic drc(fast) (rla.verify's default); e = can occur, not caught by the default flow (drc(full) only, KLayout only, or a separate job). See relative-layout-atlas/docs/plan/13-correct-by-construction.md.",
+ "source": {
+  "path": "volare/sky130/versions/fa87f8f4bbcc7255b6f0c0fb506960f531ae2392/sky130A/libs.tech/magic/sky130A.tech",
+  "sha1": "5cecece06be4a20a6dfa8af54de7c94dfaed32dc"
+ },
+ "measured_with": {
+  "fuzz": "scratchpad cbc/fuzz.py (seeds base 0-40, rand 1000-1249, offgrid 5000-5029)",
+  "layouts": {
+   "base": 41,
+   "rand": 250,
+   "offgrid": 30
+  },
+  "real": 118,
+  "tools": "magic 8.3.629 drc(fast)+drc(full), klayout 0.30.8 sky130A_mr.drc feol+beol+offgrid",
+  "measured_keys": "layout counts per rule: base/rand/offgrid x fast/full, real_fast/real_full (examples/real/*.gds minus intended failures)"
+ },
+ "counts": {
+  "e": 30,
+  "b": 73,
+  "d": 55,
+  "c": 8,
+  "a": 8
+ },
+ "rules": [
+  {
+   "id": "LU.2",
+   "family": "latch-up",
+   "class": "e",
+   "how": "occurs; only in Magic drc(full), which rla.verify does not run by default",
+   "kinds": [
+    "cifmaxwidth"
+   ],
+   "styles": [
+    "(full)"
+   ],
+   "tech_lines": [
+    4165
+   ],
+   "message": "N-diff distance to P-tap must be < 15.0um (LU.2)",
+   "generators": "-",
+   "measured": {
+    "base_full": 12,
+    "rand_full": 171,
+    "offgrid_full": 21,
+    "real_full": 51
+   },
+   "note": "every NmosTile variant alone fires it (no p-tap within 15 um); generators carry no taps"
+  },
+  {
+   "id": "LU.2.1",
+   "family": "latch-up",
+   "class": "e",
+   "how": "occurs; only in Magic drc(full), which rla.verify does not run by default",
+   "kinds": [
+    "cifmaxwidth"
+   ],
+   "styles": [
+    "(full)"
+   ],
+   "tech_lines": [
+    4167
+   ],
+   "message": "N-diff distance to P-tap in deep nwell.must be < 15.0um (LU.2.1)",
+   "generators": "-",
+   "measured": {
+    "base_full": 2,
+    "rand_full": 41,
+    "offgrid_full": 4,
+    "real_full": 1
+   },
+   "note": "IsoNmosTile alone: its isolated p-well has no p-tap"
+  },
+  {
+   "id": "LU.3",
+   "family": "latch-up",
+   "class": "e",
+   "how": "occurs; only in Magic drc(full), which rla.verify does not run by default",
+   "kinds": [
+    "cifmaxwidth"
+   ],
+   "styles": [
+    "(full)"
+   ],
+   "tech_lines": [
+    4169
+   ],
+   "message": "P-diff distance to N-tap must be < 15.0um (LU.3)",
+   "generators": "-",
+   "measured": {
+    "base_full": 12,
+    "rand_full": 162,
+    "offgrid_full": 18,
+    "real_full": 5
+   },
+   "note": "every PmosTile variant alone fires it"
+  },
+  {
+   "id": "P+ poly.1a",
+   "family": "rpm/res",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "width"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4662,
+    4663
+   ],
+   "message": "xhrpoly resistor width < %d (P+ poly.1a)",
+   "generators": "PrecisionResistorCell",
+   "measured": {}
+  },
+  {
+   "id": "cap2m.1",
+   "family": "cap2m",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "width"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4742
+   ],
+   "message": "MiM2 cap width < %d (cap2m.1)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "cap2m.11",
+   "family": "cap2m",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4754
+   ],
+   "message": "MiM2 cap spacing to unrelated metal4 < %d (cap2m.11)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "cap2m.2a",
+   "family": "cap2m",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4743
+   ],
+   "message": "MiM2 cap spacing < %d (cap2m.2a)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "cap2m.2b",
+   "family": "cap2m",
+   "class": "e",
+   "how": "drc(full)-only statement; not observed in the fuzz, never run by the default flow",
+   "kinds": [
+    "cifspacing"
+   ],
+   "styles": [
+    "(full)"
+   ],
+   "tech_lines": [
+    4761
+   ],
+   "message": "MiM2 cap bottom plate spacing < %d (cap2m.2b)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "cap2m.3",
+   "family": "cap2m",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "surround"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4750
+   ],
+   "message": "Metal4 must surround MiM2 cap by %d (cap2m.3)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "cap2m.4 - via4.4",
+   "family": "cap2m",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "surround"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4746
+   ],
+   "message": "MiM2 cap must surround MiM cap 2 contact by %d (cap2m.4 - via4.4)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "cap2m.5 - via4.4",
+   "family": "cap2m",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4744
+   ],
+   "message": "MiM2 cap spacing to via4 < %d (cap2m.5 - via4.4)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "cap2m.7",
+   "family": "cap2m",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "rect_only"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4748
+   ],
+   "message": "MiM2 cap must be rectangular (cap2m.7)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "cap2m.8",
+   "family": "cap2m",
+   "class": "e",
+   "how": "drc(full)-only statement; not observed in the fuzz, never run by the default flow",
+   "kinds": [
+    "cifmaxwidth"
+   ],
+   "styles": [
+    "(full)"
+   ],
+   "tech_lines": [
+    4758
+   ],
+   "message": "MiM2 cap contact must not cross MiM cap contact (cap2m.8)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "cap2m.8 - via3.4",
+   "family": "cap2m",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4752
+   ],
+   "message": "MiM2 cap spacing to via3 < %d (cap2m.8 - via3.4)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "capm.1",
+   "family": "capm",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "width"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4714
+   ],
+   "message": "MiM cap width < %d (capm.1)",
+   "generators": "MimCap",
+   "measured": {},
+   "rla_check": "width('capm', 1000)"
+  },
+  {
+   "id": "capm.11",
+   "family": "capm",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4726
+   ],
+   "message": "MiM cap spacing to unrelated metal3 < %d (capm.11)",
+   "generators": "MimCap",
+   "measured": {}
+  },
+  {
+   "id": "capm.2a",
+   "family": "capm",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4715
+   ],
+   "message": "MiM cap spacing < %d (capm.2a)",
+   "generators": "MimCap",
+   "measured": {},
+   "rla_check": "spacing('capm', 840)"
+  },
+  {
+   "id": "capm.2b",
+   "family": "capm",
+   "class": "e",
+   "how": "drc(full)-only statement; not observed in the fuzz, never run by the default flow",
+   "kinds": [
+    "cifspacing"
+   ],
+   "styles": [
+    "(full)"
+   ],
+   "tech_lines": [
+    4730
+   ],
+   "message": "MiM cap bottom plate spacing < %d (capm.2b)",
+   "generators": "MimCap",
+   "measured": {}
+  },
+  {
+   "id": "capm.3",
+   "family": "capm",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "surround"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4722
+   ],
+   "message": "Metal3 must surround MiM cap by %d (capm.3)",
+   "generators": "MimCap",
+   "measured": {},
+   "rla_check": "enclosure('met3', 'capm', 140)"
+  },
+  {
+   "id": "capm.4 - via3.4",
+   "family": "capm",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "surround"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4718
+   ],
+   "message": "MiM cap must surround MiM cap contact by %d (capm.4 - via3.4)",
+   "generators": "MimCap",
+   "measured": {}
+  },
+  {
+   "id": "capm.5 - via3.4",
+   "family": "capm",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4716
+   ],
+   "message": "MiM cap spacing to via3 < %d (capm.5 - via3.4)",
+   "generators": "MimCap",
+   "measured": {}
+  },
+  {
+   "id": "capm.7",
+   "family": "capm",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "rect_only"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4720
+   ],
+   "message": "MiM cap must be rectangular (capm.7)",
+   "generators": "MimCap",
+   "measured": {}
+  },
+  {
+   "id": "capm.8 - via2.4",
+   "family": "capm",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4724
+   ],
+   "message": "MiM cap spacing to via2 < %d (capm.8 - via2.4)",
+   "generators": "MimCap",
+   "measured": {}
+  },
+  {
+   "id": "diff/tap.1",
+   "family": "diff/tap",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "width"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4076,
+    4081
+   ],
+   "message": "Diffusion width < %d (diff/tap.1)",
+   "generators": "NmosTile, PmosTile, IsoNmosTile, NtapTile, PtapTile, Diode, Varactor",
+   "measured": {},
+   "rla_check": "width('diff', 150)"
+  },
+  {
+   "id": "diff/tap.10",
+   "family": "diff/tap",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "surround"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4108
+   ],
+   "message": "N-well overlap of N-tap < %d (diff/tap.10)",
+   "generators": "NmosTile, PmosTile, IsoNmosTile, NtapTile, PtapTile, Diode, Varactor",
+   "measured": {},
+   "rla_check": "enclosure('nwell', 'tap' of ntaps, 180) (no n/p split)"
+  },
+  {
+   "id": "diff/tap.11",
+   "family": "diff/tap",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4104,
+    4106
+   ],
+   "message": "P-tap spacing to N-well < %d (diff/tap.11)",
+   "generators": "NmosTile, PmosTile, IsoNmosTile, NtapTile, PtapTile, Diode, Varactor",
+   "measured": {}
+  },
+  {
+   "id": "diff/tap.14",
+   "family": "hv",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "width"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4078
+   ],
+   "message": "MV Diffusion width < %d (diff/tap.14)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "diff/tap.14a",
+   "family": "hv",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "width"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4086
+   ],
+   "message": "MV P-Diffusion resistor width < %d (diff/tap.14a)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "diff/tap.15a",
+   "family": "hv",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4092
+   ],
+   "message": "MV Diffusion spacing < %d (diff/tap.15a)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "diff/tap.15b",
+   "family": "hv",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4096
+   ],
+   "message": "MV P-Diffusion to MV N-tap spacing < %d (diff/tap.15b)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "diff/tap.16",
+   "family": "hv",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "extend"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4082,
+    4083
+   ],
+   "message": "MV Butting tap length < %d (diff/tap.16)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "diff/tap.17",
+   "family": "hv",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "surround"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4114
+   ],
+   "message": "N-well overlap of P-Diffusion < %d (diff/tap.17)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "diff/tap.19",
+   "family": "hv",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "surround"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4110
+   ],
+   "message": "N-well overlap of MV N-tap < %d (diff/tap.19)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "diff/tap.2",
+   "family": "diff/tap",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "edge4way"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4594,
+    4596,
+    4598,
+    4600
+   ],
+   "message": "Transistor width < %d (diff/tap.2)",
+   "generators": "NmosTile, PmosTile, IsoNmosTile, NtapTile, PtapTile, Diode, Varactor",
+   "measured": {}
+  },
+  {
+   "id": "diff/tap.20 + diff/tap.17,19",
+   "family": "hv",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4098
+   ],
+   "message": "MV Diffusion in N-well to P-tap spacing < %d (diff/tap.20 + diff/tap.17,19)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "diff/tap.21",
+   "family": "hv",
+   "class": "e",
+   "how": "drc(full)-only statement; not observed in the fuzz, never run by the default flow",
+   "kinds": [
+    "cifmaxwidth"
+   ],
+   "styles": [
+    "(full)"
+   ],
+   "tech_lines": [
+    4067
+   ],
+   "message": "All HV nwell can contain only HV diffusion (diff/tap.21)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "diff/tap.23 + diff/tap.22",
+   "family": "hv",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4625,
+    4628,
+    4632,
+    4635
+   ],
+   "message": "LV P-diffusion to MV P-diffusion < %d (diff/tap.23 + diff/tap.22)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "diff/tap.3",
+   "family": "diff/tap",
+   "class": "c",
+   "how": "occurs when correct parts are composed; Magic drc(fast) (the default verify) catches it",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4087,
+    4090,
+    4094,
+    4128,
+    4130
+   ],
+   "message": "Diffusion spacing < %d (diff/tap.3)",
+   "generators": "NmosTile, PmosTile, IsoNmosTile, NtapTile, PtapTile, Diode, Varactor",
+   "measured": {
+    "rand_fast": 7,
+    "rand_full": 7,
+    "offgrid_fast": 2,
+    "offgrid_full": 2
+   },
+   "rla_check": "spacing('diff', 270, 'all') (diff-diff only; diff-tap pairs missed)",
+   "precheck_vs_magic_fast": {
+    "TN": 243,
+    "TP": 5,
+    "FN": 2
+   }
+  },
+  {
+   "id": "diff/tap.4",
+   "family": "diff/tap",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "extend"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4084,
+    4085
+   ],
+   "message": "Butting tap length < %d (diff/tap.4)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "diff/tap.5",
+   "family": "diff/tap",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "edge4way"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4153,
+    4154
+   ],
+   "message": "NSDM width < %d (diff/tap.5)",
+   "generators": "NmosTile, PmosTile, IsoNmosTile, NtapTile, PtapTile, Diode, Varactor",
+   "measured": {}
+  },
+  {
+   "id": "diff/tap.8",
+   "family": "diff/tap",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "surround"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4112
+   ],
+   "message": "N-well overlap of P-Diffusion < %d (diff/tap.8)",
+   "generators": "NmosTile, PmosTile, IsoNmosTile, NtapTile, PtapTile, Diode, Varactor",
+   "measured": {},
+   "rla_check": "enclosure('nwell', 'diff' of pfets, 180) (no device split)"
+  },
+  {
+   "id": "diff/tap.9",
+   "family": "diff/tap",
+   "class": "d",
+   "how": "occurs when correct parts are composed; Magic drc(fast) (the default verify) catches it",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4100,
+    4102
+   ],
+   "message": "N-Diffusion spacing to N-well < %d (diff/tap.9)",
+   "generators": "NmosTile, PmosTile, IsoNmosTile, NtapTile, PtapTile, Diode, Varactor",
+   "measured": {
+    "rand_fast": 66,
+    "rand_full": 66,
+    "offgrid_fast": 7,
+    "offgrid_full": 7
+   }
+  },
+  {
+   "id": "dnwell.2",
+   "family": "nwell/dnwell",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "width"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4031
+   ],
+   "message": "Deep N-well width < %d (dnwell.2)",
+   "generators": "PmosTile, NtapTile, Varactor, IsoNmosTile",
+   "measured": {},
+   "rla_check": "width('dnwell', 3000)"
+  },
+  {
+   "id": "dnwell.3",
+   "family": "nwell/dnwell",
+   "class": "c",
+   "how": "occurs when correct parts are composed; Magic drc(fast) (the default verify) catches it",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4032
+   ],
+   "message": "Deep N-well spacing < %d (dnwell.3)",
+   "generators": "PmosTile, NtapTile, Varactor, IsoNmosTile",
+   "measured": {
+    "rand_fast": 7,
+    "rand_full": 7
+   },
+   "rla_check": "spacing('dnwell', 6300)"
+  },
+  {
+   "id": "dnwell.5",
+   "family": "nwell/dnwell",
+   "class": "e",
+   "how": "drc(full)-only statement; not observed in the fuzz, never run by the default flow",
+   "kinds": [
+    "cifmaxwidth"
+   ],
+   "styles": [
+    "(full)"
+   ],
+   "tech_lines": [
+    4042
+   ],
+   "message": "P+ diff cannot straddle Deep N-well (dnwell.5)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "exact_overlap@4375",
+   "family": "contacts",
+   "class": "a",
+   "how": "Magic's contact-overlap check across subcells; verify.write_gds writes one flat structure (fixed PDK cells excepted), so no two cells' contacts can overlap. 0 markers in 250 fuzz + 118 real layouts.",
+   "kinds": [
+    "exact_overlap"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4375
+   ],
+   "message": "",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "exact_overlap@4418",
+   "family": "contacts",
+   "class": "a",
+   "how": "Magic's contact-overlap check across subcells; verify.write_gds writes one flat structure (fixed PDK cells excepted), so no two cells' contacts can overlap. 0 markers in 250 fuzz + 118 real layouts.",
+   "kinds": [
+    "exact_overlap"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4418
+   ],
+   "message": "",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "exact_overlap@4460",
+   "family": "contacts",
+   "class": "a",
+   "how": "Magic's contact-overlap check across subcells; verify.write_gds writes one flat structure (fixed PDK cells excepted), so no two cells' contacts can overlap. 0 markers in 250 fuzz + 118 real layouts.",
+   "kinds": [
+    "exact_overlap"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4460
+   ],
+   "message": "",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "exact_overlap@4499",
+   "family": "contacts",
+   "class": "a",
+   "how": "Magic's contact-overlap check across subcells; verify.write_gds writes one flat structure (fixed PDK cells excepted), so no two cells' contacts can overlap. 0 markers in 250 fuzz + 118 real layouts.",
+   "kinds": [
+    "exact_overlap"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4499
+   ],
+   "message": "",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "exact_overlap@4533",
+   "family": "contacts",
+   "class": "a",
+   "how": "Magic's contact-overlap check across subcells; verify.write_gds writes one flat structure (fixed PDK cells excepted), so no two cells' contacts can overlap. 0 markers in 250 fuzz + 118 real layouts.",
+   "kinds": [
+    "exact_overlap"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4533
+   ],
+   "message": "",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "exact_overlap@4566",
+   "family": "contacts",
+   "class": "a",
+   "how": "Magic's contact-overlap check across subcells; verify.write_gds writes one flat structure (fixed PDK cells excepted), so no two cells' contacts can overlap. 0 markers in 250 fuzz + 118 real layouts.",
+   "kinds": [
+    "exact_overlap"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4566
+   ],
+   "message": "",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "exact_overlap@4740",
+   "family": "contacts",
+   "class": "a",
+   "how": "Magic's contact-overlap check across subcells; verify.write_gds writes one flat structure (fixed PDK cells excepted), so no two cells' contacts can overlap. 0 markers in 250 fuzz + 118 real layouts.",
+   "kinds": [
+    "exact_overlap"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4740
+   ],
+   "message": "",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "exact_overlap@4772",
+   "family": "contacts",
+   "class": "a",
+   "how": "Magic's contact-overlap check across subcells; verify.write_gds writes one flat structure (fixed PDK cells excepted), so no two cells' contacts can overlap. 0 markers in 250 fuzz + 118 real layouts.",
+   "kinds": [
+    "exact_overlap"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4772
+   ],
+   "message": "",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "hvi.5",
+   "family": "hv",
+   "class": "e",
+   "how": "occurs; only in Magic drc(full), which rla.verify does not run by default",
+   "kinds": [
+    "cifspacing"
+   ],
+   "styles": [
+    "(full)"
+   ],
+   "tech_lines": [
+    4124
+   ],
+   "message": "HVI to HVI or LV nwell spacing < %d (hvi.5)",
+   "generators": "-",
+   "measured": {
+    "rand_full": 77,
+    "offgrid_full": 6
+   },
+   "note": "fires on plain 1.8 V n-wells closer than 700 nm (cif layer nwell_or_hvi): a drc(full) twin of nwell.2a"
+  },
+  {
+   "id": "hvi.5 + nsd/psd.5",
+   "family": "hv",
+   "class": "e",
+   "how": "drc(full)-only statement; not observed in the fuzz, never run by the default flow",
+   "kinds": [
+    "cifspacing"
+   ],
+   "styles": [
+    "(full)"
+   ],
+   "tech_lines": [
+    4122
+   ],
+   "message": "MV diffusion to LV nwell spacing < %d (hvi.5 + nsd/psd.5)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "hvntm.2",
+   "family": "hv",
+   "class": "e",
+   "how": "drc(full)-only statement; not observed in the fuzz, never run by the default flow",
+   "kinds": [
+    "cifspacing"
+   ],
+   "styles": [
+    "(full)"
+   ],
+   "tech_lines": [
+    4779
+   ],
+   "message": "HVNTM spacing < %d (hvntm.2)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "hvntm.2 + 2 * hvntm.3",
+   "family": "hv",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4118
+   ],
+   "message": "MV N-diode spacing < %d (hvntm.2 + 2 * hvntm.3)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "hvtp.4",
+   "family": "implants",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4231
+   ],
+   "message": "Min. spacing between pFET and HVTP < %d (hvtp.4)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "hvtp.4 + varac.3",
+   "family": "implants",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4235
+   ],
+   "message": "Min. spacing between varactor and HVTP < %d (hvtp.4 + varac.3)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "li.1",
+   "family": "li",
+   "class": "c",
+   "how": "occurs when correct parts are composed; Magic drc(fast) (the default verify) catches it",
+   "kinds": [
+    "width"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4383
+   ],
+   "message": "Local interconnect width < %d (li.1)",
+   "generators": "all but MimCap",
+   "measured": {
+    "rand_fast": 4,
+    "rand_full": 4,
+    "offgrid_fast": 1,
+    "offgrid_full": 1
+   },
+   "rla_check": "width('li1', 170)",
+   "note": "abutted MOS tiles whose li1 meet at a corner, and route ViaStack pads, make sub-170 nm li1"
+  },
+  {
+   "id": "li.3",
+   "family": "li",
+   "class": "c",
+   "how": "occurs when correct parts are composed; Magic drc(fast) (the default verify) catches it",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4386
+   ],
+   "message": "Local interconnect spacing < %d (li.3)",
+   "generators": "all but MimCap",
+   "measured": {
+    "rand_fast": 42,
+    "rand_full": 42,
+    "offgrid_fast": 4,
+    "offgrid_full": 4
+   },
+   "rla_check": "spacing('li1', 170, 'all')",
+   "precheck_vs_magic_fast": {
+    "TN": 208,
+    "TP": 42
+   }
+  },
+  {
+   "id": "li.5",
+   "family": "li",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "surround"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4398,
+    4401
+   ],
+   "message": "Local interconnect overlap of poly contact < %d in one direction (li.5)",
+   "generators": "all but MimCap",
+   "measured": {}
+  },
+  {
+   "id": "li.6",
+   "family": "li",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "area"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4275,
+    4405
+   ],
+   "message": "Local interconnect minimum area < %a (li.6)",
+   "generators": "all but MimCap",
+   "measured": {}
+  },
+  {
+   "id": "li.7",
+   "family": "li",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "width"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4384
+   ],
+   "message": "Local interconnect width < %d (li.7)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "li.c1",
+   "family": "li",
+   "class": "d",
+   "how": "occurs when correct parts are composed; Magic drc(fast) (the default verify) catches it",
+   "kinds": [
+    "width"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4392
+   ],
+   "message": "Core local interconnect width < %d (li.c1)",
+   "generators": "all but MimCap",
+   "measured": {
+    "rand_fast": 4,
+    "rand_full": 4,
+    "offgrid_fast": 1,
+    "offgrid_full": 1
+   }
+  },
+  {
+   "id": "li.c2",
+   "family": "li",
+   "class": "d",
+   "how": "occurs when correct parts are composed; Magic drc(fast) (the default verify) catches it",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4395
+   ],
+   "message": "Core local interconnect spacing < %d (li.c2)",
+   "generators": "all but MimCap",
+   "measured": {
+    "rand_fast": 7,
+    "rand_full": 7
+   }
+  },
+  {
+   "id": "licon.1",
+   "family": "licon",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "width"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4265,
+    4266,
+    4267,
+    4268,
+    4269,
+    4270,
+    4271,
+    4277,
+    4278,
+    4279,
+    4280,
+    4281,
+    4282
+   ],
+   "message": "N-diffusion contact width < %d (licon.1)",
+   "generators": "every generator but MimCap and ViaStack(met1..)",
+   "measured": {}
+  },
+  {
+   "id": "licon.10",
+   "family": "licon",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4307,
+    4309
+   ],
+   "message": "Diffusion contact to varactor gate < %d (licon.10)",
+   "generators": "every generator but MimCap and ViaStack(met1..)",
+   "measured": {}
+  },
+  {
+   "id": "licon.11",
+   "family": "licon",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4297,
+    4299,
+    4301,
+    4303,
+    4305
+   ],
+   "message": "Diffusion contact to gate < %d (licon.11)",
+   "generators": "every generator but MimCap and ViaStack(met1..)",
+   "measured": {}
+  },
+  {
+   "id": "licon.14",
+   "family": "licon",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4292
+   ],
+   "message": "poly contact spacing to diffusion < %d (licon.14)",
+   "generators": "every generator but MimCap and ViaStack(met1..)",
+   "measured": {}
+  },
+  {
+   "id": "licon.16",
+   "family": "licon",
+   "class": "e",
+   "how": "occurs; only in Magic drc(full), which rla.verify does not run by default",
+   "kinds": [
+    "cifmaxwidth"
+   ],
+   "styles": [
+    "(full)"
+   ],
+   "tech_lines": [
+    4162
+   ],
+   "message": "All taps must be contacted (licon.16)",
+   "generators": "every generator but MimCap and ViaStack(met1..)",
+   "measured": {
+    "base_full": 2,
+    "rand_full": 53,
+    "offgrid_full": 10,
+    "real_full": 1
+   },
+   "note": "both tested Varactor variants fire it in drc(full) alone"
+  },
+  {
+   "id": "licon.1b + 2 * li.5",
+   "family": "licon",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "width"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4273
+   ],
+   "message": "poly resistor contact width < %d (licon.1b + 2 * li.5)",
+   "generators": "every generator but MimCap and ViaStack(met1..)",
+   "measured": {}
+  },
+  {
+   "id": "licon.1c",
+   "family": "licon",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "area"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4274
+   ],
+   "message": "poly resistor contact length < 2.0um (licon.1c)",
+   "generators": "every generator but MimCap and ViaStack(met1..)",
+   "measured": {}
+  },
+  {
+   "id": "licon.1c + li.5",
+   "family": "licon",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "extend"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4195
+   ],
+   "message": "poly contact extends poly resistor by < %d (licon.1c + li.5)",
+   "generators": "every generator but MimCap and ViaStack(met1..)",
+   "measured": {}
+  },
+  {
+   "id": "licon.2",
+   "family": "licon",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4284,
+    4286,
+    4288,
+    4290
+   ],
+   "message": "Diffusion contact spacing < %d (licon.2)",
+   "generators": "every generator but MimCap and ViaStack(met1..)",
+   "measured": {}
+  },
+  {
+   "id": "licon.5a",
+   "family": "licon",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "surround"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4312,
+    4314,
+    4317,
+    4319,
+    4342,
+    4344,
+    4346,
+    4348
+   ],
+   "message": "N-diffusion overlap of N-diffusion contact < %d (licon.5a)",
+   "generators": "every generator but MimCap and ViaStack(met1..)",
+   "measured": {}
+  },
+  {
+   "id": "licon.5b",
+   "family": "licon",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4322,
+    4324,
+    4351,
+    4353
+   ],
+   "message": "Min. space between P-tap contact and butting N diffusion < %d (licon.5b)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "licon.5c",
+   "family": "licon",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "surround"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4327,
+    4329,
+    4332,
+    4334,
+    4356,
+    4358,
+    4360,
+    4362
+   ],
+   "message": "N-diffusion overlap of N-diffusion contact < %d in one direction (licon.5c)",
+   "generators": "every generator but MimCap and ViaStack(met1..)",
+   "measured": {}
+  },
+  {
+   "id": "licon.7",
+   "family": "licon",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "surround"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4337,
+    4339,
+    4365,
+    4367
+   ],
+   "message": "N-tap overlap of N-tap contact < %d in one direction (licon.7)",
+   "generators": "every generator but MimCap and ViaStack(met1..)",
+   "measured": {}
+  },
+  {
+   "id": "licon.8",
+   "family": "licon",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "surround"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4370
+   ],
+   "message": "poly overlap of poly contact < %d (licon.8)",
+   "generators": "every generator but MimCap and ViaStack(met1..)",
+   "measured": {},
+   "rla_check": "enclosure('poly', 'licon1', 50) (also hits diff contacts: filter needed)"
+  },
+  {
+   "id": "licon.8a",
+   "family": "licon",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "surround"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4372
+   ],
+   "message": "poly overlap of poly contact < %d in one direction (licon.8a)",
+   "generators": "every generator but MimCap and ViaStack(met1..)",
+   "measured": {}
+  },
+  {
+   "id": "licon.9 + psdm.5a",
+   "family": "licon",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4294
+   ],
+   "message": "poly contact spacing to P-diffusion < %d (licon.9 + psdm.5a)",
+   "generators": "every generator but MimCap and ViaStack(met1..)",
+   "measured": {}
+  },
+  {
+   "id": "lvtn.10 + lvtn.4b",
+   "family": "hv",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "surround"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4116
+   ],
+   "message": "N-well overlap of MV varactor < %d (lvtn.10 + lvtn.4b)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "lvtn.3a",
+   "family": "implants",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4242
+   ],
+   "message": "Min. spacing between FET and LVTN < %d (lvtn.3a)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "lvtn.3b",
+   "family": "implants",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "edge4way"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4251
+   ],
+   "message": "Min. spacing between FET and LVTN in S/D direction < %d (lvtn.3b)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "lvtn.9",
+   "family": "implants",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4246
+   ],
+   "message": "Min. spacing between LVTN and HVTP < %d (lvtn.9)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "mcon.1",
+   "family": "mcon",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "width"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4415
+   ],
+   "message": "mcon.width < %d (mcon.1)",
+   "generators": "ViaStack(li1..)",
+   "measured": {}
+  },
+  {
+   "id": "mcon.2",
+   "family": "mcon",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4416
+   ],
+   "message": "mcon.spacing < %d (mcon.2)",
+   "generators": "ViaStack(li1..)",
+   "measured": {}
+  },
+  {
+   "id": "met1.1",
+   "family": "met1",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "width"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4424
+   ],
+   "message": "Metal1 width < %d (met1.1)",
+   "generators": "ViaStack",
+   "measured": {},
+   "rla_check": "width('met1', 140)"
+  },
+  {
+   "id": "met1.2",
+   "family": "met1",
+   "class": "c",
+   "how": "occurs when correct parts are composed; Magic drc(fast) (the default verify) catches it",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4425
+   ],
+   "message": "Metal1 spacing < %d (met1.2)",
+   "generators": "ViaStack",
+   "measured": {
+    "rand_fast": 9,
+    "rand_full": 9
+   },
+   "rla_check": "spacing('met1', 140, 'all')",
+   "precheck_vs_magic_fast": {
+    "TN": 238,
+    "TP": 9,
+    "FP": 3
+   }
+  },
+  {
+   "id": "met1.3a",
+   "family": "met1",
+   "class": "e",
+   "how": "drc(full)-only statement; not observed in the fuzz, never run by the default flow",
+   "kinds": [
+    "cifspacing"
+   ],
+   "styles": [
+    "(full)"
+   ],
+   "tech_lines": [
+    4445
+   ],
+   "message": "Spacing of metal1 features attached to and within 0.28um of large metal1 < %d (met1.3a)",
+   "generators": "ViaStack",
+   "measured": {}
+  },
+  {
+   "id": "met1.3b",
+   "family": "met1",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "widespacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4436,
+    4438
+   ],
+   "message": "Metal1 > 3um spacing to unrelated m1 < %d (met1.3b)",
+   "generators": "ViaStack",
+   "measured": {}
+  },
+  {
+   "id": "met1.4",
+   "family": "met1",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "surround"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4428
+   ],
+   "message": "Metal1 overlap of local interconnect contact < %d (met1.4)",
+   "generators": "ViaStack",
+   "measured": {},
+   "rla_check": "enclosure('met1', 'mcon', 30) (all sides; one-direction met1.5 not expressible)"
+  },
+  {
+   "id": "met1.5",
+   "family": "met1",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "surround"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4430
+   ],
+   "message": "Metal1 overlap of local interconnect contact < %d in one direction (met1.5)",
+   "generators": "ViaStack",
+   "measured": {}
+  },
+  {
+   "id": "met1.6",
+   "family": "met1",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "area"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4426
+   ],
+   "message": "Metal1 minimum area < %a (met1.6)",
+   "generators": "ViaStack",
+   "measured": {}
+  },
+  {
+   "id": "met1.7",
+   "family": "met1",
+   "class": "e",
+   "how": "drc(full)-only statement; not observed in the fuzz, never run by the default flow",
+   "kinds": [
+    "cifmaxwidth"
+   ],
+   "styles": [
+    "(full)"
+   ],
+   "tech_lines": [
+    4442
+   ],
+   "message": "Min area of metal1 holes > 0.14um^2 (met1.7)",
+   "generators": "ViaStack",
+   "measured": {}
+  },
+  {
+   "id": "met2.1",
+   "family": "met2",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "width"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4467
+   ],
+   "message": "Metal2 width < %d (met2.1)",
+   "generators": "ViaStack(..met3)",
+   "measured": {},
+   "rla_check": "width('met2', 140)"
+  },
+  {
+   "id": "met2.2",
+   "family": "met2",
+   "class": "c",
+   "how": "occurs when correct parts are composed; Magic drc(fast) (the default verify) catches it",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4468
+   ],
+   "message": "Metal2 spacing < %d (met2.2)",
+   "generators": "ViaStack(..met3)",
+   "measured": {
+    "rand_fast": 2,
+    "rand_full": 2
+   },
+   "rla_check": "spacing('met2', 140)"
+  },
+  {
+   "id": "met2.3a",
+   "family": "met2",
+   "class": "e",
+   "how": "drc(full)-only statement; not observed in the fuzz, never run by the default flow",
+   "kinds": [
+    "cifspacing"
+   ],
+   "styles": [
+    "(full)"
+   ],
+   "tech_lines": [
+    4483
+   ],
+   "message": "Spacing of metal2 features attached to and within 0.28um of large metal2 < %d (met2.3a)",
+   "generators": "ViaStack(..met3)",
+   "measured": {}
+  },
+  {
+   "id": "met2.3b",
+   "family": "met2",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "widespacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4474,
+    4476
+   ],
+   "message": "Metal2 > 3um spacing to unrelated m2 < %d (met2.3b)",
+   "generators": "ViaStack(..met3)",
+   "measured": {}
+  },
+  {
+   "id": "met2.5 - met2.4",
+   "family": "met2",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "surround"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4457
+   ],
+   "message": "Metal2 overlap of Via1 < %d in one direction (met2.5 - met2.4)",
+   "generators": "ViaStack(..met3)",
+   "measured": {}
+  },
+  {
+   "id": "met2.6",
+   "family": "met2",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "area"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4469
+   ],
+   "message": "Metal2 minimum area < %a (met2.6)",
+   "generators": "ViaStack(..met3)",
+   "measured": {}
+  },
+  {
+   "id": "met2.7",
+   "family": "met2",
+   "class": "e",
+   "how": "drc(full)-only statement; not observed in the fuzz, never run by the default flow",
+   "kinds": [
+    "cifmaxwidth"
+   ],
+   "styles": [
+    "(full)"
+   ],
+   "tech_lines": [
+    4480
+   ],
+   "message": "Min area of metal2 holes > 0.14um^2 (met2.7)",
+   "generators": "ViaStack(..met3)",
+   "measured": {}
+  },
+  {
+   "id": "met3.1",
+   "family": "met3",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "width"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4505
+   ],
+   "message": "Metal3 width < %d (met3.1)",
+   "generators": "ViaStack(..met3), MimCap",
+   "measured": {},
+   "rla_check": "width('met3', 300)"
+  },
+  {
+   "id": "met3.2",
+   "family": "met3",
+   "class": "c",
+   "how": "occurs when correct parts are composed; Magic drc(fast) (the default verify) catches it",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4506
+   ],
+   "message": "Metal3 spacing < %d (met3.2)",
+   "generators": "ViaStack(..met3), MimCap",
+   "measured": {
+    "rand_fast": 4,
+    "rand_full": 4
+   },
+   "rla_check": "spacing('met3', 300, 'all')",
+   "precheck_vs_magic_fast": {
+    "TN": 246,
+    "TP": 4
+   }
+  },
+  {
+   "id": "met3.3c",
+   "family": "met3",
+   "class": "e",
+   "how": "drc(full)-only statement; not observed in the fuzz, never run by the default flow",
+   "kinds": [
+    "cifspacing"
+   ],
+   "styles": [
+    "(full)"
+   ],
+   "tech_lines": [
+    4517
+   ],
+   "message": "Spacing of metal3 features attached to and within 0.40um of large metal3 < %d (met3.3c)",
+   "generators": "ViaStack(..met3), MimCap",
+   "measured": {}
+  },
+  {
+   "id": "met3.3d",
+   "family": "met3",
+   "class": "d",
+   "how": "occurs when correct parts are composed; Magic drc(fast) (the default verify) catches it",
+   "kinds": [
+    "widespacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4512,
+    4514
+   ],
+   "message": "Metal3 > 3um spacing to unrelated m3 < %d (met3.3d)",
+   "generators": "ViaStack(..met3), MimCap",
+   "measured": {
+    "rand_fast": 4,
+    "rand_full": 4,
+    "offgrid_fast": 1,
+    "offgrid_full": 1
+   }
+  },
+  {
+   "id": "met3.4",
+   "family": "met3",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "surround"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4497
+   ],
+   "message": "Metal3 overlap of via2 < %d (met3.4)",
+   "generators": "ViaStack(..met3), MimCap",
+   "measured": {}
+  },
+  {
+   "id": "met3.6",
+   "family": "met3",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "area"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4507
+   ],
+   "message": "Metal3 minimum area < %a (met3.6)",
+   "generators": "ViaStack(..met3), MimCap",
+   "measured": {}
+  },
+  {
+   "id": "met4.1",
+   "family": "met4",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "width"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4541
+   ],
+   "message": "Metal4 width < %d (met4.1)",
+   "generators": "MimCap",
+   "measured": {},
+   "rla_check": "width('met4', 300)"
+  },
+  {
+   "id": "met4.2",
+   "family": "met4",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4542
+   ],
+   "message": "Metal4 spacing < %d (met4.2)",
+   "generators": "MimCap",
+   "measured": {},
+   "rla_check": "spacing('met4', 300)"
+  },
+  {
+   "id": "met4.3 - via3.4",
+   "family": "met4",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "surround"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4530,
+    4738
+   ],
+   "message": "Metal4 overlap of via3 < %d (met4.3 - via3.4)",
+   "generators": "MimCap",
+   "measured": {}
+  },
+  {
+   "id": "met4.4a",
+   "family": "met4",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "area"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4543
+   ],
+   "message": "Metal4 minimum area < %a (met4.4a)",
+   "generators": "MimCap",
+   "measured": {}
+  },
+  {
+   "id": "met4.5a",
+   "family": "met4",
+   "class": "e",
+   "how": "drc(full)-only statement; not observed in the fuzz, never run by the default flow",
+   "kinds": [
+    "cifspacing"
+   ],
+   "styles": [
+    "(full)"
+   ],
+   "tech_lines": [
+    4553
+   ],
+   "message": "Spacing of metal4 features attached to and within 0.40um of large metal4 < %d (met4.5a)",
+   "generators": "MimCap",
+   "measured": {}
+  },
+  {
+   "id": "met4.5b",
+   "family": "met4",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "widespacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4548,
+    4550
+   ],
+   "message": "Metal4 > 3um spacing to unrelated m4 < %d (met4.5b)",
+   "generators": "MimCap",
+   "measured": {}
+  },
+  {
+   "id": "met5.1",
+   "family": "met5",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "width"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4572
+   ],
+   "message": "Metal5 width < %d (met5.1)",
+   "generators": "-",
+   "measured": {},
+   "rla_check": "width('met5', 1600)"
+  },
+  {
+   "id": "met5.2",
+   "family": "met5",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4573
+   ],
+   "message": "Metal5 spacing < %d (met5.2)",
+   "generators": "-",
+   "measured": {},
+   "rla_check": "spacing('met5', 1600)"
+  },
+  {
+   "id": "met5.3 - via4.4",
+   "family": "met5",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "surround"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4563,
+    4770
+   ],
+   "message": "Metal5 overlap of via4 < %d (met5.3 - via4.4)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "met5.4",
+   "family": "met5",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "area"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4574
+   ],
+   "message": "Metal5 minimum area < %a (met5.4)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "nsd.10b",
+   "family": "implants",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "area"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4156
+   ],
+   "message": "N-tap minimum area < 0.07011um^2 (nsd.10b)",
+   "generators": "every device (nsdm/psdm/npc)",
+   "measured": {}
+  },
+  {
+   "id": "nsd.5a",
+   "family": "implants",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "edge4way"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4140,
+    4149
+   ],
+   "message": "P-Diffusion to N-tap spacing < %d across butted junction (nsd.5a)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "nsd.5b",
+   "family": "implants",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "edge4way"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4138,
+    4147
+   ],
+   "message": "P-Diffusion to N-tap spacing < %d across butted junction (nsd.5b)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "nwell.1",
+   "family": "nwell/dnwell",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "width"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4055
+   ],
+   "message": "N-well width < %d (nwell.1)",
+   "generators": "PmosTile, NtapTile, Varactor, IsoNmosTile",
+   "measured": {},
+   "rla_check": "width('nwell', 840)"
+  },
+  {
+   "id": "nwell.2a",
+   "family": "nwell/dnwell",
+   "class": "c",
+   "how": "occurs when correct parts are composed; Magic drc(fast) (the default verify) catches it",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4056
+   ],
+   "message": "N-well spacing < %d (nwell.2a)",
+   "generators": "PmosTile, NtapTile, Varactor, IsoNmosTile",
+   "measured": {
+    "rand_fast": 103,
+    "rand_full": 103,
+    "offgrid_fast": 8,
+    "offgrid_full": 8
+   },
+   "rla_check": "spacing('nwell', 1270, 'all')",
+   "precheck_vs_magic_fast": {
+    "TN": 130,
+    "FP": 17,
+    "TP": 103
+   }
+  },
+  {
+   "id": "nwell.4",
+   "family": "nwell/dnwell",
+   "class": "e",
+   "how": "occurs; only in Magic drc(full), which rla.verify does not run by default",
+   "kinds": [
+    "cifmaxwidth"
+   ],
+   "styles": [
+    "(full)"
+   ],
+   "tech_lines": [
+    4059
+   ],
+   "message": "All nwells must contain metal-connected N+ taps (nwell.4)",
+   "generators": "PmosTile, NtapTile, Varactor, IsoNmosTile",
+   "measured": {
+    "base_full": 12,
+    "rand_full": 207,
+    "offgrid_full": 21,
+    "real_full": 5
+   },
+   "note": "every PmosTile alone (its n-well has no tap); Varactor/Ntap are contacted"
+  },
+  {
+   "id": "nwell.5a, 7",
+   "family": "nwell/dnwell",
+   "class": "e",
+   "how": "drc(full)-only statement; not observed in the fuzz, never run by the default flow",
+   "kinds": [
+    "cifmaxwidth"
+   ],
+   "styles": [
+    "(full)"
+   ],
+   "tech_lines": [
+    4037
+   ],
+   "message": "N-well overlap of Deep N-well < 0.4um outside, 1.03um inside (nwell.5a, 7)",
+   "generators": "PmosTile, NtapTile, Varactor, IsoNmosTile",
+   "measured": {}
+  },
+  {
+   "id": "nwell.7",
+   "family": "nwell/dnwell",
+   "class": "d",
+   "how": "occurs when correct parts are composed; Magic drc(fast) (the default verify) catches it",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4033
+   ],
+   "message": "Deep N-well spacing to N-well < %d (nwell.7)",
+   "generators": "PmosTile, NtapTile, Varactor, IsoNmosTile",
+   "measured": {
+    "rand_fast": 30,
+    "rand_full": 30,
+    "offgrid_fast": 3,
+    "offgrid_full": 3
+   }
+  },
+  {
+   "id": "nwell.8",
+   "family": "hv",
+   "class": "e",
+   "how": "drc(full)-only statement; not observed in the fuzz, never run by the default flow",
+   "kinds": [
+    "cifspacing"
+   ],
+   "styles": [
+    "(full)"
+   ],
+   "tech_lines": [
+    4062,
+    4064
+   ],
+   "message": "Spacing of HV nwell to LV nwell < 2.0um (nwell.8)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "photo.2",
+   "family": "photo/rdl/sonos",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "width"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4046
+   ],
+   "message": "Photodiode width < %d (photo.2)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "photo.3",
+   "family": "photo/rdl/sonos",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4047
+   ],
+   "message": "Photodiode spacing < %d (photo.3)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "photo.4",
+   "family": "photo/rdl/sonos",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4048
+   ],
+   "message": "Photodiode spacing to deep nwell < %d (photo.4)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "poly.11",
+   "family": "poly",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "rect_only"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4194
+   ],
+   "message": "No bends in transistors (poly.11)",
+   "generators": "NmosTile, PmosTile, IsoNmosTile, Varactor, PrecisionResistorCell",
+   "measured": {}
+  },
+  {
+   "id": "poly.13",
+   "family": "hv",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "edge4way"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4641,
+    4644,
+    4647
+   ],
+   "message": "MV NMOS minimum length < %d (poly.13)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "poly.1a",
+   "family": "poly",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "width"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4178
+   ],
+   "message": "poly width < %d (poly.1a)",
+   "generators": "NmosTile, PmosTile, IsoNmosTile, Varactor, PrecisionResistorCell",
+   "measured": {},
+   "rla_check": "width('poly', 150)"
+  },
+  {
+   "id": "poly.1b",
+   "family": "poly",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "width"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4604
+   ],
+   "message": "LVT PMOS gate length < %d (poly.1b)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "poly.2",
+   "family": "poly",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4179,
+    4197
+   ],
+   "message": "poly spacing < %d (poly.2)",
+   "generators": "NmosTile, PmosTile, IsoNmosTile, Varactor, PrecisionResistorCell",
+   "measured": {},
+   "rla_check": "spacing('poly', 210, 'all')",
+   "precheck_vs_magic_fast": {
+    "FP": 209,
+    "TN": 41
+   }
+  },
+  {
+   "id": "poly.3",
+   "family": "poly",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "width"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4654
+   ],
+   "message": "mrp1 resistor width < %d (poly.3)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "poly.4",
+   "family": "poly",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4181
+   ],
+   "message": "poly spacing to Diffusion < %d (poly.4)",
+   "generators": "NmosTile, PmosTile, IsoNmosTile, Varactor, PrecisionResistorCell",
+   "measured": {}
+  },
+  {
+   "id": "poly.5",
+   "family": "poly",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4606,
+    4608,
+    4610,
+    4612
+   ],
+   "message": "poly spacing to diffusion tap < %d (poly.5)",
+   "generators": "NmosTile, PmosTile, IsoNmosTile, Varactor, PrecisionResistorCell",
+   "measured": {}
+  },
+  {
+   "id": "poly.6",
+   "family": "poly",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "edge4way"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4615,
+    4617,
+    4619,
+    4621
+   ],
+   "message": "Butting P-tap spacing to NMOS gate < %d (poly.6)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "poly.7",
+   "family": "poly",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "overhang"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4187,
+    4188,
+    4190,
+    4191
+   ],
+   "message": "N-Diffusion overhang of nFET < %d (poly.7)",
+   "generators": "NmosTile, PmosTile, IsoNmosTile, Varactor, PrecisionResistorCell",
+   "measured": {}
+  },
+  {
+   "id": "poly.8",
+   "family": "poly",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "overhang"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4192,
+    4193
+   ],
+   "message": "poly overhang of transistor < %d (poly.8)",
+   "generators": "NmosTile, PmosTile, IsoNmosTile, Varactor, PrecisionResistorCell",
+   "measured": {}
+  },
+  {
+   "id": "poly.9",
+   "family": "poly",
+   "class": "d",
+   "how": "occurs when correct parts are composed; Magic drc(fast) (the default verify) catches it",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4185,
+    4665,
+    4668,
+    4671,
+    4674,
+    4677
+   ],
+   "message": "poly resistor spacing to N-tap < %d (poly.9)",
+   "generators": "NmosTile, PmosTile, IsoNmosTile, Varactor, PrecisionResistorCell",
+   "measured": {
+    "rand_fast": 9,
+    "rand_full": 9,
+    "offgrid_fast": 1,
+    "offgrid_full": 1
+   }
+  },
+  {
+   "id": "psd.10b",
+   "family": "implants",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "area"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4157
+   ],
+   "message": "P-tap minimum area < 0.07011um^2 (psd.10b)",
+   "generators": "every device (nsdm/psdm/npc)",
+   "measured": {}
+  },
+  {
+   "id": "psd.5a",
+   "family": "implants",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "edge4way"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4136,
+    4145
+   ],
+   "message": "N-Diffusion to P-tap spacing < %d across butted junction (psd.5a)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "psd.5b",
+   "family": "implants",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "edge4way"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4134,
+    4143
+   ],
+   "message": "N-Diffusion to P-tap spacing < %d across butted junction (psd.5b)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "rdl.1",
+   "family": "photo/rdl/sonos",
+   "class": "e",
+   "how": "drc(full)-only statement; not observed in the fuzz, never run by the default flow",
+   "kinds": [
+    "width"
+   ],
+   "styles": [
+    "(full)"
+   ],
+   "tech_lines": [
+    4582
+   ],
+   "message": "RDL width < %d (rdl.1)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "rdl.2",
+   "family": "photo/rdl/sonos",
+   "class": "e",
+   "how": "drc(full)-only statement; not observed in the fuzz, never run by the default flow",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(full)"
+   ],
+   "tech_lines": [
+    4583
+   ],
+   "message": "RDL spacing < %d (rdl.2)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "rdl.3",
+   "family": "photo/rdl/sonos",
+   "class": "e",
+   "how": "drc(full)-only statement; not observed in the fuzz, never run by the default flow",
+   "kinds": [
+    "surround"
+   ],
+   "styles": [
+    "(full)"
+   ],
+   "tech_lines": [
+    4584
+   ],
+   "message": "RDL must surround glass cut by %d (rdl.3)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "rdl.6",
+   "family": "photo/rdl/sonos",
+   "class": "e",
+   "how": "drc(full)-only statement; not observed in the fuzz, never run by the default flow",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(full)"
+   ],
+   "tech_lines": [
+    4585
+   ],
+   "message": "RDL spacing to unrelated pad < %d (rdl.6)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "rpm.3 + rpm.6 + nsd.5a",
+   "family": "rpm/res",
+   "class": "d",
+   "how": "occurs when correct parts are composed; Magic drc(fast) (the default verify) catches it",
+   "kinds": [
+    "cifmaxwidth",
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4204,
+    4216
+   ],
+   "message": "Distance from precision resistor to N+ diffusion < %d (rpm.3 + rpm.6 + nsd.5a)",
+   "generators": "PrecisionResistorCell",
+   "measured": {
+    "rand_fast": 9,
+    "rand_full": 13
+   },
+   "note": "fast statement (spacing) and a full-only cif statement share the id"
+  },
+  {
+   "id": "rpm.3 + rpm.7",
+   "family": "rpm/res",
+   "class": "e",
+   "how": "occurs; only in Magic drc(full), which rla.verify does not run by default",
+   "kinds": [
+    "cifmaxwidth",
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4206,
+    4218
+   ],
+   "message": "Distance from precision resistor to unrelated poly < %d (rpm.3 + rpm.7)",
+   "generators": "PrecisionResistorCell",
+   "measured": {
+    "rand_full": 4,
+    "offgrid_full": 1
+   }
+  },
+  {
+   "id": "rpm.3 + rpm.9 + hvntm.3",
+   "family": "hv",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "cifmaxwidth",
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4208,
+    4220
+   ],
+   "message": "Distance from precision resistor to MV N+ device < %d (rpm.3 + rpm.9 + hvntm.3)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "rpm.7 + rpm.3",
+   "family": "rpm/res",
+   "class": "d",
+   "how": "occurs when correct parts are composed; Magic drc(fast) (the default verify) catches it",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4199
+   ],
+   "message": "Distance from precision resistor to poly < %d (rpm.7 + rpm.3)",
+   "generators": "PrecisionResistorCell",
+   "measured": {
+    "rand_fast": 1,
+    "rand_full": 1
+   }
+  },
+  {
+   "id": "tunm.6a",
+   "family": "photo/rdl/sonos",
+   "class": "e",
+   "how": "drc(full)-only statement; not observed in the fuzz, never run by the default flow",
+   "kinds": [
+    "cifmaxwidth"
+   ],
+   "styles": [
+    "(full)"
+   ],
+   "tech_lines": [
+    4039
+   ],
+   "message": "SONOS nFET must be in Deep N-well (tunm.6a)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "tunm.8",
+   "family": "photo/rdl/sonos",
+   "class": "e",
+   "how": "drc(full)-only statement; not observed in the fuzz, never run by the default flow",
+   "kinds": [
+    "cifmaxwidth"
+   ],
+   "styles": [
+    "(full)"
+   ],
+   "tech_lines": [
+    4685
+   ],
+   "message": "SONOS transistor must be in cell with abutment box (tunm.8)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "var.1",
+   "family": "varactor",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "width"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4699
+   ],
+   "message": "Varactor length < %d (var.1)",
+   "generators": "Varactor",
+   "measured": {}
+  },
+  {
+   "id": "var.2",
+   "family": "varactor",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "extend"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4700
+   ],
+   "message": "Varactor width < %d (var.2)",
+   "generators": "Varactor",
+   "measured": {}
+  },
+  {
+   "id": "var.4",
+   "family": "varactor",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "overhang"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4693,
+    4696
+   ],
+   "message": "N-Tap overhang of Varactor < %d (var.4)",
+   "generators": "Varactor",
+   "measured": {}
+  },
+  {
+   "id": "varac.5",
+   "family": "varactor",
+   "class": "e",
+   "how": "drc(full)-only statement; not observed in the fuzz, never run by the default flow",
+   "kinds": [
+    "cifmaxwidth"
+   ],
+   "styles": [
+    "(full)"
+   ],
+   "tech_lines": [
+    4703
+   ],
+   "message": "N-well overlap of varactor poly < 0.15um (varac.5)",
+   "generators": "Varactor",
+   "measured": {}
+  },
+  {
+   "id": "varac.7",
+   "family": "varactor",
+   "class": "e",
+   "how": "occurs; only in Magic drc(full), which rla.verify does not run by default",
+   "kinds": [
+    "cifmaxwidth"
+   ],
+   "styles": [
+    "(full)"
+   ],
+   "tech_lines": [
+    4706
+   ],
+   "message": "Varactor N-well must not contain P+ diffusion (varac.7)",
+   "generators": "Varactor",
+   "measured": {
+    "rand_full": 3
+   }
+  },
+  {
+   "id": "via.1a + 2 * via.4a",
+   "family": "vias",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "width"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4453
+   ],
+   "message": "Via1 width < %d (via.1a + 2 * via.4a)",
+   "generators": "ViaStack, MimCap (via3)",
+   "measured": {}
+  },
+  {
+   "id": "via.2 - 2 * via.4a",
+   "family": "vias",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4454
+   ],
+   "message": "Via1 spacing < %d (via.2 - 2 * via.4a)",
+   "generators": "ViaStack, MimCap (via3)",
+   "measured": {}
+  },
+  {
+   "id": "via.5a - via.4a",
+   "family": "vias",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "surround"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4455
+   ],
+   "message": "Metal1 overlap of Via1 < %d in one direction (via.5a - via.4a)",
+   "generators": "ViaStack, MimCap (via3)",
+   "measured": {}
+  },
+  {
+   "id": "via2.1a + 2 * via2.4",
+   "family": "vias",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "width"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4491
+   ],
+   "message": "via2 width < %d (via2.1a + 2 * via2.4)",
+   "generators": "ViaStack, MimCap (via3)",
+   "measured": {}
+  },
+  {
+   "id": "via2.2 - 2 * via2.4",
+   "family": "vias",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4493
+   ],
+   "message": "via2 spacing < %d (via2.2 - 2 * via2.4)",
+   "generators": "ViaStack, MimCap (via3)",
+   "measured": {}
+  },
+  {
+   "id": "via2.4a - via2.4",
+   "family": "vias",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "surround"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4495
+   ],
+   "message": "Metal2 overlap of via2 < %d in one direction (via2.4a - via2.4)",
+   "generators": "ViaStack, MimCap (via3)",
+   "measured": {}
+  },
+  {
+   "id": "via3.1 + 2 * via3.4",
+   "family": "vias",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "width"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4526,
+    4736
+   ],
+   "message": "via3 width < %d (via3.1 + 2 * via3.4)",
+   "generators": "ViaStack, MimCap (via3)",
+   "measured": {}
+  },
+  {
+   "id": "via3.2 - 2 * via3.4",
+   "family": "vias",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4527,
+    4737
+   ],
+   "message": "via3 spacing < %d (via3.2 - 2 * via3.4)",
+   "generators": "ViaStack, MimCap (via3)",
+   "measured": {}
+  },
+  {
+   "id": "via3.5 - via3.4",
+   "family": "vias",
+   "class": "b",
+   "how": "holds in every tested variant of the generators drawing these layers (Magic drc(fast) clean, 41/41); 0 markers in 250 composed layouts, which is evidence, not proof, for compositions",
+   "kinds": [
+    "surround"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4528
+   ],
+   "message": "Metal3 overlap of via3 in one direction < %d (via3.5 - via3.4)",
+   "generators": "ViaStack, MimCap (via3)",
+   "measured": {}
+  },
+  {
+   "id": "via4.1 + 2 * via4.4",
+   "family": "vias",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "width"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4561,
+    4767
+   ],
+   "message": "via4 width < %d (via4.1 + 2 * via4.4)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "via4.2 - 2 * via4.4",
+   "family": "vias",
+   "class": "d",
+   "how": "no tested generator draws these layers; user-drawn shapes are caught by Magic drc(fast)",
+   "kinds": [
+    "spacing"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4562,
+    4768
+   ],
+   "message": "via4 spacing < %d (via4.2 - 2 * via4.4)",
+   "generators": "-",
+   "measured": {}
+  },
+  {
+   "id": "x.2",
+   "family": "angles",
+   "class": "d",
+   "how": "inside generators by construction (they draw Rects only); a user Polygon/Path takes any angle (no rla guard), caught by Magic in every style",
+   "kinds": [
+    "angles"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4159,
+    4225,
+    4407,
+    4408
+   ],
+   "message": "Only 90 degree angles permitted on diff and tap (x.2)",
+   "generators": "all (Rect only)",
+   "measured": {}
+  },
+  {
+   "id": "x.3a",
+   "family": "angles",
+   "class": "d",
+   "how": "inside generators by construction (they draw Rects only); a user Polygon/Path takes any angle (no rla guard), caught by Magic in every style",
+   "kinds": [
+    "angles"
+   ],
+   "styles": [
+    "(fast)",
+    "(full)"
+   ],
+   "tech_lines": [
+    4433,
+    4471,
+    4509,
+    4545,
+    4576
+   ],
+   "message": "Only 45 and 90 degree angles permitted on metal1 (x.3a)",
+   "generators": "all (Rect only)",
+   "measured": {}
+  }
+ ],
+ "klayout_only": [
+  {
+   "id": "x.1b (*_OFFGRID)",
+   "family": "x.1b",
+   "class": "e",
+   "how": "rla raises OffGrid for drawn shapes, solver values, route vertices, centre alignment; eager Instance.translate/align offsets, Shape.translate after draw, Cell.path widths with an odd half and Instance.transform are not grid-checked. Magic snaps off-grid GDS on read (log warning) and has no off-grid rule.",
+   "caught_by": "KLayout sky130A_mr.drc (feol/beol/offgrid), not run by rla.verify",
+   "measured_layouts": {
+    "offgrid": 26
+   }
+  },
+  {
+   "id": "nsd.2",
+   "family": "implants",
+   "class": "e",
+   "how": "nsdm spacing 380 nm: tiles placed < 380 nm apart leave nsdm gaps; Magic's cifoutput would merge them (grow/shrink 185) but rla writes its own nsdm and Magic never checks the drawn implant",
+   "caught_by": "KLayout sky130A_mr.drc (feol/beol/offgrid), not run by rla.verify",
+   "measured_layouts": {
+    "rand": 42,
+    "offgrid": 5,
+    "real": 39
+   }
+  },
+  {
+   "id": "psd.2",
+   "family": "implants",
+   "class": "e",
+   "how": "psdm spacing 380 nm, as nsd.2",
+   "caught_by": "KLayout sky130A_mr.drc (feol/beol/offgrid), not run by rla.verify",
+   "measured_layouts": {
+    "rand": 29,
+    "offgrid": 3,
+    "real": 1
+   }
+  },
+  {
+   "id": "nsd.1",
+   "family": "implants",
+   "class": "e",
+   "how": "nsdm width 380",
+   "caught_by": "KLayout sky130A_mr.drc (feol/beol/offgrid), not run by rla.verify",
+   "measured_layouts": {}
+  },
+  {
+   "id": "psd.1",
+   "family": "implants",
+   "class": "e",
+   "how": "psdm width 380",
+   "caught_by": "KLayout sky130A_mr.drc (feol/beol/offgrid), not run by rla.verify",
+   "measured_layouts": {}
+  },
+  {
+   "id": "npc.1",
+   "family": "implants",
+   "class": "e",
+   "how": "npc width 270",
+   "caught_by": "KLayout sky130A_mr.drc (feol/beol/offgrid), not run by rla.verify",
+   "measured_layouts": {}
+  },
+  {
+   "id": "npc.2",
+   "family": "implants",
+   "class": "e",
+   "how": "npc spacing 270",
+   "caught_by": "KLayout sky130A_mr.drc (feol/beol/offgrid), not run by rla.verify",
+   "measured_layouts": {
+    "rand": 1
+   }
+  },
+  {
+   "id": "urpm.1a",
+   "family": "rpm/res",
+   "class": "e",
+   "how": "urpm width 1.27 um: PrecisionResistorCell widths 350 and 690 draw urpm = poly + 2 x 200 nm (0.75 / 1.09 um); Magic's own URPM output has grow-min 1270, rla's GDS does not",
+   "caught_by": "KLayout sky130A_mr.drc (feol/beol/offgrid), not run by rla.verify",
+   "measured_layouts": {
+    "base": 1,
+    "rand": 30,
+    "offgrid": 2,
+    "real": 8
+   }
+  },
+  {
+   "id": "urpm.2",
+   "family": "rpm/res",
+   "class": "e",
+   "how": "urpm spacing 0.84 um between resistors",
+   "caught_by": "KLayout sky130A_mr.drc (feol/beol/offgrid), not run by rla.verify",
+   "measured_layouts": {
+    "rand": 2,
+    "offgrid": 1,
+    "real": 5
+   }
+  },
+  {
+   "id": "ct.2",
+   "family": "mcon",
+   "class": "e",
+   "how": "mcon cut spacing 0.19 um: overlapping ViaStack cuts; Magic re-derives cuts from merged contact areas, so the drawn cuts are not what it checks",
+   "caught_by": "KLayout sky130A_mr.drc (feol/beol/offgrid), not run by rla.verify",
+   "measured_layouts": {
+    "rand": 3,
+    "offgrid": 1
+   }
+  },
+  {
+   "id": "via2.2",
+   "family": "vias",
+   "class": "e",
+   "how": "via2 cut spacing, as ct.2",
+   "caught_by": "KLayout sky130A_mr.drc (feol/beol/offgrid), not run by rla.verify",
+   "measured_layouts": {
+    "rand": 1
+   }
+  },
+  {
+   "id": "capm.11",
+   "family": "capm",
+   "class": "e",
+   "how": "KLayout's capm-to-unrelated-met3 measures differently from Magic's capm.11",
+   "caught_by": "KLayout sky130A_mr.drc (feol/beol/offgrid), not run by rla.verify",
+   "measured_layouts": {
+    "rand": 2
+   }
+  },
+  {
+   "id": "m1.2/m2.2/m3.2/li.3/li.1/difftap.3/nwell.2a/m3.3cd",
+   "family": "-",
+   "class": "d",
+   "how": "KLayout twins of Magic rules (agree with Magic here)",
+   "caught_by": "KLayout sky130A_mr.drc (feol/beol/offgrid), not run by rla.verify",
+   "measured_layouts": {
+    "rand": 145,
+    "offgrid": 16
+   }
+  }
+ ],
+ "jobs": [
+  {
+   "id": "density",
+   "class": "e",
+   "how": "rla.verify.density_job (check_density.py) only on request; 70 um tiles reported, 700 um windows and limits only for a layout that big"
+  },
+  {
+   "id": "antenna",
+   "class": "e",
+   "how": "rla.verify.antenna_job (check_antenna.py) only on request; tests/test_sky130_devices.py test_antenna"
+  }
+ ]
+}

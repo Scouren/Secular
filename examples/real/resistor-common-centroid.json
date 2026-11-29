@@ -1,0 +1,293 @@
+{
+  "id": "resistor-common-centroid",
+  "title": "ABBA divide-by-two from xhigh_po units, end dummies",
+  "about": "Four PrecisionResistorCell(0.69 µm, 4 µm) units (xhigh_po, vertical, li1 heads) in one row, ABBA between end dummies (DABBAD): hi → A → A → mid → B → B → lo, so R_A = R_B and mid = hi/2. Units are 0.69 µm wide, twice the 0.35 µm minimum (H §8.3.1 R4). End dummies D at the unit pitch, same body, both heads on `dum` (tie it to the analog ground), as Hastings §8.2.3 Figs 8.3B-8.4 and rule R9 ask for matched resistors: the outer units of an array otherwise etch narrower. Every connection is a met1 track across a row of heads with a cuts-only mcon on each head it joins; tracks are shared where nets do not overlap, and no metal crosses a body (folded-out jumpers, H §8.2.6 Fig 8.12B). The body terminal b is pinned on a p-tap west of the row (the substrate).",
+  "show": [
+    "Divider",
+    "dummied",
+    "res_row_layout",
+    "resistor_common_centroid"
+  ],
+  "source": "examples/resistors/real.py",
+  "category": "resistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "unit counts",
+      "expected": {
+        "A": 2,
+        "B": 2,
+        "D": 2
+      },
+      "actual": {
+        "A": 2,
+        "B": 2,
+        "D": 2
+      },
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "first moments equal (A, B)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "nm^1: {'A': {'01': '0', '10': '0'}, 'B': {'01': '0', '10': '0'}}"
+    },
+    {
+      "name": "every head on its net (rla.connect)",
+      "expected": [
+        [
+          [
+            0,
+            "b"
+          ],
+          "dum"
+        ],
+        [
+          [
+            0,
+            "t"
+          ],
+          "dum"
+        ],
+        [
+          [
+            1,
+            "b"
+          ],
+          "a"
+        ],
+        [
+          [
+            1,
+            "t"
+          ],
+          "hi"
+        ],
+        [
+          [
+            2,
+            "b"
+          ],
+          "bx"
+        ],
+        [
+          [
+            2,
+            "t"
+          ],
+          "mid"
+        ],
+        [
+          [
+            3,
+            "b"
+          ],
+          "bx"
+        ],
+        [
+          [
+            3,
+            "t"
+          ],
+          "lo"
+        ],
+        [
+          [
+            4,
+            "b"
+          ],
+          "a"
+        ],
+        [
+          [
+            4,
+            "t"
+          ],
+          "mid"
+        ],
+        [
+          [
+            5,
+            "b"
+          ],
+          "dum"
+        ],
+        [
+          [
+            5,
+            "t"
+          ],
+          "dum"
+        ]
+      ],
+      "actual": [
+        [
+          [
+            0,
+            "b"
+          ],
+          "dum"
+        ],
+        [
+          [
+            0,
+            "t"
+          ],
+          "dum"
+        ],
+        [
+          [
+            1,
+            "b"
+          ],
+          "a"
+        ],
+        [
+          [
+            1,
+            "t"
+          ],
+          "hi"
+        ],
+        [
+          [
+            2,
+            "b"
+          ],
+          "bx"
+        ],
+        [
+          [
+            2,
+            "t"
+          ],
+          "mid"
+        ],
+        [
+          [
+            3,
+            "b"
+          ],
+          "bx"
+        ],
+        [
+          [
+            3,
+            "t"
+          ],
+          "lo"
+        ],
+        [
+          [
+            4,
+            "b"
+          ],
+          "a"
+        ],
+        [
+          [
+            4,
+            "t"
+          ],
+          "mid"
+        ],
+        [
+          [
+            5,
+            "b"
+          ],
+          "dum"
+        ],
+        [
+          [
+            5,
+            "t"
+          ],
+          "dum"
+        ]
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "every unit's body is 690 × 4000 nm",
+      "expected": {
+        "D": [
+          [
+            690,
+            4000
+          ]
+        ],
+        "A": [
+          [
+            690,
+            4000
+          ]
+        ],
+        "B": [
+          [
+            690,
+            4000
+          ]
+        ]
+      },
+      "actual": {
+        "D": [
+          [
+            690,
+            4000
+          ]
+        ],
+        "A": [
+          [
+            690,
+            4000
+          ]
+        ],
+        "B": [
+          [
+            690,
+            4000
+          ]
+        ]
+      },
+      "passed": true,
+      "detail": "polyres marker less 2 × 60 nm (Magic's xpc grows 60 nm into it); LVS compares w, l too"
+    },
+    {
+      "name": "a dummy at both ends, at the unit pitch",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "row DABBAD, pitch [1520] nm"
+    },
+    {
+      "name": "no metal over any resistor body (jumpers folded out)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "largest metal-over-body area 0 nm² of 6 bodies, between the heads' li1"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

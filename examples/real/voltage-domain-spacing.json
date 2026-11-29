@@ -1,0 +1,66 @@
+{
+  "id": "voltage-domain-spacing",
+  "title": "1.8 V and 5 V n-wells at nwell.8",
+  "about": "Two NtapTile(1, 2) n-wells on VDD and VDD5; the 5 V one under HVI with its well diff/tap.19 (330 nm) past the MV tap, 2 µm (nwell.8) from the 1.8 V well. nwell.8 is a drc(full) rule, so beyond the fast-style sign-off a drc(full) run is clean here and flags nwell.8 when the same pair sits at the LV-only nwell.2a (1.27 µm).",
+  "show": [
+    "WellPair",
+    "well_pair_layout",
+    "voltage_domain_spacing"
+  ],
+  "source": "examples/manufacturing/real.py",
+  "category": "manufacturing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "HV well is the HVI one",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "LV to HV n-well = nwell.8, above nwell.2a",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "2000 nm (nwell.8 2000, nwell.2a 1270)"
+    },
+    {
+      "name": "drc(full) clean (nwell.8 is a full-style rule)",
+      "expected": {},
+      "actual": {},
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "at nwell.2a instead, drc(full) flags nwell.8",
+      "expected": [
+        "nwell.8"
+      ],
+      "actual": [
+        "nwell.8"
+      ],
+      "passed": true,
+      "detail": "2 markers"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-voltage-domain-spacing-6ma6e6so/reference.spice has no elements and/or nodes.  Not checked.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

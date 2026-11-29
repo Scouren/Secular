@@ -1,0 +1,84 @@
+{
+  "id": "dual-diode-pad",
+  "title": "Dual-diode pad protection",
+  "about": "Hastings 3e §14.4.1 (Dual Diodes), Fig 14.28: pad IO clamped to the substrate by D1 (diode_pw2nd: Diode 3 × 5 µm, anode VSS through a contacted p-tap ring) and to VDD by D2 (diode_pd2nw: DiodePd2nw 3 × 5 µm, its n-tap the cathode on VDD), each contacted over its whole area under a met1 plate and fed by a 4 µm wide, 8 µm long met1 lead (0.25 Ω at 0.125 Ω/□, under Hastings' two-ohm rule). An n-tap ring in its own n-well on VDD rings D1 (the electron-collecting ring Hastings places between the dual diodes and other circuitry). The VDD rail clamp the scheme relies on is rc-rail-clamp; the 10 µm met1 landing stands in for the bondpad. No ESD model: connectivity, LVS of both diodes (area, perimeter) and the lead resistance are claimed.",
+  "show": [
+    "DualDiodes",
+    "_diode_pair",
+    "dual_diodes_layout",
+    "_plate",
+    "_d_lines",
+    "dual_diode_pad"
+  ],
+  "source": "examples/esd/real.py",
+  "category": "esd",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "IO: the landing, D1's cathode and D2's anode",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "components [4, 4, 4]"
+    },
+    {
+      "name": "VDD: D2's cathode (its n-tap) and the outer n-tap ring",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "components [2, 2]"
+    },
+    {
+      "name": "D1's anode: a closed p-tap ring round it on VSS (the substrate contact)",
+      "expected": [
+        true,
+        0,
+        [
+          "VSS"
+        ]
+      ],
+      "actual": [
+        true,
+        0,
+        [
+          "VSS"
+        ]
+      ],
+      "passed": true,
+      "detail": "ring closed, D1 diffusion outside the hole (nm²), net"
+    },
+    {
+      "name": "metal pad to D1 at most 2 Ω (Hastings §14.4.1)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "8 µm × 4 µm of met1 at 0.125 Ω/□: 0.25 Ω"
+    },
+    {
+      "name": "metal pad to D2 at most 2 Ω (Hastings §14.4.1)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "8 µm × 4 µm of met1 at 0.125 Ω/□: 0.25 Ω"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

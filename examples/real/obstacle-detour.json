@@ -1,0 +1,63 @@
+{
+  "id": "obstacle-detour",
+  "title": "A net over an obstacle block",
+  "about": "manhattan-route's inverter and load with a third NmosTile between them, its source, drain and gate met1 rails drawn and pinned, its drain rail on the straight line. The output goes over it with `U` legs (N, E, S) to a jog the solver puts 0.5 µm above the obstacle's bbox.",
+  "show": [
+    "Detour",
+    "detour_layout",
+    "mos_rails",
+    "obstacle_detour"
+  ],
+  "source": "examples/routing/real.py",
+  "category": "routing",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "met1 spacing between nets (rla.check, 140 nm)",
+      "expected": "satisfied",
+      "actual": "satisfied",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "detour edge clears the obstacle's bbox (nm)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "340 nm"
+    },
+    {
+      "name": "detour is longer than the straight line (nm)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "7680 vs 5290"
+    },
+    {
+      "name": "inverter output reaches the load gate",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "components [0, 0]"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

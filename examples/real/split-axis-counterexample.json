@@ -1,0 +1,75 @@
+{
+  "id": "split-axis-counterexample",
+  "title": "5T OTA with the load pair on its own axis (wrong way)",
+  "about": "symmetry-island-5t with the load pair mirrored about its own axis one li1 pitch (430 nm) right of the common one, as per-block symmetry gives. DRC and LVS are clean and each pair is still symmetric, but the stages no longer share an axis, which Balasa-Graeb §3.2.2.2 requires for a fully symmetric signal path. Expected negative: the load mirror about the common axis fails.",
+  "show": [
+    "Placed",
+    "placed_layout",
+    "five_t"
+  ],
+  "source": "examples/placement/real.py",
+  "category": "placement",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "input pair M2 is the mirror image of m1",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "21 shapes, axis x = 2560 nm"
+    },
+    {
+      "name": "load pair M4 is the mirror image of m3",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "21 shapes, axis x = 2560 nm"
+    },
+    {
+      "name": "tail M5 (self-symmetric) is the mirror image of m5",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "29 shapes, axis x = 2560 nm"
+    },
+    {
+      "name": "one symmetry island: extents within 1000 nm form one region (rla.region)",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "each pair from one generated cell (same W, L, fingers)",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

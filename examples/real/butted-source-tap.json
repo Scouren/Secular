@@ -1,0 +1,65 @@
+{
+  "id": "butted-source-tap",
+  "title": "Butted source taps",
+  "about": "Hastings 3e §12.2.8 Fig 12.25: a sectioned transistor whose backgate contacts abut the source fingers. An NmosTile(w = 2 µm, nf = 2, butt = \"source\"): S-D-S, a p-tap abutting the diffusion at both source ends, its licon column licon.5b (60 nm) from the butting edge and licon.7 from its far edge (350 nm long, over diff/tap.4's 290), its li1 run over the source track so tap and source share one li1 strip; nsdm and psdm split at the butting edge, and the end gates stay poly.6 (300 nm) from the tap. The bulk is the source, VSS, with no separate tap.",
+  "show": [
+    "ButtedNmos",
+    "butted_nmos_layout",
+    "butted_source_tap"
+  ],
+  "source": "examples/transistors/real.py",
+  "category": "transistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "a tap abuts the diffusion at each end it is butted to; that end's outer track is",
+      "expected": [
+        "source",
+        "source"
+      ],
+      "actual": [
+        "source",
+        "source"
+      ],
+      "passed": true,
+      "detail": "per tap: the s/d kind of the track at the abutting diffusion edge"
+    },
+    {
+      "name": "psdm and nsdm split at the butting edge (no overlap)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "bulk (the butted taps) is one conductor with",
+      "expected": [
+        "VSS"
+      ],
+      "actual": [
+        "VSS"
+      ],
+      "passed": true,
+      "detail": "nets of the taps' component (rla.connect through licon and li1)"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

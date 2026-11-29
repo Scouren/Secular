@@ -1,0 +1,54 @@
+{
+  "id": "center-corner-alignment",
+  "title": "NMOS on centre and corner anchors",
+  "about": "B (nf=2) is centred over A (nf=4) by its diffusion centre, 2 µm above; C's diffusion lower-left corner is A's upper-right corner plus (0.8, 2) µm. The predicate measures the gate (channel) centroids.",
+  "show": [
+    "Placed",
+    "placed_layout",
+    "center_corner_alignment"
+  ],
+  "source": "examples/placement/real.py",
+  "category": "placement",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "A and B gate centroids on one vertical line",
+      "expected": 1290,
+      "actual": 1290,
+      "passed": true,
+      "detail": "mean channel x, nm"
+    },
+    {
+      "name": "C's diffusion corner at A's upper-right + (0.8, 2) µm",
+      "expected": [
+        800,
+        2000
+      ],
+      "actual": [
+        800,
+        2000
+      ],
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "resistor-unshielded-crossing",
+  "title": "A lead across a resistor array without a shield (expected negative)",
+  "about": "resistor-faraday-shield without the shield: the met2 lead agg runs straight over the six PrecisionResistorCell(0.69 µm, 10 µm) bodies. DRC and LVS are clean, but the lead modulates and couples into every segment it crosses (H §8.2.9; rule R21: no leads over matched resistors unless a shield lies between): the crossing check fails, the case's point.",
+  "show": [
+    "ShieldedDivider",
+    "shielded_divider_layout",
+    "resistor_unshielded_crossing"
+  ],
+  "source": "examples/resistors/real.py",
+  "category": "resistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "a dummy at both ends, at the unit pitch",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "row DABBAD, pitch [1520] nm"
+    },
+    {
+      "name": "the lead crosses no body without the shield between them",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "detail": "lead over 6 bodies; largest unshielded lead-over-body area 276000 nm²"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

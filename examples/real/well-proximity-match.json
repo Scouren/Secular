@@ -1,0 +1,82 @@
+{
+  "id": "well-proximity-match",
+  "title": "PMOS pair mirrored in one n-well",
+  "about": "Two PmosTile(w = 1 µm, nf = 1, L = 5.8 µm: Hastings Table 13.4 area), B the mirror image of A, an n-tap on the axis between them, and one n-well drawn 3 µm past the tiles' own wells, so every gate is at least 3 µm from the well edge (H §13.2.2 and rule 19, moderate class) and the distances are mirrored. Well-edge distances are measured from each device's diffusion and gate to the merged n-well. The mirror reverses the current direction of B (H Table 13.3; see orientation-phi-sd).",
+  "show": [
+    "WellPair",
+    "well_pair_layout",
+    "well_proximity_match"
+  ],
+  "source": "examples/transistors/real.py",
+  "category": "transistors",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "one n-well, a rectangle",
+      "expected": [
+        1,
+        1
+      ],
+      "actual": [
+        1,
+        1
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "mirrored well-edge distances (A vs B)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "nm: {'ga': {'outer': 3180, 'inner': 11890, 'bottom': 4235, 'top': 3235}, 'gb': {'outer': 3180, 'inner': 11890, 'bottom': 4235, 'top': 3235}}"
+    },
+    {
+      "name": "every gate >= 3 µm from the well edge (H rule 19)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "nm: {'ga': 3235, 'gb': 3235}"
+    },
+    {
+      "name": "equal SA/SB on every matched finger",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "(SA, SB) nm: [(355, 355)]"
+    },
+    {
+      "name": "identical met1 over every matched gate",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "detail": "met1 over gate, nm²: [4176000]"
+    },
+    {
+      "name": "every diffusion within 15 µm of a tap (LU.3)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "detail": "nm² of diffusion out of reach"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}

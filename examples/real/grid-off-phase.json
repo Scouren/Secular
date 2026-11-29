@@ -1,0 +1,75 @@
+{
+  "id": "grid-off-phase",
+  "title": "met1 3 nm off the 5 nm grid",
+  "about": "A met1 rectangle on the grid and a second one placed a legal 300 nm away plus 3 nm: off the 5 nm manufacturing grid, written into the cell raw (rla's own grid guard raises OffGrid). The 2.5 nm of the atlas cannot be written: GDS here is in 1 nm units. Magic does not flag it: its GDS reader snaps the shape to its grid and warns, so Magic DRC and LVS pass on a shape that is not the one drawn. The PDK's KLayout deck (x.1b, off-grid section) flags b's vertices, and only them.",
+  "show": [
+    "OffPhase",
+    "off_phase_layout",
+    "_raw",
+    "grid_off_phase"
+  ],
+  "source": "examples/counterexamples/real.py",
+  "category": "counterexamples",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "b is off the 5 nm grid (and a is on it)",
+      "expected": [
+        true,
+        false
+      ],
+      "actual": [
+        true,
+        false
+      ],
+      "passed": true,
+      "detail": "b.l = 1303 nm"
+    },
+    {
+      "name": "rla's grid guard refuses b (it was written raw)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Magic snaps b on read (so its DRC cannot see it)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "detail": "Input off lambda grid by 3/5; snapped to grid"
+    },
+    {
+      "name": "KLayout PDK deck: x.1b off-grid, only at b's vertices",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "passed": true,
+      "detail": "4 markers"
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-29",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Verify:  cell /tmp/nix-shell.4evqVB/rla-real-grid-off-phase-z3no_how/reference.spice has no elements and/or nodes.  Not checked.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}
