@@ -289,6 +289,6 @@ nix develop -c zig build examples                    # regenerate examples/EXAMP
 
 ## License
 
-MIT. See [LICENSE](LICENSE). The SKY130 device generators are ported from
-[UC Berkeley Substrate 2](https://github.com/ucb-substrate/substrate2) (BSD 3-Clause); its notice stays at
-the top of [`python/rla/sky130.py`](python/rla/sky130.py).
+BSD 3-Clause. See [LICENSE](LICENSE). The SKY130 device generators are ported from
+[UC Berkeley Substrate 2](https://github.com/ucb-substrate/substrate2), also BSD 3-Clause; its
+copyright notice is in LICENSE and at the top of [`python/rla/sky130.py`](python/rla/sky130.py).

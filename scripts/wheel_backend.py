@@ -38,7 +38,7 @@ def _metadata():
         "Summary: Analog IC layout as relationships, not coordinates: Substrate 2's layout model on a Zig core\n"
         "Project-URL: Homepage, https://github.com/Scouren/Secular\n"
         "Project-URL: Issues, https://github.com/Scouren/Secular/issues\n"
-        "License-Expression: MIT\n"
+        "License-Expression: BSD-3-Clause\n"
         "License-File: LICENSE\n"
         "Requires-Python: >=3.10\n"
         "Description-Content-Type: text/markdown\n"
