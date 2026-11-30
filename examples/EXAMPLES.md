@@ -93,7 +93,7 @@ Never loosen a check to get a pass.
 ## Catalogue
 
 <!-- catalogue:begin -->
-178 examples, 178 passing. Columns: `id` (record `examples/real/<id>.json`, drawing `<id>.svg`, layout `<id>.gds`), what it shows, and what the tools must report.
+170 examples, 170 passing. Columns: `id` (record `examples/real/<id>.json`, drawing `<id>.svg`, layout `<id>.gds`), what it shows, and what the tools must report.
 
 ### Matching (20) — `examples/matching/real.py`
 
@@ -344,18 +344,5 @@ Never loosen a check to get a pass.
 | id | Shows | Expected outcome |
 |---|---|---|
 | `inverter` | CMOS inverter (upstream Substrate 2 example) | DRC clean, LVS match |
-
-### Generators for a host program (8) — `examples/generators/real.py`
-
-| id | Shows | Expected outcome |
-|---|---|---|
-| `generator-current-mirror` | Current mirror generator, NMOS 1:2 | DRC clean, LVS match |
-| `generator-current-mirror-pmos` | Current mirror generator, PMOS 2:4, ports renamed | DRC clean, LVS match |
-| `generator-diff-pair` | Differential pair generator, NMOS | DRC clean, LVS match |
-| `generator-diff-pair-pmos` | Differential pair generator, PMOS, ports renamed | DRC clean, LVS match |
-| `generator-mos-cap` | MOS capacitor generator, NMOS | DRC clean, LVS match |
-| `generator-mos-cap-pmos` | MOS capacitor generator, PMOS, ports renamed | DRC clean, LVS match |
-| `generator-res-array` | Resistor array generator | DRC clean, LVS match |
-| `generator-res-array-renamed` | Resistor array generator, ports renamed | DRC clean, LVS match |
 
 <!-- catalogue:end -->

@@ -4,7 +4,7 @@
 
 **Write analog IC layouts as relationships, not coordinates.** `rla` is a Python layout library on a
 Zig core. It keeps UC Berkeley Substrate 2's layout model, changed only where it blocked whole classes
-of layouts. It ships with 178 real SKY130 example circuits, each checked by the PDK's own Magic DRC
+of layouts. It ships with 170 real SKY130 example circuits, each checked by the PDK's own Magic DRC
 and Netgen LVS.
 
 ```python
@@ -119,30 +119,6 @@ nmos = rla.Library(SKY130).layout(NmosTile(w=1*um, l=1*um, nf=2))
 print(sorted(nmos.bundle))                            # ['b', 'g', 'sd']  ports, as geometry
 ```
 
-### Generators for a host program
-
-`rla.generators` draws four fundamental blocks from plain parameters and renames their ports to the
-caller's nets. It is what Schemify's layout plugin calls.
-
-| call | ports | draws |
-|---|---|---|
-| `diff_pair(w_nm, l_nm, units, polarity)` | `da db ga gb s b` | devices A, B of `units` (even) fingers each, common centroid, an end dummy each side |
-| `current_mirror(w_nm, l_nm, ref_units, out_units, polarity)` | `ref out s b` | diode-connected reference and output, interleaved, end dummies |
-| `mos_cap(w_nm, l_nm, units, polarity)` | `top bot b` | `units` fingers in parallel, gates on `top`, source and drain on `bot` |
-| `res_array(w_nm, l_nm, units)` | `p n b` | `units` xhigh_po strips in series, an end dummy each side |
-
-```python
-from rla.generators import diff_pair
-
-g = diff_pair(w_nm=1000, l_nm=500, units=2, polarity="n", pins={"da": "outp", "db": "outn", "b": "vss"})
-print(g.ports)                                        # ('outp', 'outn', 'ga', 'gb', 's', 'vss')
-g.write_gds("dp.gds")                                 # pins are GDS shapes and labels on those nets
-print(g.verify(layoutrack.pdk("sky130A"), sprack.PDK("sky130A"))["drc"]["count"])   # 0, and LVS matches g.reference(...)
-```
-
-`generate(kind, **params)` takes the kind by name. A size off the grid or out of range raises
-`rla.sky130.OutOfRange` naming the limit.
-
 ### Design rules, layers and decks from LayoutRack
 
 [LayoutRack](https://github.com/Scouren/LayoutRack) reads the PDK's own decks and answers in PDK-neutral terms. It takes
@@ -226,11 +202,11 @@ file and line), its cut arrays are `cut_array`, its layers `pdk.layer`, and `rla
 DRC, extraction and LVS through `layoutrack.runs`. That is what will make them work on any PDK
 LayoutRack can read.
 
-## 178 example circuits
+## 170 example circuits
 
 [`examples/EXAMPLES.md`](examples/EXAMPLES.md) catalogues every example: matching, transistors,
 capacitors, resistors, isolation, ESD, reliability, routing, vias, placement, RF, manufacturing rules
-and counterexamples, plus the generators below.
+and counterexamples.
 
 - **What they are:** each is the smallest real SKY130 circuit that shows one technique, from the
   Relative Layout Atlas and from Hastings' *The Art of Analog Layout* and related books and papers.
@@ -261,7 +237,7 @@ is not on PyPI yet, so the `rla` wheel does not install it: `import rla` works w
 | Path | What |
 |---|---|
 | `src/` | Zig core: exact solver, flatten, GDS read/write, regions, connectivity, check kernels |
-| `python/rla/` | Python API (`__init__.py`, `route.py`, `region.py`, `connect.py`, `check.py`, `verify.py`, `sky130.py`, `kit.py`, `generators.py`) and the reference core `_ref.py` |
+| `python/rla/` | Python API (`__init__.py`, `route.py`, `region.py`, `connect.py`, `check.py`, `verify.py`, `sky130.py`, `kit.py`) and the reference core `_ref.py` |
 | `examples/` | Real circuits (`<category>/real.py`), shared helpers, rendered records (`real/`), the catalogue |
 | `tests/` | Python tests; the native core is diffed against the reference core |
 | `docs/` | [Status checklist](docs/status.md) and research notes (`docs/research/`) |

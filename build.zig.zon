@@ -1,6 +1,6 @@
 .{
     .name = .rla,
-    .version = "0.1.0",
+    .version = "0.1.1",
     .fingerprint = 0x5bc91049cccdfa78,
     .minimum_zig_version = "0.18.0-dev.1151+8dfb7a7cc",
     .dependencies = .{},

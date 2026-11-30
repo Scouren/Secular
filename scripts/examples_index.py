@@ -21,7 +21,7 @@ NAMES = {  # category directory -> heading, in reading order
     "reliability": "Reliability (EM)", "routing": "Routing", "vias": "Vias and contacts",
     "placement": "Placement", "integration": "Integrated blocks", "rf": "RF structures",
     "geometry": "Geometry", "manufacturing": "Manufacturing rules", "counterexamples": "Counterexamples",
-    "inverter": "Upstream examples", "generators": "Generators for a host program",
+    "inverter": "Upstream examples",
 }
 
 

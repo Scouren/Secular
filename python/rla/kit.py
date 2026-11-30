@@ -1,5 +1,5 @@
-"""Placement, strapping and guard-ring helpers for SKY130 MOS unit arrays, shared by `rla.generators`
-and the `examples/*/real.py` circuits (re-exported by `examples/real_common.py`).
+"""Placement, strapping and guard-ring helpers for SKY130 MOS unit arrays, shared by
+the `examples/*/real.py` circuits (re-exported by `examples/real_common.py`).
 
     units = unit_array(cell, NmosTile(1*um, 1, RIGHT), ["ABBA"], gap=UNIT_GAP, centroid=True)
     m1 = strap_mos(cell, units, {"A": ("ga", "da"), "B": ("gb", "db")})

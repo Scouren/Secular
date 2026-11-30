@@ -2,6 +2,11 @@
 
 What changed for someone writing layouts with `rla`. Newest first.
 
+## 0.1.1 (2026-11-30)
+
+- Removed `rla.generators` (`diff_pair`, `current_mirror`, `mos_cap`, `res_array`) and its eight
+  example records; write layouts with the rla library (relations, routes, `rla.sky130` devices).
+
 ## 0.1.0 (2026-11-29)
 
 The first release.
