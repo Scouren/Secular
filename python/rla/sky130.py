@@ -204,6 +204,34 @@ def rule(rid: str, where: str = "") -> int:
     return values.pop()
 
 
+class Missing:
+    """A rule this kit's LayoutRack does not answer, held by a module constant until a generator
+    uses it: any arithmetic or comparison on it raises the lookup's `KeyError`. So `import
+    rla.sky130` works on a kit missing, say, urpm.1a, and only the poly resistor fails."""
+
+    def __init__(self, err: KeyError):
+        self.err = err
+
+    def _raise(self, *_):
+        raise KeyError(f"{self.err.args[0]}; a generator needs it") from self.err
+
+    def __repr__(self):
+        return f"Missing({self.err.args[0]!r})"
+
+
+for _op in ("add", "sub", "mul", "floordiv", "truediv", "mod", "lt", "le", "gt", "ge", "neg", "int", "index"):
+    setattr(Missing, f"__{_op}__", Missing._raise)
+    setattr(Missing, f"__r{_op}__", Missing._raise)
+
+
+def _const(rid: str, where: str = ""):
+    """`rule(rid, where)` for a module constant: a `Missing` when the kit has no answer."""
+    try:
+        return rule(rid, where)
+    except KeyError as e:
+        return Missing(e)
+
+
 def cut(cif_layer: str) -> tuple[int, int, int]:
     """(border, size, separation) of the cut array Magic writes for `cif_layer`: LayoutRack's
     `cut_array` of its role (`CUT_ROLES`)."""
@@ -267,14 +295,14 @@ POLY_PAD = 350                    # mos.rs:456,466,475: poly contact pad height
 NPC_EXT = (10, 100)               # mos.rs:458-459: npc past the pad (vert, horiz)
 SDM_EXT = 130                     # mos.rs:560,631, layout.rs:182,248: n/psdm past diff or tap
 
-LICON = rule("licon.1")                       # 170: s/d and poly cut
-LICON_SPACE = rule("licon.2")                 # 170: mos.rs:416,418 (340 = licon.1 + licon.2)
-GATE_LICON = rule("licon.11", "nfet,nfetlvt")  # 55: mos.rs:402 shrink_all(55)
-POLY_LICON = rule("licon.8")                  # 50: mos.rs:465 expand_all(50)
-POLY_ENDCAP = rule("poly.8", "allfetsstd")    # 130: mos.rs:475 self.w + 130
-NWELL_DIFF = rule("diff/tap.8")               # 180: mos.rs:636 expand_all(180)
-W_MIN = rule("diff/tap.2", "allfetsstd")      # 420: transistor width
-L_MIN = rule("poly.1a")                       # 150: MosLength::L150, the shortest gate
+LICON = _const("licon.1")                       # 170: s/d and poly cut
+LICON_SPACE = _const("licon.2")                 # 170: mos.rs:416,418 (340 = licon.1 + licon.2)
+GATE_LICON = _const("licon.11", "nfet,nfetlvt")  # 55: mos.rs:402 shrink_all(55)
+POLY_LICON = _const("licon.8")                  # 50: mos.rs:465 expand_all(50)
+POLY_ENDCAP = _const("poly.8", "allfetsstd")    # 130: mos.rs:475 self.w + 130
+NWELL_DIFF = _const("diff/tap.8")               # 180: mos.rs:636 expand_all(180)
+W_MIN = _const("diff/tap.2", "allfetsstd")      # 420: transistor width
+L_MIN = _const("poly.1a")                       # 150: MosLength::L150, the shortest gate
 L_MAX = 100_000                               # SpiceRack sky130A nfet/pfet_01v8 model bin: l max 1e-4 m
 assert LI_LINE == LICON == rule("li.1") and M1_SPACE == rule("met1.2")
 assert LI_SPACE - 2 * GATE_LICON == L_MIN, "mos.rs: at L150 the gate is the li1 gap less licon.11 each side"
@@ -316,8 +344,8 @@ class MosTile:
         return self.nf // 2 + 1 if self.gate_dir == LEFT else (self.nf - 1) // 2 + 1
 
 
-BUTT_LICON = rule("licon.5b")          # 60: a butted tap's contact to the diffusion it abuts
-PC_PDIFF = rule("licon.9 + psdm.5a")    # 235: a poly contact to (p-)diffusion; also > licon.14 (190)
+BUTT_LICON = _const("licon.5b")          # 60: a butted tap's contact to the diffusion it abuts
+PC_PDIFF = _const("licon.9 + psdm.5a")    # 235: a poly contact to (p-)diffusion; also > licon.14 (190)
 HALF_DUMMY_L = W_MIN                    # 420: diff/tap.2 read across a half dummy's channel (_half_dummy)
 
 
@@ -514,12 +542,12 @@ def _pmos_tile(t: PmosTile, cell):
 
 TAP_LI_END = LICON // 2            # layout.rs:110 expand_all(85): li1 ends at the outer cut edges
 TAP_VERT = 65                      # layout.rs:125 tap 65 past the cuts vertically
-LI_LICON = rule("li.5")            # 80: layout.rs:112 li1 past the cuts horizontally
-TAP_LICON = rule("licon.7")        # 120: layout.rs:125 tap past the cuts horizontally
+LI_LICON = _const("li.5")            # 80: layout.rs:112 li1 past the cuts horizontally
+TAP_LICON = _const("licon.7")        # 120: layout.rs:125 tap past the cuts horizontally
 BUTT_W = BUTT_LICON + LICON + TAP_LICON   # 350: a butted tap's length (_butt)
 assert BUTT_W >= rule("diff/tap.4") and DIFF_EXT + LICON + GATE_LICON >= rule("poly.6"), "a butted tap fits"
-NWELL_TAP = rule("diff/tap.10")    # 180: layout.rs:186 expand_all(180)
-NWELL_MIN = rule("nwell.1")        # 840: not upstream; see _ntap_tile
+NWELL_TAP = _const("diff/tap.10")    # 180: layout.rs:186 expand_all(180)
+NWELL_MIN = _const("nwell.1")        # 840: not upstream; see _ntap_tile
 
 
 def _tap_tile(xtracks: int, ytracks: int, cell):
@@ -581,12 +609,12 @@ def _ptap_tile(t: PtapTile, cell):
 
 # res.rs:284-286. The slot is the licon.1b cut (Magic's xpc is it plus li.5 each
 # side) and licon.1c long (Magic's extend is licon.1c + li.5 each end).
-SLOTTED_LICON_W = rule("licon.1b + 2 * li.5") - 2 * LI_LICON      # 190
-SLOTTED_LICON_L = rule("licon.1c + li.5") - 2 * LI_LICON          # 2000
+SLOTTED_LICON_W = _const("licon.1b + 2 * li.5") - 2 * LI_LICON      # 190
+SLOTTED_LICON_L = _const("licon.1c + li.5") - 2 * LI_LICON          # 2000
 SLOTTED_LICON_SPACING = 510                                        # res.rs:286
-POLY_SLOT = rule("licon.8a")       # 80: res.rs:409,419,423 poly past the slot
+POLY_SLOT = _const("licon.8a")       # 80: res.rs:409,419,423 poly past the slot
 RES_NPC, RES_PSDM, RES_URPM = 95, 110, 200                         # res.rs:436-438
-URPM_MIN = rule("urpm.1a")   # 1270: urpm width (KLayout sky130A deck; Magic's deck has no urpm width rule)
+URPM_MIN = _const("urpm.1a")   # 1270: urpm width (KLayout sky130A deck; Magic's deck has no urpm width rule)
 POLYCUT_W = 5                                                      # res.rs:447
 RES_LCM = (LI_LINE + LI_SPACE, M1_LINE + M1_SPACE)                 # atoll.rs:41-54 li1/met1 pitches: res.rs:460-474
 # Changed from upstream (res.rs:409,419-420,441), whose resistor starts where the
@@ -595,7 +623,7 @@ RES_LCM = (LI_LINE + LI_SPACE, M1_LINE + M1_SPACE)                 # atoll.rs:41
 # resistor (sky130A.tech cifinput `templayer xpolyterm ... grow 60`) and wants it
 # licon.1c + li.5 long, so the head is that long and POLYRES starts XPC_GROW before
 # it ends. Magic's extracted `l` is then the block's `length`.
-HEAD = rule("licon.1c + li.5")                                     # 2160
+HEAD = _const("licon.1c + li.5")                                     # 2160
 XPC_GROW = 60
 assert (SLOTTED_LICON_W, SLOTTED_LICON_L) == (190, 2000), "res.rs:284-285"
 
@@ -732,10 +760,10 @@ def _serpentine_resistor(r: SerpentineResistorCell, cell):
 
 # Upstream cap.rs has a schematic only; this layout is new: a capm plate on a
 # met3 bottom plate, contacted from met4 through a via3 array.
-CAPM_M3 = rule("capm.3")                                  # met3 past capm
+CAPM_M3 = _const("capm.3")                                  # met3 past capm
 VIA3_BORDER, VIA3, VIA3_SPACE = cut("VIA3")               # 60, 200, 200
-CAPM_VIA3 = rule("capm.4 - via3.4") + VIA3_BORDER         # capm past a via3 cut
-CAPM_MIN = rule("capm.1")
+CAPM_VIA3 = _const("capm.4 - via3.4") + VIA3_BORDER         # capm past a via3 cut
+CAPM_MIN = _const("capm.1")
 M3_TAB = 1000                                             # rla choice: the bottom-plate terminal past the plate
 
 
@@ -957,19 +985,19 @@ def seal_ring(width: Length, height: Length, workdir: str, *, pdk_root: str | No
 # ------------------------------------------------- diode, varactor, iso-NMOS
 # New generators (no upstream layout): numbers from LayoutRack, each rule id named.
 
-DIFF_LICON = rule("licon.5a", "ndic")          # 40: diode overlap of its contact
-DIFF_LICON_ONE = rule("licon.5c", "ndic")      # 60: ... in one direction
-LI_AREA = rule("li.6", "allli,*obsli,coreli")  # 56100
-TAP_GATE = rule("licon.10", "nsc")             # 250: tap contact to varactor gate
-VAR_NWELL = rule("varac.5")                    # 150: n-well overlap of varactor poly (SkyWater's table)
-PC_DIFF = rule("licon.14")                     # 190: poly contact to diffusion
-POLY_PC = rule("licon.8")                      # 50: poly around a poly contact
-POLY_PC_ONE = rule("licon.8a")                 # 80: ... in one direction
-NDIFF_NWELL = rule("diff/tap.9", "*ndiff")     # 340: n-diffusion to n-well
-DNWELL_MIN = rule("dnwell.2")                  # 3000
-NWELL_OUT = rule("nwell.5")                    # 400: n-well past the deep n-well edge, outward (SkyWater's table)
-NWELL_IN = rule("nwell.6")                     # 1030: ... inward (KLayout deck)
-NPC_PC = rule("licon.15")                      # 100: npc past the poly contact (SkyWater's table; mos.rs:458-459 NPC_EXT)
+DIFF_LICON = _const("licon.5a", "ndic")          # 40: diode overlap of its contact
+DIFF_LICON_ONE = _const("licon.5c", "ndic")      # 60: ... in one direction
+LI_AREA = _const("li.6", "allli,*obsli,coreli")  # 56100
+TAP_GATE = _const("licon.10", "nsc")             # 250: tap contact to varactor gate
+VAR_NWELL = _const("varac.5")                    # 150: n-well overlap of varactor poly (SkyWater's table)
+PC_DIFF = _const("licon.14")                     # 190: poly contact to diffusion
+POLY_PC = _const("licon.8")                      # 50: poly around a poly contact
+POLY_PC_ONE = _const("licon.8a")                 # 80: ... in one direction
+NDIFF_NWELL = _const("diff/tap.9", "*ndiff")     # 340: n-diffusion to n-well
+DNWELL_MIN = _const("dnwell.2")                  # 3000
+NWELL_OUT = _const("nwell.5")                    # 400: n-well past the deep n-well edge, outward (SkyWater's table)
+NWELL_IN = _const("nwell.6")                     # 1030: ... inward (KLayout deck)
+NPC_PC = _const("licon.15")                      # 100: npc past the poly contact (SkyWater's table; mos.rs:458-459 NPC_EXT)
 
 
 def _cuts(lo: int, hi: int, inset: int) -> list[int]:
@@ -1030,8 +1058,8 @@ def _diode_body(d, cell, sdm: str):
     return diff, _draw(cell, "li1", li)
 
 
-DIFF_TAP = rule("diff/tap.3")                  # 270: the diode's diffusion to its n-tap
-PDIFF_NWELL = rule("diff/tap.8")               # 180: n-well past the p-diffusion
+DIFF_TAP = _const("diff/tap.3")                  # 270: the diode's diffusion to its n-tap
+PDIFF_NWELL = _const("diff/tap.8")               # 180: n-well past the p-diffusion
 
 
 @block(io=Io(a=InOut, k=InOut))

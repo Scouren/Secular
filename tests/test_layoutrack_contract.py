@@ -99,7 +99,7 @@ def rla_lookups():
     with open(S.__file__, encoding="utf-8") as f:
         calls = [n for n in ast.walk(ast.parse(f.read())) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)]
     const = [n for n in calls if n.args and all(isinstance(a, ast.Constant) for a in n.args)]
-    rules = {(n.args[0].value, n.args[1].value if len(n.args) > 1 else "") for n in const if n.func.id == "rule"}
+    rules = {(n.args[0].value, n.args[1].value if len(n.args) > 1 else "") for n in const if n.func.id in ("rule", "_const")}
     cuts = {n.args[0].value for n in const if n.func.id == "cut"}
     for _, _, cif, _, bot, top in S._LEVELS:
         rules |= {(k, "") for k in (*bot, *top) if k}

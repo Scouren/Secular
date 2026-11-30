@@ -2,6 +2,18 @@
 
 What changed for someone writing layouts with `rla`. Newest first.
 
+## 0.2.1 (2026-11-30)
+
+- `examples/asap7/ota5t.py`: the 5-transistor OTA of Schemify's ASAP7 example (common-centroid
+  input pair, PMOS mirror load, NMOS tail and bias diode; pins INP, INN, IBIAS, OUT, VDD, VSS), one
+  nf = 1 tile per finger, rows joined by m2 track bands. KLayout DRC clean; `tests/test_asap7.py`
+  checks its nets and that its devices are the schematic's (M1-M6, terminals and fins).
+- `examples/asap7/cells.py` also writes `inv_rvt.gds`: the inverter with pins A, Y, VDD, VSS.
+- `rla.sky130` imports on a kit whose LayoutRack answers lack some rules (ciel's sky130A has no
+  answer for urpm.1a, licon.5a/5c and nwell.6). Such a module constant is now `rla.sky130.Missing`,
+  which raises the lookup's `KeyError` only when a generator uses it (the poly resistor, the diode,
+  the deep-n-well NMOS); MOS tiles and taps draw as before. `tests/test_sky130_kit.py` checks it.
+
 ## 0.2.0 (2026-11-30)
 
 - New technology: `rla.asap7` lays out ASAP7, the 7 nm predictive FinFET PDK. `NmosFin` and

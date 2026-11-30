@@ -17,6 +17,7 @@ import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
+from collections import Counter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "python"), os.path.join(ROOT, "examples", "asap7")]
@@ -25,6 +26,8 @@ from rla import Cell, Library, Rect, Shape, Transform  # noqa: E402
 from rla.asap7 import ASAP7, CPP, FIN_P, GATE_L, NmosFin, NtapFin, PmosFin, PtapFin, ViaStack  # noqa: E402
 from rla.verify import write_gds  # noqa: E402
 import cells  # noqa: E402  examples/asap7/cells.py
+import ota5t  # noqa: E402  examples/asap7/ota5t.py
+from rla import connect  # noqa: E402
 
 DECK = os.path.join(os.environ.get("ASAP7_ROOT", ""), "drc", "asap7.lydrc")
 KLAYOUT = shutil.which("klayout")
@@ -40,7 +43,47 @@ def drc(cell, name: str) -> list[str]:
         return [i.findtext("category").strip("'") for i in ET.parse(rdb).getroot().iter("item")]
 
 
+def nets(cell) -> dict:
+    """rla.connect over ASAP7's conducting layers: shorts, opens, label -> component count, and
+    the devices: Counter of (nmos | pmos, gate net, sorted s/d nets, fins), one per gate finger."""
+    ren = {"active": "diff", "gate": "poly"}       # connect.devices splits diff by poly: s/d apart
+    rows = [{**r, "layer": ren.get(r["layer"], r["layer"]), "name": f"r{i}"} for i, r in enumerate(connect.rows_of(cell))]
+    out = connect.extract(rows, [["diff", "lisd", None], ["poly", "lig", None], ["lisd", "m1", "v0"],
+                                 ["lig", "m1", "v0"], ["m1", "m2", "v1"], ["m2", "m3", "v2"]])
+    comp = {n: "/".join(c["nets"]) for c in out["components"] for n in c["shapes"]}
+    ov = lambda a, b: a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+    wells = [r["box"] for r in rows if r["layer"] == "nwell"]
+    devs = Counter()
+    for d in (r for r in rows if r["layer"] == "diff"):
+        sd = tuple(sorted(comp[n] for n in comp if n.startswith(d["name"] + "#")))
+        for g in (r for r in rows if r["layer"] == "poly" and ov(r["box"], d["box"])):
+            kind = "pmos" if any(ov(d["box"], w) for w in wells) else "nmos"
+            devs[(kind, comp[g["name"]], sd, (d["box"][3] - d["box"][1]) // FIN_P)] += 1
+    return {"shorts": [out["components"][i]["nets"] for i in out["shorts"]], "opens": out["opens"],
+            "nets": {k: len(v) for k, v in out["nets"].items()}, "devices": devs}
+
+
+OTAS = [ota5t.Ota5t(), ota5t.Ota5t(2, 1, 3, 1, 2, 3, 1, 1, "lvt"), ota5t.Ota5t(1, 3, 1, 2, 1, 1, 3, 0)]
+
+
 class Tiles(unittest.TestCase):
+    def test_ota_nets(self):
+        """Every net of the OTA is one piece, and no two nets touch."""
+        lib = Library(ASAP7)
+        for t in OTAS:
+            with self.subTest(t):
+                n = nets(lib.layout(t))
+                self.assertEqual((n["shorts"], n["opens"]), ([], []))
+                self.assertEqual(sorted(n["nets"]), ["IBIAS", "INN", "INP", "OUT", "VDD", "VSS", "mir", "tail"])
+
+    def test_ota_devices_are_the_schematic(self):
+        """ota5t.shcomp: M1..M6, nf = 2 each (two single-finger tiles), fins as given."""
+        n = nets(Library(ASAP7).layout(ota5t.Ota5t()))
+        self.assertEqual(n["devices"], Counter({
+            ("nmos", "INP", ("mir", "tail"), 2): 2, ("nmos", "INN", ("OUT", "tail"), 2): 2,      # M1, M2
+            ("pmos", "mir", ("VDD", "mir"), 2): 2, ("pmos", "mir", ("OUT", "VDD"), 2): 2,       # M3, M4
+            ("nmos", "IBIAS", ("VSS", "tail"), 4): 2, ("nmos", "IBIAS", ("IBIAS", "VSS"), 2): 2}))  # M5, M6
+
     def test_mos_ports_and_pitch(self):
         lib = Library(ASAP7)
         c = lib.layout(NmosFin(nfin=3, nf=2))
@@ -65,7 +108,8 @@ class Drc(unittest.TestCase):
     def test_example_cells_clean(self):
         lib = Library(ASAP7)
         for name, blk in (("inverter", cells.Inverter()), ("diff_pair", cells.DiffPair()),
-                          ("inverter_1fin", cells.Inverter(1, 1)), ("diff_pair_1fin", cells.DiffPair(1))):
+                          ("inverter_1fin", cells.Inverter(1, 1)), ("diff_pair_1fin", cells.DiffPair(1)),
+                          *((f"ota5t_{i}", t) for i, t in enumerate(OTAS))):
             with self.subTest(name):
                 self.assertEqual(drc(lib.layout(blk), name), [])
 

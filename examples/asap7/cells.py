@@ -1,6 +1,6 @@
 """Two ASAP7 cells built from `rla.asap7` tiles: an inverter and a 2-fin NMOS differential pair.
 
-    PYTHONPATH=python python3 examples/asap7/cells.py OUTDIR   # OUTDIR/{inverter,diff_pair}.gds
+    PYTHONPATH=python python3 examples/asap7/cells.py OUTDIR   # OUTDIR/{inverter,inv_rvt,diff_pair}.gds
 
 Each GDS carries m1/m2/m3 pin shapes and labels (`rla.verify.write_gds`). Both pass the KLayout
 deck of OpenROAD-flow-scripts (`flow/platforms/asap7/drc/asap7.lydrc`): tests/test_asap7.py.
@@ -63,13 +63,18 @@ def diff_pair_layout(t: DiffPair, cell):
     return Bundle(d1=m1.io.sd[0], d2=m2.io.sd[1], g1=m1.io.g, g2=m2.io.g, s=tail.io.top, b=tap.io.vnb)
 
 
+# inv_rvt: the inverter under the pin names of Schemify's ASAP7 examples.
+INV_RVT_PINS = {"din": "A", "dout": "Y", "vdd": "VDD", "vss": "VSS"}
+
+
 def write(outdir: str) -> dict[str, str]:
-    """Write inverter.gds and diff_pair.gds into `outdir`; returns cell name -> path."""
+    """Write inverter.gds, inv_rvt.gds and diff_pair.gds into `outdir`; returns cell name -> path."""
     lib, out = Library(ASAP7), {}
-    for name, blk in (("inverter", Inverter()), ("diff_pair", DiffPair())):
+    for name, blk, rename in (("inverter", Inverter(), {}), ("inv_rvt", Inverter(), INV_RVT_PINS),
+                              ("diff_pair", DiffPair(), {})):
         cell = lib.layout(blk)
         out[name] = os.path.join(outdir, f"{name}.gds")
-        write_gds(cell, out[name], name, {k: [s] for k, s in cell.bundle.items()})
+        write_gds(cell, out[name], name, {rename.get(k, k): [s] for k, s in cell.bundle.items()})
     return out
 
 

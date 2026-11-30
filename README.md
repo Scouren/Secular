@@ -133,11 +133,13 @@ nmos = lib.layout(NmosFin(nfin=2, nf=2))
 print(len(nmos.bundle.sd), nmos.bundle.g.layer)       # 3 m1  (s/d lines and the gate pad)
 ```
 
-`examples/asap7/cells.py` builds an inverter and a 2-fin differential pair from these tiles and
-writes their GDS (`PYTHONPATH=python python3 examples/asap7/cells.py OUTDIR`). Both pass the KLayout
+`examples/asap7/cells.py` builds an inverter and a 2-fin differential pair from these tiles, and
+`examples/asap7/ota5t.py` a 5-transistor OTA (common-centroid input pair, PMOS mirror, NMOS tail,
+pins INP, INN, IBIAS, OUT, VDD, VSS). Each writes its GDS
+(`PYTHONPATH=python python3 examples/asap7/ota5t.py OUTDIR`). All pass the KLayout
 deck of [OpenROAD-flow-scripts](https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts)
 (`flow/platforms/asap7/drc/asap7.lydrc`); `tests/test_asap7.py` runs it when `ASAP7_ROOT` points
-at that platform directory.
+at that platform directory, and checks the OTA's nets with `rla.connect` (no shorts, no opens).
 
 ### Design rules, layers and decks from LayoutRack
 
