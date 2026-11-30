@@ -55,9 +55,8 @@ and `<layer>.label`. Colours, order and `view` are rla's own presentation.
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass, field
 
-from . import (Bundle, Cell, Error, In, InOut, Io, Length, MissingImplementation, OffGrid, Rect, Shape, Transform, _len, block,
+from . import (Bundle, Cell, Error, Tech, In, InOut, Io, Length, MissingImplementation, OffGrid, Rect, Shape, Transform, _len, block,
                layout, nm)
 
 try:
@@ -71,17 +70,6 @@ except (ImportError, OSError) as _e:
         "PYTHONPATH (a checkout beside this one: PYTHONPATH=python:../LayoutRack/python) with its extension "
         f"built (`nix develop -c zig build py` there). Cause: {type(_e).__name__}: {_e}") from _e
 _Q = PDK.query()
-
-
-@dataclass(frozen=True)
-class Tech:
-    name: str
-    grid: int                      # manufacturing grid, DBU
-    layers: dict[str, tuple[int, int]]
-    colors: dict[str, str] = field(default_factory=dict)
-    order: dict[str, int] = field(default_factory=dict)
-    pins: dict[str, tuple[tuple[int, int], tuple[int, int]]] = field(default_factory=dict)  # layer -> (pin, label)
-    view: dict[str, str] = field(default_factory=dict)  # layer -> "hide" | "outline" | "cut" (rla.svg_text)
 
 
 # rla's layer names, in drawing order; GDS pairs from LayoutRack.

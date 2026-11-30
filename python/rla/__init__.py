@@ -39,6 +39,7 @@ __all__ = [
     "Length", "nm", "um", "Lin", "Point", "Vec", "vec", "mid", "affine",
     "Rect", "Polygon", "Path", "Transform", "Shape", "Group", "Instance", "Cell", "Bundle",
     "Span", "Port", "Constraint", "Check", "Either", "Solution", "Registry", "Library", "block", "layout", "Io", "In", "Out", "InOut",
+    "Tech",
     "flatten", "solve_rows", "gds_bytes", "svg_text", "write_svg",
     # rla.route (plan 12), re-exported
     "E", "N", "W", "S", "H", "V", "Leg", "Via", "ViaSpec", "Tracks", "Route", "Box", "Ring",
@@ -1279,6 +1280,20 @@ def block(io: Io | None = None):
         cls.__rla_name__ = f"{cls.__module__}.{cls.__qualname__}"
         return cls
     return wrap
+
+
+@dataclasses.dataclass(frozen=True)
+class Tech:
+    """A technology: its name, manufacturing grid (DBU) and layer map; `rla.sky130.SKY130`,
+    `rla.asap7.ASAP7`. `pins` maps a layer to its (pin, label) GDS pairs; `view` a layer to
+    "hide" | "outline" | "cut" for `svg_text`."""
+    name: str
+    grid: int
+    layers: dict[str, tuple[int, int]]
+    colors: dict[str, str] = dataclasses.field(default_factory=dict)
+    order: dict[str, int] = dataclasses.field(default_factory=dict)
+    pins: dict[str, tuple[tuple[int, int], tuple[int, int]]] = dataclasses.field(default_factory=dict)
+    view: dict[str, str] = dataclasses.field(default_factory=dict)
 
 
 def _block_name(t) -> str:

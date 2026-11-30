@@ -2,6 +2,18 @@
 
 What changed for someone writing layouts with `rla`. Newest first.
 
+## 0.2.0 (2026-11-30)
+
+- New technology: `rla.asap7` lays out ASAP7, the 7 nm predictive FinFET PDK. `NmosFin` and
+  `PmosFin` take `nfin` fins, `nf` fingers on the fixed 54 nm gate pitch (L = 20 nm) and a VT
+  (rvt, lvt, slvt), with dummy gates at both ends, LISD source/drain contacts and one LIG gate
+  contact, all brought up to m1 pins. `PtapFin`, `NtapFin` and an m1-m3 `ViaStack` complete it.
+  Rules are literals with their DRM rule ids; no PDK checkout is needed.
+- `examples/asap7/cells.py`: an inverter and a 2-fin differential pair from those tiles. Both, and
+  every tile variant in `tests/test_asap7.py`, pass the OpenROAD-flow-scripts KLayout DRC deck.
+- `rla.Tech` moved from `rla.sky130` into `rla` (`rla.sky130.Tech` still works), so a technology
+  module no longer needs LayoutRack to define its layers.
+
 ## 0.1.1 (2026-11-30)
 
 - Removed `rla.generators` (`diff_pair`, `current_mirror`, `mos_cap`, `res_array`) and its eight
