@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320">
+<title>Secular</title>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0.35" y2="1">
+    <stop offset="0" stop-color="#1A2942"/><stop offset="1" stop-color="#0B1322"/>
+  </linearGradient>
+  <radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="160.0" cy="147.20000000000002" r="198.4">
+    <stop offset="0" stop-color="#A98BFF" stop-opacity="0.26"/>
+    <stop offset="1" stop-color="#A98BFF" stop-opacity="0"/>
+  </radialGradient>
+  <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+    <circle cx="8" cy="8" r="1.15" fill="#FFFFFF" fill-opacity="0.075"/>
+  </pattern>
+  <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect width="10" height="10" fill="#A98BFF" fill-opacity="0.16"/>
+    <line x1="0" y1="0" x2="0" y2="10" stroke="#A98BFF" stroke-width="3.2" stroke-opacity="0.75"/>
+  </pattern>
+</defs>
+<rect x="8" y="8" width="1264" height="304" rx="44" fill="url(#bg)"/>
+<rect x="8" y="8" width="1264" height="304" rx="44" fill="url(#dots)"/>
+<rect x="8" y="8" width="1264" height="304" rx="44" fill="url(#glow)"/>
+<rect x="9.5" y="9.5" width="1261" height="301" rx="42.5" fill="none" stroke="#A98BFF" stroke-opacity="0.45" stroke-width="3"/>
+<rect x="900" y="48" width="130" height="36" fill="#A98BFF" fill-opacity="0.07" stroke="#A98BFF" stroke-opacity="0.22" stroke-width="3"/><rect x="1050" y="40" width="36" height="150" fill="#FF7A9C" fill-opacity="0.07" stroke="#FF7A9C" stroke-opacity="0.22" stroke-width="3"/><rect x="1104" y="96" width="140" height="44" fill="#5FD3A6" fill-opacity="0.07" stroke="#5FD3A6" stroke-opacity="0.22" stroke-width="3"/><rect x="930" y="108" width="90" height="84" fill="#A98BFF" fill-opacity="0.07" stroke="#A98BFF" stroke-opacity="0.22" stroke-width="3"/><rect x="1130" y="160" width="100" height="30" fill="#A98BFF" fill-opacity="0.07" stroke="#A98BFF" stroke-opacity="0.22" stroke-width="3"/><rect x="1190" y="36" width="28" height="110" fill="#FF7A9C" fill-opacity="0.07" stroke="#FF7A9C" stroke-opacity="0.22" stroke-width="3"/>
+<g transform="translate(36 32)"><rect x="56" y="102" width="144" height="52" fill="#5FD3A6" fill-opacity="0.18" stroke="#5FD3A6" stroke-width="5"/>
+<path d="M96 60 H160 V182 H144 V82 H112 V182 H96 Z" fill="#FF7A9C" fill-opacity="0.45" stroke="#FF7A9C" stroke-width="5" stroke-linejoin="round"/>
+<path d="M64 98 H92 V186 H164 V98 H192 V210 H64 Z" fill="url(#hatch)" stroke="#A98BFF" stroke-width="5" stroke-linejoin="round"/>
+<path d="M118 98 H138 V158 H118 Z" fill="url(#hatch)" stroke="#A98BFF" stroke-width="5" stroke-linejoin="round"/>
+<g fill="#EAF1FA"><rect x="72" y="112" width="12" height="12"/><rect x="72" y="134" width="12" height="12"/><rect x="172" y="112" width="12" height="12"/><rect x="172" y="134" width="12" height="12"/><rect x="122" y="123" width="12" height="12"/><rect x="122" y="66" width="12" height="12"/></g></g>
+<text x="318" y="172" font-family="Iosevka, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-weight="800" font-size="108" fill="#EAF1FA">Secular</text>
+<rect x="322" y="198" width="72" height="6" rx="3" fill="#A98BFF"/>
+<text x="322" y="246" font-family="'DejaVu Sans', 'Liberation Sans', Arial, sans-serif" font-size="30" fill="#8FA3BD">Analog IC layouts as relationships, not coordinates</text>
+</svg>

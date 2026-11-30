@@ -1,3 +1,5 @@
+![Secular](icon.png)
+
 # Secular
 
 **Write analog IC layouts as relationships, not coordinates.** `rla` is a Python layout library on a
@@ -287,6 +289,6 @@ nix develop -c zig build examples                    # regenerate examples/EXAMP
 
 ## License
 
-Secular has no license yet. The SKY130 device generators are ported from
-[UC Berkeley Substrate 2](https://github.com/ucb-substrate/substrate2) (BSD 3-Clause); its notice is at
+MIT. See [LICENSE](LICENSE). The SKY130 device generators are ported from
+[UC Berkeley Substrate 2](https://github.com/ucb-substrate/substrate2) (BSD 3-Clause); its notice stays at
 the top of [`python/rla/sky130.py`](python/rla/sky130.py).

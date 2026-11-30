@@ -20,7 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PKG = os.path.join(ROOT, "python", "rla")
 # What `zig build py` needs, plus what the wheel ships.
 SDIST = ["build.zig", "build.zig.zon", "src", "lint", "python",
-         "scripts/wheel_backend.py", "pyproject.toml", "README.md"]
+         "scripts/wheel_backend.py", "pyproject.toml", "LICENSE", "README.md"]
 GLIBC = "2.28"
 
 
@@ -31,7 +31,6 @@ def _version():
 
 def _metadata():
     readme = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
-    # ponytail: no License field; the repository has no licence yet.
     return (
         "Metadata-Version: 2.4\n"
         "Name: rla\n"
@@ -39,6 +38,8 @@ def _metadata():
         "Summary: Analog IC layout as relationships, not coordinates: Substrate 2's layout model on a Zig core\n"
         "Project-URL: Homepage, https://github.com/Scouren/Secular\n"
         "Project-URL: Issues, https://github.com/Scouren/Secular/issues\n"
+        "License-Expression: MIT\n"
+        "License-File: LICENSE\n"
         "Requires-Python: >=3.10\n"
         "Description-Content-Type: text/markdown\n"
         "\n" + readme
@@ -68,6 +69,8 @@ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
             with open(os.path.join(PKG, n), "rb") as f:
                 files[f"rla/{n}"] = f.read()
     files[f"{dist}/METADATA"] = _metadata().encode()
+    with open(os.path.join(ROOT, "LICENSE"), "rb") as f:
+        files[f"{dist}/licenses/LICENSE"] = f.read()
     files[f"{dist}/WHEEL"] = f"Wheel-Version: 1.0\nGenerator: rla\nRoot-Is-Purelib: false\nTag: {tag}\n".encode()
     record = io.StringIO()
     for name, data in files.items():

@@ -3,8 +3,8 @@
 Pages: the README as the introduction, examples/EXAMPLES.md, one page per example
 category (each example's title, `about`, expected outcome and SVG, read from
 examples/real/<id>.json), docs/status.md and docs/research/*.md. A relative link to
-one of those files becomes a link to its page; any other repository file becomes a
-GitHub link; a link out of the repository fails the build.
+one of those files becomes a link to its page, a PNG is copied into the book, any other
+repository file becomes a GitHub link; a link out of the repository fails the build.
 
 Run: python3 scripts/book.py && mdbook build docs
 """
@@ -36,6 +36,9 @@ def relink(text: str, src: str, page: str, pages: dict[str, str]) -> str:
             sys.exit(f"{src}: link {url!r} leaves the repository")
         if target in pages:
             new = posixpath.relpath(pages[target], posixpath.dirname(page) or ".")
+        elif target.endswith(".png"):  # an image (the logo): copied beside the book's pages
+            shutil.copy(ROOT / target, OUT / posixpath.basename(target))
+            new = posixpath.relpath(posixpath.basename(target), posixpath.dirname(page) or ".")
         else:
             new = BLOB + target
         return f"]({new}{'#' + frag if frag else ''})"
