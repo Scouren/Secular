@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8307.6 6169.6" width="900" role="img" aria-label="generator-mos-cap-pmos" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">
+<defs><pattern id="p-li1" patternUnits="userSpaceOnUse" width="103.8" height="103.8" patternTransform="rotate(45)"><rect width="103.8" height="103.8" fill="#8a6bbf" fill-opacity=".14"/><line x1="0" y1="0" x2="0" y2="103.8" stroke="#8a6bbf" stroke-width="22.8" stroke-opacity=".7"/></pattern><pattern id="p-met1" patternUnits="userSpaceOnUse" width="126.5" height="126.5" patternTransform="rotate(-45)"><rect width="126.5" height="126.5" fill="#147d92" fill-opacity=".14"/><line x1="0" y1="0" x2="0" y2="126.5" stroke="#147d92" stroke-width="27.8" stroke-opacity=".7"/></pattern><pattern id="p-met2" patternUnits="userSpaceOnUse" width="149.2" height="149.2" patternTransform="rotate(45)"><rect width="149.2" height="149.2" fill="#8055aa" fill-opacity=".14"/><line x1="0" y1="0" x2="0" y2="149.2" stroke="#8055aa" stroke-width="32.8" stroke-opacity=".7"/></pattern><pattern id="p-met3" patternUnits="userSpaceOnUse" width="171.8" height="171.8" patternTransform="rotate(-45)"><rect width="171.8" height="171.8" fill="#c67c22" fill-opacity=".14"/><line x1="0" y1="0" x2="0" y2="171.8" stroke="#c67c22" stroke-width="37.8" stroke-opacity=".7"/></pattern><pattern id="p-met4" patternUnits="userSpaceOnUse" width="194.5" height="194.5" patternTransform="rotate(45)"><rect width="194.5" height="194.5" fill="#38824f" fill-opacity=".14"/><line x1="0" y1="0" x2="0" y2="194.5" stroke="#38824f" stroke-width="42.8" stroke-opacity=".7"/></pattern><pattern id="p-met5" patternUnits="userSpaceOnUse" width="217.1" height="217.1" patternTransform="rotate(-45)"><rect width="217.1" height="217.1" fill="#b54c5c" fill-opacity=".14"/><line x1="0" y1="0" x2="0" y2="217.1" stroke="#b54c5c" stroke-width="47.8" stroke-opacity=".7"/></pattern></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="188.8,5338.8 8118.8,5338.8 8118.8,188.8 188.8,188.8" fill="none" fill-opacity="0" stroke="#91a3cb" stroke-width="8.8" stroke-dasharray="94.4 56.6"><title>nwell.0.0 · nwell</title></polygon>
+<rect x="1708.8" y="1763.8" width="1210.0" height="1000.0" fill="#c67c22" fill-opacity="0.45" stroke="#c67c22" stroke-width="8.8"><title>unit.C.0.0/S8 · diff</title></rect>
+<rect x="3548.8" y="1763.8" width="1210.0" height="1000.0" fill="#c67c22" fill-opacity="0.45" stroke="#c67c22" stroke-width="8.8"><title>unit.C.0.1/S8 · diff</title></rect>
+<rect x="5388.8" y="1763.8" width="1210.0" height="1000.0" fill="#c67c22" fill-opacity="0.45" stroke="#c67c22" stroke-width="8.8"><title>unit.C.0.2/S8 · diff</title></rect>
+<rect x="618.8" y="4498.8" width="7070.0" height="410.0" fill="#5a9e6f" fill-opacity="0.32" stroke="#5a9e6f" stroke-width="8.8"><title>tap.tap.S · tap · b</title></rect>
+<rect x="618.8" y="618.8" width="7070.0" height="410.0" fill="#5a9e6f" fill-opacity="0.32" stroke="#5a9e6f" stroke-width="8.8"><title>tap.tap.N · tap · b</title></rect>
+<rect x="618.8" y="1028.8" width="410.0" height="3470.0" fill="#5a9e6f" fill-opacity="0.32" stroke="#5a9e6f" stroke-width="8.8"><title>tap.tap.W · tap · b</title></rect>
+<rect x="7278.8" y="1028.8" width="410.0" height="3470.0" fill="#5a9e6f" fill-opacity="0.32" stroke="#5a9e6f" stroke-width="8.8"><title>tap.tap.E · tap · b</title></rect>
+<rect x="2063.8" y="3148.8" width="775.0" height="350.0" fill="#b54c5c" fill-opacity="0.32" stroke="#b54c5c" stroke-width="8.8"><title>unit.C.0.0/S12 · poly</title></rect>
+<rect x="2063.8" y="1633.8" width="500.0" height="1865.0" fill="#b54c5c" fill-opacity="0.32" stroke="#b54c5c" stroke-width="8.8"><title>unit.C.0.0/S13 · poly</title></rect>
+<rect x="3903.8" y="3148.8" width="775.0" height="350.0" fill="#b54c5c" fill-opacity="0.32" stroke="#b54c5c" stroke-width="8.8"><title>unit.C.0.1/S12 · poly</title></rect>
+<rect x="3903.8" y="1633.8" width="500.0" height="1865.0" fill="#b54c5c" fill-opacity="0.32" stroke="#b54c5c" stroke-width="8.8"><title>unit.C.0.1/S13 · poly</title></rect>
+<rect x="5743.8" y="3148.8" width="775.0" height="350.0" fill="#b54c5c" fill-opacity="0.32" stroke="#b54c5c" stroke-width="8.8"><title>unit.C.0.2/S12 · poly</title></rect>
+<rect x="5743.8" y="1633.8" width="500.0" height="1865.0" fill="#b54c5c" fill-opacity="0.32" stroke="#b54c5c" stroke-width="8.8"><title>unit.C.0.2/S13 · poly</title></rect>
+<rect x="838.8" y="4618.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.S.licon.0.0 · licon1 · b</title></rect>
+<rect x="1178.8" y="4618.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.S.licon.0.1 · licon1 · b</title></rect>
+<rect x="1518.8" y="4618.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.S.licon.0.2 · licon1 · b</title></rect>
+<rect x="1858.8" y="4618.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.S.licon.0.3 · licon1 · b</title></rect>
+<rect x="2198.8" y="4618.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.S.licon.0.4 · licon1 · b</title></rect>
+<rect x="2538.8" y="4618.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.S.licon.0.5 · licon1 · b</title></rect>
+<rect x="2878.8" y="4618.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.S.licon.0.6 · licon1 · b</title></rect>
+<rect x="3218.8" y="4618.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.S.licon.0.7 · licon1 · b</title></rect>
+<rect x="3558.8" y="4618.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.S.licon.0.8 · licon1 · b</title></rect>
+<rect x="3898.8" y="4618.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.S.licon.0.9 · licon1 · b</title></rect>
+<rect x="4238.8" y="4618.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.S.licon.0.10 · licon1 · b</title></rect>
+<rect x="4578.8" y="4618.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.S.licon.0.11 · licon1 · b</title></rect>
+<rect x="4918.8" y="4618.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.S.licon.0.12 · licon1 · b</title></rect>
+<rect x="5258.8" y="4618.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.S.licon.0.13 · licon1 · b</title></rect>
+<rect x="5598.8" y="4618.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.S.licon.0.14 · licon1 · b</title></rect>
+<rect x="5938.8" y="4618.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.S.licon.0.15 · licon1 · b</title></rect>
+<rect x="6278.8" y="4618.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.S.licon.0.16 · licon1 · b</title></rect>
+<rect x="6618.8" y="4618.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.S.licon.0.17 · licon1 · b</title></rect>
+<rect x="6958.8" y="4618.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.S.licon.0.18 · licon1 · b</title></rect>
+<rect x="7298.8" y="4618.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.S.licon.0.19 · licon1 · b</title></rect>
+<rect x="838.8" y="738.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.N.licon.0.0 · licon1 · b</title></rect>
+<rect x="1178.8" y="738.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.N.licon.0.1 · licon1 · b</title></rect>
+<rect x="1518.8" y="738.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.N.licon.0.2 · licon1 · b</title></rect>
+<rect x="1858.8" y="738.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.N.licon.0.3 · licon1 · b</title></rect>
+<rect x="2198.8" y="738.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.N.licon.0.4 · licon1 · b</title></rect>
+<rect x="2538.8" y="738.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.N.licon.0.5 · licon1 · b</title></rect>
+<rect x="2878.8" y="738.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.N.licon.0.6 · licon1 · b</title></rect>
+<rect x="3218.8" y="738.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.N.licon.0.7 · licon1 · b</title></rect>
+<rect x="3558.8" y="738.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.N.licon.0.8 · licon1 · b</title></rect>
+<rect x="3898.8" y="738.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.N.licon.0.9 · licon1 · b</title></rect>
+<rect x="4238.8" y="738.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.N.licon.0.10 · licon1 · b</title></rect>
+<rect x="4578.8" y="738.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.N.licon.0.11 · licon1 · b</title></rect>
+<rect x="4918.8" y="738.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.N.licon.0.12 · licon1 · b</title></rect>
+<rect x="5258.8" y="738.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.N.licon.0.13 · licon1 · b</title></rect>
+<rect x="5598.8" y="738.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.N.licon.0.14 · licon1 · b</title></rect>
+<rect x="5938.8" y="738.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.N.licon.0.15 · licon1 · b</title></rect>
+<rect x="6278.8" y="738.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.N.licon.0.16 · licon1 · b</title></rect>
+<rect x="6618.8" y="738.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.N.licon.0.17 · licon1 · b</title></rect>
+<rect x="6958.8" y="738.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.N.licon.0.18 · licon1 · b</title></rect>
+<rect x="7298.8" y="738.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.N.licon.0.19 · licon1 · b</title></rect>
+<rect x="738.8" y="4208.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.W.licon.0.0 · licon1 · b</title></rect>
+<rect x="738.8" y="3868.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.W.licon.1.0 · licon1 · b</title></rect>
+<rect x="738.8" y="3528.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.W.licon.2.0 · licon1 · b</title></rect>
+<rect x="738.8" y="3188.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.W.licon.3.0 · licon1 · b</title></rect>
+<rect x="738.8" y="2848.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.W.licon.4.0 · licon1 · b</title></rect>
+<rect x="738.8" y="2508.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.W.licon.5.0 · licon1 · b</title></rect>
+<rect x="738.8" y="2168.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.W.licon.6.0 · licon1 · b</title></rect>
+<rect x="738.8" y="1828.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.W.licon.7.0 · licon1 · b</title></rect>
+<rect x="738.8" y="1488.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.W.licon.8.0 · licon1 · b</title></rect>
+<rect x="738.8" y="1148.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.W.licon.9.0 · licon1 · b</title></rect>
+<rect x="7398.8" y="4208.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.E.licon.0.0 · licon1 · b</title></rect>
+<rect x="7398.8" y="3868.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.E.licon.1.0 · licon1 · b</title></rect>
+<rect x="7398.8" y="3528.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.E.licon.2.0 · licon1 · b</title></rect>
+<rect x="7398.8" y="3188.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.E.licon.3.0 · licon1 · b</title></rect>
+<rect x="7398.8" y="2848.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.E.licon.4.0 · licon1 · b</title></rect>
+<rect x="7398.8" y="2508.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.E.licon.5.0 · licon1 · b</title></rect>
+<rect x="7398.8" y="2168.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.E.licon.6.0 · licon1 · b</title></rect>
+<rect x="7398.8" y="1828.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.E.licon.7.0 · licon1 · b</title></rect>
+<rect x="7398.8" y="1488.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.E.licon.8.0 · licon1 · b</title></rect>
+<rect x="7398.8" y="1148.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>tap.tap.E.licon.9.0 · licon1 · b</title></rect>
+<rect x="1838.8" y="2513.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>unit.C.0.0/S1 · licon1</title></rect>
+<rect x="1838.8" y="2173.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>unit.C.0.0/S2 · licon1</title></rect>
+<rect x="1838.8" y="1833.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>unit.C.0.0/S3 · licon1</title></rect>
+<rect x="2618.8" y="2513.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>unit.C.0.0/S5 · licon1</title></rect>
+<rect x="2618.8" y="2173.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>unit.C.0.0/S6 · licon1</title></rect>
+<rect x="2618.8" y="1833.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>unit.C.0.0/S7 · licon1</title></rect>
+<rect x="2618.8" y="3238.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>unit.C.0.0/S10 · licon1</title></rect>
+<rect x="3678.8" y="2513.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>unit.C.0.1/S1 · licon1</title></rect>
+<rect x="3678.8" y="2173.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>unit.C.0.1/S2 · licon1</title></rect>
+<rect x="3678.8" y="1833.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>unit.C.0.1/S3 · licon1</title></rect>
+<rect x="4458.8" y="2513.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>unit.C.0.1/S5 · licon1</title></rect>
+<rect x="4458.8" y="2173.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>unit.C.0.1/S6 · licon1</title></rect>
+<rect x="4458.8" y="1833.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>unit.C.0.1/S7 · licon1</title></rect>
+<rect x="4458.8" y="3238.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>unit.C.0.1/S10 · licon1</title></rect>
+<rect x="5518.8" y="2513.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>unit.C.0.2/S1 · licon1</title></rect>
+<rect x="5518.8" y="2173.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>unit.C.0.2/S2 · licon1</title></rect>
+<rect x="5518.8" y="1833.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>unit.C.0.2/S3 · licon1</title></rect>
+<rect x="6298.8" y="2513.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>unit.C.0.2/S5 · licon1</title></rect>
+<rect x="6298.8" y="2173.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>unit.C.0.2/S6 · licon1</title></rect>
+<rect x="6298.8" y="1833.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>unit.C.0.2/S7 · licon1</title></rect>
+<rect x="6298.8" y="3238.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>unit.C.0.2/S10 · licon1</title></rect>
+<rect x="658.8" y="4538.8" width="6990.0" height="330.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="8.8"><title>tap.li.S · li1 · b</title></rect>
+<rect x="658.8" y="658.8" width="6990.0" height="330.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="8.8"><title>tap.li.N · li1 · b</title></rect>
+<rect x="658.8" y="988.8" width="330.0" height="3550.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="8.8"><title>tap.li.W · li1 · b</title></rect>
+<rect x="7318.8" y="988.8" width="330.0" height="3550.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="8.8"><title>tap.li.E · li1 · b</title></rect>
+<rect x="1838.8" y="1528.8" width="170.0" height="1390.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="8.8"><title>unit.C.0.0/S0 · li1</title></rect>
+<rect x="2618.8" y="1528.8" width="170.0" height="1390.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="8.8"><title>unit.C.0.0/S4 · li1</title></rect>
+<rect x="2618.8" y="3148.8" width="170.0" height="850.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="8.8"><title>unit.C.0.0/S9 · li1</title></rect>
+<rect x="3678.8" y="1528.8" width="170.0" height="1390.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="8.8"><title>unit.C.0.1/S0 · li1</title></rect>
+<rect x="4458.8" y="1528.8" width="170.0" height="1390.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="8.8"><title>unit.C.0.1/S4 · li1</title></rect>
+<rect x="4458.8" y="3148.8" width="170.0" height="850.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="8.8"><title>unit.C.0.1/S9 · li1</title></rect>
+<rect x="5518.8" y="1528.8" width="170.0" height="1390.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="8.8"><title>unit.C.0.2/S0 · li1</title></rect>
+<rect x="6298.8" y="1528.8" width="170.0" height="1390.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="8.8"><title>unit.C.0.2/S4 · li1</title></rect>
+<rect x="6298.8" y="3148.8" width="170.0" height="850.0" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="8.8"><title>unit.C.0.2/S9 · li1</title></rect>
+<rect x="1838.8" y="2678.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>bot.mcon0.0.0 · mcon</title></rect>
+<rect x="2618.8" y="2678.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>bot.mcon1.0.0 · mcon</title></rect>
+<rect x="2618.8" y="3218.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>top.mcon0.0.0 · mcon</title></rect>
+<rect x="3678.8" y="2678.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>bot.mcon2.0.0 · mcon</title></rect>
+<rect x="4458.8" y="2678.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>bot.mcon3.0.0 · mcon</title></rect>
+<rect x="5518.8" y="2678.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>bot.mcon4.0.0 · mcon</title></rect>
+<rect x="6298.8" y="2678.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>bot.mcon5.0.0 · mcon</title></rect>
+<rect x="4458.8" y="3218.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>top.mcon1.0.0 · mcon</title></rect>
+<rect x="6298.8" y="3218.8" width="170.0" height="170.0" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="8.8"><title>top.mcon2.0.0 · mcon</title></rect>
+<polyline points="1923.8,2763.8 6383.8,2763.8" stroke="url(#p-met1)" stroke-opacity="1" stroke-width="400.0" fill="none" stroke-linecap="square" stroke-linejoin="miter"><title>bot.m1 · met1 · bot</title></polyline>
+<polyline points="2703.8,3303.8 6383.8,3303.8" stroke="url(#p-met1)" stroke-opacity="1" stroke-width="400.0" fill="none" stroke-linecap="square" stroke-linejoin="miter"><title>top.m1 · met1 · top</title></polyline>
+<rect x="1528.8" y="2563.8" width="5250.0" height="400.0" fill="url(#p-met1)" fill-opacity="1" stroke="#147d92" stroke-width="8.8"><title>even.0 · met1 · bot</title></rect>
+<rect x="1528.8" y="3103.8" width="5250.0" height="400.0" fill="url(#p-met1)" fill-opacity="1" stroke="#147d92" stroke-width="8.8"><title>even.1 · met1 · top</title></rect>
+<rect x="1708.8" y="1763.8" width="1210.0" height="1000.0" fill="none" stroke="#c67c22" stroke-width="26.4"/>
+<text x="2313.8" y="2263.8" font-size="207.7" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#c67c22" stroke="#ffffff" stroke-width="41.5" paint-order="stroke">C</text>
+<rect x="3548.8" y="1763.8" width="1210.0" height="1000.0" fill="none" stroke="#c67c22" stroke-width="26.4"/>
+<text x="4153.8" y="2263.8" font-size="207.7" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#c67c22" stroke="#ffffff" stroke-width="41.5" paint-order="stroke">C</text>
+<rect x="5388.8" y="1763.8" width="1210.0" height="1000.0" fill="none" stroke="#c67c22" stroke-width="26.4"/>
+<text x="5993.8" y="2263.8" font-size="207.7" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#c67c22" stroke="#ffffff" stroke-width="41.5" paint-order="stroke">C</text>
+<text x="1629.4" y="2763.8" font-size="188.8" font-weight="600" text-anchor="end" dominant-baseline="central" fill="#1f2933" stroke="#ffffff" stroke-width="47.2" paint-order="stroke">bot</text>
+<text x="2409.4" y="3303.8" font-size="188.8" font-weight="600" text-anchor="end" dominant-baseline="central" fill="#1f2933" stroke="#ffffff" stroke-width="47.2" paint-order="stroke">top</text>
+<text x="564.4" y="4703.8" font-size="188.8" font-weight="600" text-anchor="end" dominant-baseline="central" fill="#1f2933" stroke="#ffffff" stroke-width="47.2" paint-order="stroke">b</text>
+<g fill="#1f2933" font-size="160.5"><rect x="188.8" y="5603.1" width="2000.0" height="47.2"/><text x="2283.2" y="5631.5" dominant-baseline="central">2 µm</text></g>
+<rect x="188.8" y="5792.0" width="188.8" height="188.8" fill="none" fill-opacity="0" stroke="#91a3cb" stroke-width="13.2" stroke-dasharray="94.4 56.6"/><text x="453.1" y="5886.4" font-size="160.5" dominant-baseline="central" fill="#3e4c59">nwell</text>
+<rect x="1208.4" y="5792.0" width="188.8" height="188.8" fill="#38824f" fill-opacity="0.32" stroke="#38824f" stroke-width="13.2"/><text x="1472.7" y="5886.4" font-size="160.5" dominant-baseline="central" fill="#3e4c59">diff</text>
+<rect x="2114.7" y="5792.0" width="188.8" height="188.8" fill="#5a9e6f" fill-opacity="0.32" stroke="#5a9e6f" stroke-width="13.2"/><text x="2379.0" y="5886.4" font-size="160.5" dominant-baseline="central" fill="#3e4c59">tap</text>
+<rect x="2907.7" y="5792.0" width="188.8" height="188.8" fill="#b54c5c" fill-opacity="0.32" stroke="#b54c5c" stroke-width="13.2"/><text x="3172.0" y="5886.4" font-size="160.5" dominant-baseline="central" fill="#3e4c59">poly</text>
+<rect x="3814.0" y="5792.0" width="188.8" height="188.8" fill="url(#p-li1)" fill-opacity="1" stroke="#8a6bbf" stroke-width="13.2"/><text x="4078.3" y="5886.4" font-size="160.5" dominant-baseline="central" fill="#3e4c59">li1</text>
+<rect x="4607.0" y="5792.0" width="188.8" height="188.8" fill="url(#p-met1)" fill-opacity="1" stroke="#147d92" stroke-width="13.2"/><text x="4871.3" y="5886.4" font-size="160.5" dominant-baseline="central" fill="#3e4c59">met1</text>
+<rect x="5513.2" y="5792.0" width="188.8" height="188.8" fill="#2e3440" fill-opacity="0.9" stroke="none" stroke-width="13.2"/><text x="5777.6" y="5886.4" font-size="160.5" dominant-baseline="central" fill="#3e4c59">contact / via</text>
+</svg>

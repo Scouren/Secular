@@ -1,0 +1,60 @@
+{
+  "id": "generator-res-array",
+  "title": "Resistor array generator",
+  "about": "`res_array(w_nm=690, l_nm=4000, units=4)`: four xhigh_po strips in series from p to n, joined at alternate heads, between end dummies tied to p and to n by met1 columns past the row; the substrate b on a p-tap. Ports p n b.",
+  "show": [
+    "res",
+    "res_predicates",
+    "res_array"
+  ],
+  "source": "examples/generators/real.py",
+  "category": "generators",
+  "expect": {
+    "drc": "clean",
+    "lvs": "match"
+  },
+  "predicates": [
+    {
+      "name": "unit counts",
+      "expected": {
+        "A": 4,
+        "D": 2
+      },
+      "actual": {
+        "A": 4,
+        "D": 2
+      },
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "a dummy at each end of the row",
+      "expected": [
+        "D",
+        "D"
+      ],
+      "actual": [
+        "D",
+        "D"
+      ],
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "verified": true,
+  "passed": true,
+  "date": "2026-11-30",
+  "drc": {
+    "count": 0,
+    "by_rule": {}
+  },
+  "lvs": {
+    "match": true,
+    "final": "Circuits match uniquely.",
+    "mismatches": []
+  },
+  "tools": {
+    "magic": "8.3.629",
+    "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
+  }
+}
