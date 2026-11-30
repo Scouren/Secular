@@ -14,6 +14,7 @@ from __future__ import annotations
 import math
 
 from rla import Bundle, Rect, Shape, flatten, nm, region
+from rla.kit import RING, bulk_ring, even_straps, finish  # noqa: F401 - re-exported to the examples
 
 from real_common import NFET, UNIT, check, drawn, label, overlap, reference, tap_ring
 
@@ -22,7 +23,6 @@ AREA_MIN = 5_800_000              # nm², per matched device
 L_FLOOR = 1000                    # nm: W, L >= 1 µm (H rules 5, 6, 11: pocket implants)
 # H Table 13.5 (p.712, rule 3): NMOS gate length for minimal-class current matching, 1.8 V, 1 µA.
 L_MIRROR = 8100 * nm
-RING = 500 * nm                   # tap ring clearance around the array
 LU_REACH = 15_000                 # nm: LU.2 / LU.3, diffusion to its tap < 15 µm (drc(full) only)
 
 
@@ -44,42 +44,6 @@ def pair_ref(pdk, rows, w: float, l: float, bulk: str = "b", dev: str = NFET):
     return reference(pdk, ("da", "db", "ga", "gb", "s", bulk), [
         (dev, ("da", "ga", "s", bulk), p, n("A")), (dev, ("db", "gb", "s", bulk), p, n("B")),
         (dev, ("s", "s", "s", bulk), p, n("D"))])
-
-
-def even_straps(cell) -> None:
-    """Run every horizontal met1 strap (a route) across the full width of the units it lies
-    over, so each unit section has the same metal over its gate (H rule 17: identical metal
-    over every section at minimal class). Call after `cell.solve()`."""
-    units = [u.bbox for u in cell.insts if u.name.startswith(UNIT + ".")]
-    for k, r in enumerate([r for r in flatten(cell) if r["layer"] == "met1" and r["kind"] == "path"]):
-        (x0, y0), (x1, y1) = r["points"][0], r["points"][-1]
-        h = r["width"] // 2
-        row = [b for b in units if b.b < y0 + h and y0 - h < b.t]
-        if y0 != y1 or len(r["points"]) != 2 or not row:
-            continue
-        cell.draw(Shape("met1", Rect(min(b.l for b in row), y0 - h, max(b.r for b in row), y0 + h),
-                        net=r.get("net"), name=f"even.{k}"))
-
-
-def finish(cell, m1: dict, *, net: str = "b", n: bool = False, even: bool = True):
-    """Solve, run the met1 straps across their rows (`even_straps`, unless not `even`), and ring everything drawn
-    in a contacted tap ring on `net` (a p-tap, or with `n` an n-tap in its own n-well): the
-    bulk, which keeps every diffusion within LU.2/LU.3 reach. Returns the Bundle of the
-    `m1` routes' shapes plus `net` on the ring."""
-    cell.solve()
-    if even:
-        even_straps(cell)
-    return Bundle(**{k: r.shape for k, r in m1.items()}, **{net: bulk_ring(cell, net=net, n=n)})
-
-
-def bulk_ring(cell, *, net: str = "b", n: bool = False):
-    """Solve, then a contacted tap ring (p-tap, or with `n` an n-tap in its own n-well) RING
-    outside everything drawn: its south li1, the shape to pin the bulk `net` on (a bulk pinned
-    on a well shape would let a tap-less layout pass LVS)."""
-    cell.solve()
-    ring = tap_ring(cell, "tap", cell.bbox, clearance=RING, net=net, n=n)
-    cell.solve()
-    return ring.S.member
 
 
 def _units(cell, labels):
