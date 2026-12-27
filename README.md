@@ -28,9 +28,9 @@ cell.require(mid(p.cx, q.cx) == axis.cx)                                      # 
 
 ## Quick start
 
-Needs [Nix](https://nixos.org), the SKY130 PDK in `~/.volare` (from [volare](https://github.com/efabless/volare)), and
-for `rla.sky130` a [LayoutRack](https://github.com/Scouren/LayoutRack) checkout beside this one, its extension built
-(`cd ../LayoutRack && nix develop -c zig build py`).
+Needs [Nix](https://nixos.org). Drawing needs no PDK. `rla.verify` needs the SKY130 PDK in `~/.volare` (from
+[volare](https://github.com/efabless/volare)) and a [LayoutRack](https://github.com/Scouren/LayoutRack) checkout beside
+this one, its extension built (`cd ../LayoutRack && nix develop -c zig build py`).
 
 ```sh
 nix develop -c zig build py          # build the Zig core into python/rla/_core.abi3.so (Zig 0.18.0-dev.1151)
@@ -245,14 +245,14 @@ PDK_ROOT=~/.volare nix develop .#check -c sh -c \
 
 ```
 SpiceRack  ── devices, models, reference netlists ──┐
-LayoutRack ── layers, design rules, tool decks ─────┼──>  rla  ──>  GDS, drawings, DRC/LVS results
+LayoutRack ── decks and runs, for rla.verify only ──┼──>  rla  ──>  GDS, drawings, DRC/LVS results
 Magic, Netgen, KLayout ── the PDK's own checks ─────┘
 ```
 
-`rla` keeps no PDK tables of its own: rules, cut arrays, layers, decks and tool runs come from
-LayoutRack (see [the LayoutRack example](#design-rules-layers-and-decks-from-layoutrack)). LayoutRack
-is not on PyPI yet, so the `rla` wheel does not install it: `import rla` works without it, and
-`rla.sky130` raises an ImportError saying how to put a LayoutRack checkout on `PYTHONPATH`.
+`rla` draws with nothing else installed: SKY130's and ASAP7's layers, rules and cut arrays are literals under
+their rule ids (`rla.sky130.RULES`). `tests/test_layoutrack_contract.py` compares SKY130's with the PDK's own
+decks. Only `rla.verify`'s DRC and LVS jobs take decks and runs from LayoutRack, which is not on PyPI yet (see
+[the LayoutRack example](#design-rules-layers-and-decks-from-layoutrack)).
 
 ## Layout
 

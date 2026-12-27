@@ -2,6 +2,15 @@
 
 What changed for someone writing layouts with `rla`. Newest first.
 
+## Unreleased
+
+- `rla.sky130` and `rla.kit` need neither a PDK nor LayoutRack on the machine. SKY130's layers, rules and
+  cut arrays are literals under their rule ids (`rla.sky130.RULES`, `CUTS`), as ASAP7's already were;
+  `tests/test_layoutrack_contract.py` compares each with the PDK's own decks. The values are the same, so
+  every layout is. `rla.verify`'s DRC and LVS jobs still run through LayoutRack.
+- Removed: `rla.sky130.PDK`, `QUERIES`, `answer` and `Missing`. `rule(id)` answers the rules in `RULES` and
+  raises `KeyError` for any other id; ask `layoutrack.pdk("sky130A").rules()` for the rest of the deck.
+
 ## 0.2.1 (2026-11-30)
 
 - `examples/asap7/ota5t.py`: the 5-transistor OTA of Schemify's ASAP7 example (common-centroid

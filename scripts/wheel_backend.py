@@ -10,9 +10,8 @@ libc, so the tag is the build target, not the build host:
 - Anything else: the interpreter's own platform and Zig's native target.
 
 The wheel holds python/rla/*.py and the extension. The version is build.zig.zon's.
-It declares no dependency on LayoutRack, which `rla.sky130` imports for SKY130's layers
-and rules: LayoutRack is not on PyPI yet. `import rla` works without it; importing
-`rla.sky130` without it raises an ImportError that says how to get it.
+It needs no other package to draw; `rla.verify`'s DRC and LVS jobs import LayoutRack, which
+is not on PyPI yet.
 """
 import base64, hashlib, io, os, platform, re, subprocess, sys, sysconfig, tarfile, zipfile
 

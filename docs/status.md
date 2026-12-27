@@ -4,9 +4,9 @@ The goal checklist and where each item stands. User-facing overview: [README](..
 
 ## Done means
 
-Open PDKs only (sky130 first). rla keeps no PDK tables: rule values, cut arrays, layers, decks and
-the DRC/extraction/LVS runs come from LayoutRack (`../LayoutRack`: `layoutrack.pdk(name)`'s `query()`,
-`layer()`, `deck(stage, tool)`, and `layoutrack.runs`); devices, models and reference netlists from
+Open PDKs only (sky130 first). Rule values, cut arrays and layers are rla's literals, compared with the
+PDK's decks by a test; decks and the DRC/extraction/LVS runs of `rla.verify` come from LayoutRack
+(`../LayoutRack`: `deck(stage, tool)` and `layoutrack.runs`); devices, models and reference netlists from
 SpiceRack (`pdk.devices`, `sprack.Circuit`). SpiceRack holds no layout data. Still rla's own: the
 SKY130 drawing-layer connections (`rla.connect.SKY130`), until LayoutRack maps Magic's connect section.
 
@@ -18,7 +18,7 @@ SKY130 drawing-layer connections (`rla.connect.SKY130`), until LayoutRack maps M
 | 4 | Connectivity (ADR-4, 6) | exact shape contact incl. ports, per the PDK's layer connections; nets extracted; shorts, opens and floating gates reported (basic ERC) | done (`rla.connect`, `src/connect.zig`); devices read as Magic does (`connect.devices`: a MOS channel splits its diffusion, a polyres body is no conductor, via3 inside capm is mimcc); SKY130 connections are an explicit drawing-layer list until LayoutRack maps Magic's connect section |
 | 5 | Regions (ADR-5) | union, difference, offset with holes; contour guard ring and density computed exactly | done for Manhattan (`rla.region`, `src/region.zig`); 45° edges raise `Unsupported` |
 | 6 | Electrical facts (ADR-7) | per-layout facts (currents, net classes); EM width floor; rules lacking inputs report `unknown` | done (`rla.check.Facts`, `em_width_floor`, `em_width`; kernels in `src/check.zig`) |
-| 7 | SKY130 rules from LayoutRack | every generator value a LayoutRack role query, traceable to its rule id, file and line | done: `rla.sky130.rule(id)` asks `QUERIES[id]` (`answer(id)` gives the provenance), `cut` asks `cut_array`, layers from `Pdk.layer`; values pinned in `tests/test_layoutrack_contract.py` |
+| 7 | SKY130 rules | every generator value a literal under its rule id, equal to the PDK's deck | done: `rla.sky130.RULES`, `CUTS`; `tests/test_layoutrack_contract.py` asks LayoutRack for each and compares |
 | 8 | SKY130 devices | nfet/pfet multi-finger tiles, n/p taps, poly resistor, MIM cap, contact/via stacks, ported from upstream `pdks/sky130`; each passes Magic DRC and a one-device Netgen LVS | done: `rla.sky130`; `tests/test_sky130_devices.py` (`nix develop .#check`, `PDK_ROOT=~/.volare`); also `Diode`, `Varactor`, `IsoNmosTile`, and PDK fixed cells (`fixed`: pnp, vpp caps; `seal_ring`) read from the PDK's GDS by the core's `gds_read`; MOS tiles take any gate length `l=` on the 5 nm grid from 150 nm (poly.1a) to 100 µm (the model bin), clean in DRC and LVS; a MOS bulk pin sits on a tap's contacted li1, never on the well (`terminals(..., bulk=[tap.io.vnb])`), so a device whose well no tap ties down fails LVS |
 | 9 | Verification harness | `rla.verify(cell)` runs Magic DRC and Netgen LVS (decks from LayoutRack; reference netlist from SpiceRack); results are structured | done: `rla.verify.verify(cell, reference, pdk)`; DRC, extraction and LVS are `layoutrack.runs` plans (`job`/`run`/`results`, `Job.plan`), except a cell with PDK views (bipolars, vpp caps, seal ring: rla's Magic script, which preloads them); `antenna_job`, `density_job` (the PDK's Magic scripts, which `layoutrack.runs` does not plan); `drc_job(style="drc(fast)" | "drc(full)")`; pin labels are core GDS TEXT records |
 | 10 | Upstream inverter | `examples/latest/sky130_inverter` ported; DRC and LVS clean | done: `examples/inverter/sky130.py` (also clean in `drc(full)`) |

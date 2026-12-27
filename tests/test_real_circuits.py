@@ -25,10 +25,7 @@ os.environ.setdefault("PDK_ROOT", os.path.expanduser("~/.volare"))
 
 import rla  # noqa: E402
 from rla import verify as V  # noqa: E402
-try:
-    from rla.sky130 import PDK_GDS, SKY130  # noqa: E402
-except ImportError as e:  # no LayoutRack or no sky130A: the message says which
-    raise unittest.SkipTest(str(e)) from None
+from rla.sky130 import PDK_GDS, SKY130  # noqa: E402
 from real_common import meets  # noqa: E402
 
 try:

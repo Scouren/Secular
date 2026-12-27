@@ -30,7 +30,7 @@
 # OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-"""SKY130 for rla: layers and rules from LayoutRack, and the device generators
+"""SKY130 for rla: its layers and rules, and the device generators
 ported from upstream `pdks/sky130/src/{mos.rs, layout.rs, res.rs}`.
 
     from rla import Library
@@ -40,17 +40,15 @@ ported from upstream `pdks/sky130/src/{mos.rs, layout.rs, res.rs}`.
     tile = lib.layout(NmosTile(w=1200*nm, nf=2))         # tile.bundle.sd[0..2], .g[...], .b
     device("sky130_fd_pr__nfet_01v8")                     # -> NmosTile
 
-rla keeps no PDK tables: numbers come from LayoutRack's role queries
-(`layoutrack.pdk("sky130A").query()`), each read by the rule id it answers:
-`rule("li.5")` is `QUERIES[("li.5", "")]`, `enclose("li", "contact", sides="one")`.
-Upstream's own layout choices (track pitches, insets) stay named constants with
-the `mos.rs`/`layout.rs`/`res.rs` line they come from. All coordinates are DBU
-(1 nm) ints inside a generator; block fields are Lengths.
+Layers and rules are literals of open_pdks' sky130A (`RULES`, `CUTS`), each under its rule id, so
+importing needs no PDK on the machine. `tests/test_layoutrack_contract.py` compares every one with
+the kit's own decks. Upstream's layout choices (track pitches, insets) stay named constants with
+the `mos.rs`/`layout.rs`/`res.rs` line they come from. All coordinates are DBU (1 nm) ints inside
+a generator; block fields are Lengths.
 
-Layer GDS numbers are LayoutRack's (`Pdk.layer`); `rla.keepout` is an rla
-annotation (GDS 255/0). Pin and label layers (`Tech.pins`) are upstream
-`layers.rs` (SKY130_TO_GDS_PIN/LABEL_LAYER), numbered by LayoutRack's `<layer>.pin`
-and `<layer>.label`. Colours, order and `view` are rla's own presentation.
+`rla.keepout` is an rla annotation (GDS 255/0), no PDK layer. Pin and label layers (`Tech.pins`)
+are upstream `layers.rs` (SKY130_TO_GDS_PIN/LABEL_LAYER). Colours, order and `view` are rla's own
+presentation.
 """
 from __future__ import annotations
 
@@ -59,33 +57,18 @@ import os
 from . import (Bundle, Cell, Error, Tech, In, InOut, Io, Length, MissingImplementation, OffGrid, Rect, Shape, Transform, _len, block,
                layout, nm)
 
-try:
-    import layoutrack as _lr
-    PDK = _lr.pdk("sky130A")    # $PDK_ROOT, else ~/.volare
-    PDK.rules()                 # LayoutRack's compiled core reads the Magic deck here
-except (ImportError, OSError) as _e:
-    raise ImportError(
-        "rla.sky130 reads SKY130's layers and rules from LayoutRack (https://github.com/Scouren/LayoutRack, "
-        "not on PyPI yet), with the sky130A PDK under $PDK_ROOT or ~/.volare. Put LayoutRack's python/ on "
-        "PYTHONPATH (a checkout beside this one: PYTHONPATH=python:../LayoutRack/python) with its extension "
-        f"built (`nix develop -c zig build py` there). Cause: {type(_e).__name__}: {_e}") from _e
-_Q = PDK.query()
-
-
-# rla's layer names, in drawing order; GDS pairs from LayoutRack.
-_NAMES = [
-    "dnwell", "nwell", "diff", "tap", "poly", "licon1", "li1", "mcon", "met1", "via", "met2", "via2",
-    "met3", "via3", "met4", "via4", "met5", "capm", "rpm", "nsdm", "psdm", "npc", "prBoundary", "rla.keepout",
-    "pwell", "urpm", "polyres", "polycut",                      # upstream layers.rs SKY130_TO_GDS_DRAWING_LAYER
-    "pnp", "capacitor", "diode", "lvtn", "hvtp", "hvi",         # marker and id layers of PDK cells and generators
-]
-_RENAMED = {"polycut": "poly.cut"}   # Magic's `polycut` aliases the virtual polycont; GDS 66/14 is the lyp's poly.cut
-_KEEPOUT = (255, 0)                  # rla.keepout: rla's own annotation, no PDK layer
-_LAYERS = {n: _KEEPOUT if n == "rla.keepout" else PDK.layer(_RENAMED.get(n, n)).gds for n in _NAMES}
-
-# upstream layers.rs: (SKY130_TO_GDS_PIN_LAYER, SKY130_TO_GDS_LABEL_LAYER)
-_PINS = {n: (PDK.layer(f"{n}.pin").gds, PDK.layer(f"{n}.label").gds)
-         for n in ("pwell", "nwell", "poly", "li1", "met1", "met2", "met3", "met4", "met5")}
+# rla's layer names, in drawing order: (GDS layer, datatype).
+_LAYERS = {
+    "dnwell": (64, 18), "nwell": (64, 20), "diff": (65, 20), "tap": (65, 44), "poly": (66, 20), "licon1": (66, 44),
+    "li1": (67, 20), "mcon": (67, 44), "met1": (68, 20), "via": (68, 44), "met2": (69, 20), "via2": (69, 44),
+    "met3": (70, 20), "via3": (70, 44), "met4": (71, 20), "via4": (71, 44), "met5": (72, 20), "capm": (89, 44),
+    "rpm": (86, 20), "nsdm": (93, 44), "psdm": (94, 20), "npc": (95, 20), "prBoundary": (235, 4),
+    "rla.keepout": (255, 0), "pwell": (64, 44), "urpm": (79, 20), "polyres": (66, 13), "polycut": (66, 14),
+    "pnp": (82, 44), "capacitor": (82, 64), "diode": (81, 23), "lvtn": (125, 44), "hvtp": (78, 44), "hvi": (75, 20),
+}
+# layer -> its (pin, label) GDS pairs
+_PINS = {"pwell": ((122, 16), (64, 59)), **{k: ((d, 16), (d, 5)) for k, d in
+        (("nwell", 64), ("poly", 66), ("li1", 67), ("met1", 68), ("met2", 69), ("met3", 70), ("met4", 71), ("met5", 72))}}
 
 _COLORS = {
     "dnwell": "#6c7fb8", "nwell": "#91a3cb", "diff": "#38824f", "tap": "#5a9e6f", "poly": "#b54c5c",
@@ -97,7 +80,7 @@ _COLORS = {
 
 SKY130 = Tech(
     name="sky130",
-    grid=PDK.grid_nm,
+    grid=5,
     layers={**_LAYERS, **{f"{k}.pin": p for k, (p, _) in _PINS.items()}},
     colors=_COLORS,
     order={name: i for i, name in enumerate(_LAYERS)},
@@ -112,131 +95,44 @@ SKY130 = Tech(
 
 # ------------------------------------------------------------------ rules
 
-_RES, _NFET = "sky130_fd_pr__res_xhigh_po", "sky130_fd_pr__nfet_01v8"
-# (rule id, `where`) -> the role query that answers it: (query method, roles, keywords);
-# "device.min_w" reads that field of `device(...)`. Every `rule(...)` the generators make is here.
-QUERIES = {
-    ("met3.2", ""): ("space", ("metal3",), {}),
-    ("met4.2", ""): ("space", ("metal4",), {}),
-    ("licon.1", ""): ("width", ("contact",), {}),
-    ("licon.2", ""): ("space", ("contact",), {}),
-    ("licon.11", "nfet,nfetlvt"): ("space", ("contact", "gate"), {"device": _NFET}),
-    ("licon.8", ""): ("enclose", ("poly", "contact"), {}),
-    ("poly.8", "allfetsstd"): ("extend", ("poly", "diff"), {"device": "mos"}),
-    ("diff/tap.8", ""): ("enclose", ("nwell", "pdiff"), {}),
-    ("diff/tap.2", "allfetsstd"): ("width", ("diff",), {"device": "mos"}),
-    ("poly.1a", ""): ("width", ("poly",), {}),
-    ("li.1", ""): ("width", ("li",), {}),
-    ("met1.2", ""): ("space", ("metal1",), {}),
-    ("licon.5b", ""): ("space", ("tap_contact", "ndiff"), {}),
-    ("licon.9 + psdm.5a", ""): ("space", ("contact", "pdiff"), {}),
-    ("li.5", ""): ("enclose", ("li", "contact"), {"sides": "one"}),
-    ("licon.7", ""): ("enclose", ("tap", "contact"), {"sides": "one"}),
-    ("diff/tap.4", ""): ("extend", ("ptap", "ndiff"), {}),
-    ("poly.6", ""): ("space", ("ptap", "gate"), {}),
-    ("diff/tap.10", ""): ("enclose", ("nwell", "ntap"), {}),
-    ("nwell.1", ""): ("width", ("nwell",), {}),
-    ("licon.1b + 2 * li.5", ""): ("width", ("rpm",), {"device": _RES}),
-    ("licon.1c + li.5", ""): ("extend", ("rpm", "poly_res"), {"device": _RES}),
-    ("licon.8a", ""): ("enclose", ("poly", "contact"), {"sides": "one"}),
-    ("poly.2", ""): ("space", ("poly",), {}),
-    ("capm.3", ""): ("enclose", ("mim_bottom", "mim_top"), {}),
-    ("capm.4 - via3.4", ""): ("enclose", ("mim_top", "mim_cut"), {}),
-    ("capm.1", ""): ("width", ("mim_top",), {}),
-    ("licon.5a", "ndic"): ("enclose", ("ndiff", "contact"), {"device": "diode"}),
-    ("licon.5c", "ndic"): ("enclose", ("ndiff", "contact"), {"sides": "one", "device": "diode"}),
-    ("li.6", "allli,*obsli,coreli"): ("area", ("li",), {}),
-    ("licon.10", "nsc"): ("space", ("tap_contact", "gate"), {"device": "varactor"}),
-    ("licon.14", ""): ("space", ("contact", "diff"), {}),
-    ("diff/tap.9", "*ndiff"): ("space", ("ndiff", "nwell"), {}),
-    ("dnwell.2", ""): ("width", ("dnwell",), {}),
-    ("diff/tap.3", ""): ("space", ("diff",), {}),
-    ("var.1", ""): ("device.min_l", ("varactor",), {}),
-    ("var.2", ""): ("device.min_w", ("varactor",), {}),
-    # No Magic statement: LayoutRack answers from the KLayout deck or SkyWater's published table.
-    ("urpm.1a", ""): ("width", ("urpm",), {}),
-    ("varac.5", ""): ("enclose", ("nwell", "varactor"), {"device": "varactor"}),
-    ("nwell.5", ""): ("enclose", ("nwell", "dnwell"), {}),
-    ("nwell.6", ""): ("extend", ("nwell", "dnwell"), {}),
-    ("licon.15", ""): ("enclose", ("npc", "poly_contact"), {}),
+# (rule id, which statement of it) -> nm (nm² for an area).
+RULES = {
+    ("met3.2", ""): 300, ("met4.2", ""): 300,
+    ("licon.1", ""): 170, ("licon.2", ""): 170, ("licon.11", "nfet,nfetlvt"): 55, ("licon.8", ""): 50,
+    ("poly.8", "allfetsstd"): 130, ("diff/tap.8", ""): 180, ("diff/tap.2", "allfetsstd"): 420,
+    ("poly.1a", ""): 150, ("li.1", ""): 170, ("met1.2", ""): 140, ("licon.5b", ""): 60,
+    ("licon.9 + psdm.5a", ""): 235, ("li.5", ""): 80, ("licon.7", ""): 120, ("diff/tap.4", ""): 290,
+    ("poly.6", ""): 300, ("diff/tap.10", ""): 180, ("nwell.1", ""): 840, ("licon.1b + 2 * li.5", ""): 350,
+    ("licon.1c + li.5", ""): 2160, ("licon.8a", ""): 80, ("poly.2", ""): 210, ("capm.3", ""): 140,
+    ("capm.4 - via3.4", ""): 80, ("capm.1", ""): 1000, ("licon.5a", "ndic"): 40, ("licon.5c", "ndic"): 60,
+    ("li.6", "allli,*obsli,coreli"): 56100, ("licon.10", "nsc"): 250, ("licon.14", ""): 190,
+    ("diff/tap.9", "*ndiff"): 340, ("dnwell.2", ""): 3000, ("diff/tap.3", ""): 270,
+    ("var.1", ""): 180, ("var.2", ""): 1000,
+    # stated by the KLayout deck or SkyWater's published table only
+    ("urpm.1a", ""): 1270, ("varac.5", ""): 150, ("nwell.5", ""): 400, ("nwell.6", ""): 1030, ("licon.15", ""): 100,
     # ViaStack's _LEVELS and _METAL
-    ("met1.4", ""): ("enclose", ("metal1", "via0"), {}),
-    ("met1.5", ""): ("enclose", ("metal1", "via0"), {"sides": "one"}),
-    ("via.5a - via.4a", ""): ("enclose", ("metal1", "via1"), {"sides": "one"}),
-    ("met2.5 - met2.4", ""): ("enclose", ("metal2", "via1"), {"sides": "one"}),
-    ("via2.4a - via2.4", ""): ("enclose", ("metal2", "via2"), {"sides": "one"}),
-    ("met3.4", ""): ("enclose", ("metal3", "via2"), {}),
-    ("li.6", ""): ("area", ("li",), {}),
-    ("met1.1", ""): ("width", ("metal1",), {}),
-    ("met1.6", ""): ("area", ("metal1",), {}),
-    ("met2.1", ""): ("width", ("metal2",), {}),
-    ("met2.6", ""): ("area", ("metal2",), {}),
-    ("met3.1", ""): ("width", ("metal3",), {}),
-    ("met3.6", ""): ("area", ("metal3",), {}),
+    ("met1.4", ""): 30, ("met1.5", ""): 60, ("via.5a - via.4a", ""): 30, ("met2.5 - met2.4", ""): 30,
+    ("via2.4a - via2.4", ""): 45, ("met3.4", ""): 25, ("li.6", ""): 56100, ("met1.1", ""): 140,
+    ("met1.6", ""): 83000, ("met2.1", ""): 140, ("met2.6", ""): 67600, ("met3.1", ""): 300, ("met3.6", ""): 240000,
+    # no generator needs these; the examples in examples/ do
+    ("diff/tap.19", "allnwell"): 330, ("met1.3a", ""): 280, ("met2.2", ""): 140, ("nwell.2a", ""): 1270,
+    ("nwell.8", ""): 2000, ("mcon.1", ""): 170,
 }
-# Magic cif layer -> LayoutRack cut role (`cut`).
-CUT_ROLES = {"CONT": "contact", "MCON": "via0", "VIA1": "via1", "VIA2": "via2", "VIA3": "via3", "VIA4": "via4"}
-
-
-def answer(rid: str, where: str = ""):
-    """LayoutRack's `Answer` for rule `rid` (`QUERIES`): `.nm`, `.rule_id`, `.file`, `.line`."""
-    method, roles, kw = QUERIES[(rid, where)]
-    name, _, part = method.partition(".")
-    a = getattr(_Q, name)(*roles, **kw)
-    a = getattr(a, part) if part and a is not None else a
-    if a is None:
-        raise KeyError(f"LayoutRack sky130A answers nothing for {rid} ({name}{roles} {kw})")
-    return a
+# Magic cif layer -> (border, size, space) of its cut array.
+CUTS = {"CONT": (0, 170, 170), "MCON": (0, 170, 190), "VIA1": (55, 150, 170), "VIA2": (40, 200, 200),
+        "VIA3": (60, 200, 200), "VIA4": (190, 800, 800)}
 
 
 def rule(rid: str, where: str = "") -> int:
-    """The value (nm, nm² for an area) of rule `rid`. A generator's rule is its role query
-    (`QUERIES`); any other id is the deck's own statements of it (`PDK.rules()`), `where`
-    picking among them by an operand-layer substring. `KeyError` names the candidates."""
-    if (rid, where) in QUERIES:
-        return answer(rid, where).nm
-    st = [c for c in PDK.rules().checks if c.id == rid and where in ",".join(c.layers)]
-    values = {c.value for c in st}
-    if len(values) != 1:
-        raise KeyError(f"rule {rid!r}{' where ' + where if where else ''}: "
-                       + ("; ".join(f"line {c.source[1]}: {c.layers} {c.value}" for c in st) or "no statement")
-                       + f" in {PDK.rules_source[1]}")
-    return values.pop()
-
-
-class Missing:
-    """A rule this kit's LayoutRack does not answer, held by a module constant until a generator
-    uses it: any arithmetic or comparison on it raises the lookup's `KeyError`. So `import
-    rla.sky130` works on a kit missing, say, urpm.1a, and only the poly resistor fails."""
-
-    def __init__(self, err: KeyError):
-        self.err = err
-
-    def _raise(self, *_):
-        raise KeyError(f"{self.err.args[0]}; a generator needs it") from self.err
-
-    def __repr__(self):
-        return f"Missing({self.err.args[0]!r})"
-
-
-for _op in ("add", "sub", "mul", "floordiv", "truediv", "mod", "lt", "le", "gt", "ge", "neg", "int", "index"):
-    setattr(Missing, f"__{_op}__", Missing._raise)
-    setattr(Missing, f"__r{_op}__", Missing._raise)
-
-
-def _const(rid: str, where: str = ""):
-    """`rule(rid, where)` for a module constant: a `Missing` when the kit has no answer."""
-    try:
-        return rule(rid, where)
-    except KeyError as e:
-        return Missing(e)
+    """The value (nm, nm² for an area) of rule `rid`; `where` names one of several statements."""
+    if (rid, where) not in RULES:
+        raise KeyError(f"rla.sky130 has no rule {rid!r}{' where ' + where if where else ''}")
+    return RULES[(rid, where)]
 
 
 def cut(cif_layer: str) -> tuple[int, int, int]:
-    """(border, size, separation) of the cut array Magic writes for `cif_layer`: LayoutRack's
-    `cut_array` of its role (`CUT_ROLES`)."""
-    a = _Q.cut_array(CUT_ROLES[cif_layer])
-    return a.border.nm, a.size.nm, a.space.nm
+    """(border, size, separation) of the cut array Magic writes for `cif_layer`."""
+    return CUTS[cif_layer]
 
 
 # ------------------------------------------------------- upstream geometry
@@ -295,14 +191,14 @@ POLY_PAD = 350                    # mos.rs:456,466,475: poly contact pad height
 NPC_EXT = (10, 100)               # mos.rs:458-459: npc past the pad (vert, horiz)
 SDM_EXT = 130                     # mos.rs:560,631, layout.rs:182,248: n/psdm past diff or tap
 
-LICON = _const("licon.1")                       # 170: s/d and poly cut
-LICON_SPACE = _const("licon.2")                 # 170: mos.rs:416,418 (340 = licon.1 + licon.2)
-GATE_LICON = _const("licon.11", "nfet,nfetlvt")  # 55: mos.rs:402 shrink_all(55)
-POLY_LICON = _const("licon.8")                  # 50: mos.rs:465 expand_all(50)
-POLY_ENDCAP = _const("poly.8", "allfetsstd")    # 130: mos.rs:475 self.w + 130
-NWELL_DIFF = _const("diff/tap.8")               # 180: mos.rs:636 expand_all(180)
-W_MIN = _const("diff/tap.2", "allfetsstd")      # 420: transistor width
-L_MIN = _const("poly.1a")                       # 150: MosLength::L150, the shortest gate
+LICON = rule("licon.1")                       # 170: s/d and poly cut
+LICON_SPACE = rule("licon.2")                 # 170: mos.rs:416,418 (340 = licon.1 + licon.2)
+GATE_LICON = rule("licon.11", "nfet,nfetlvt")  # 55: mos.rs:402 shrink_all(55)
+POLY_LICON = rule("licon.8")                  # 50: mos.rs:465 expand_all(50)
+POLY_ENDCAP = rule("poly.8", "allfetsstd")    # 130: mos.rs:475 self.w + 130
+NWELL_DIFF = rule("diff/tap.8")               # 180: mos.rs:636 expand_all(180)
+W_MIN = rule("diff/tap.2", "allfetsstd")      # 420: transistor width
+L_MIN = rule("poly.1a")                       # 150: MosLength::L150, the shortest gate
 L_MAX = 100_000                               # SpiceRack sky130A nfet/pfet_01v8 model bin: l max 1e-4 m
 assert LI_LINE == LICON == rule("li.1") and M1_SPACE == rule("met1.2")
 assert LI_SPACE - 2 * GATE_LICON == L_MIN, "mos.rs: at L150 the gate is the li1 gap less licon.11 each side"
@@ -344,8 +240,8 @@ class MosTile:
         return self.nf // 2 + 1 if self.gate_dir == LEFT else (self.nf - 1) // 2 + 1
 
 
-BUTT_LICON = _const("licon.5b")          # 60: a butted tap's contact to the diffusion it abuts
-PC_PDIFF = _const("licon.9 + psdm.5a")    # 235: a poly contact to (p-)diffusion; also > licon.14 (190)
+BUTT_LICON = rule("licon.5b")          # 60: a butted tap's contact to the diffusion it abuts
+PC_PDIFF = rule("licon.9 + psdm.5a")    # 235: a poly contact to (p-)diffusion; also > licon.14 (190)
 HALF_DUMMY_L = W_MIN                    # 420: diff/tap.2 read across a half dummy's channel (_half_dummy)
 
 
@@ -542,12 +438,12 @@ def _pmos_tile(t: PmosTile, cell):
 
 TAP_LI_END = LICON // 2            # layout.rs:110 expand_all(85): li1 ends at the outer cut edges
 TAP_VERT = 65                      # layout.rs:125 tap 65 past the cuts vertically
-LI_LICON = _const("li.5")            # 80: layout.rs:112 li1 past the cuts horizontally
-TAP_LICON = _const("licon.7")        # 120: layout.rs:125 tap past the cuts horizontally
+LI_LICON = rule("li.5")            # 80: layout.rs:112 li1 past the cuts horizontally
+TAP_LICON = rule("licon.7")        # 120: layout.rs:125 tap past the cuts horizontally
 BUTT_W = BUTT_LICON + LICON + TAP_LICON   # 350: a butted tap's length (_butt)
 assert BUTT_W >= rule("diff/tap.4") and DIFF_EXT + LICON + GATE_LICON >= rule("poly.6"), "a butted tap fits"
-NWELL_TAP = _const("diff/tap.10")    # 180: layout.rs:186 expand_all(180)
-NWELL_MIN = _const("nwell.1")        # 840: not upstream; see _ntap_tile
+NWELL_TAP = rule("diff/tap.10")    # 180: layout.rs:186 expand_all(180)
+NWELL_MIN = rule("nwell.1")        # 840: not upstream; see _ntap_tile
 
 
 def _tap_tile(xtracks: int, ytracks: int, cell):
@@ -609,12 +505,12 @@ def _ptap_tile(t: PtapTile, cell):
 
 # res.rs:284-286. The slot is the licon.1b cut (Magic's xpc is it plus li.5 each
 # side) and licon.1c long (Magic's extend is licon.1c + li.5 each end).
-SLOTTED_LICON_W = _const("licon.1b + 2 * li.5") - 2 * LI_LICON      # 190
-SLOTTED_LICON_L = _const("licon.1c + li.5") - 2 * LI_LICON          # 2000
+SLOTTED_LICON_W = rule("licon.1b + 2 * li.5") - 2 * LI_LICON      # 190
+SLOTTED_LICON_L = rule("licon.1c + li.5") - 2 * LI_LICON          # 2000
 SLOTTED_LICON_SPACING = 510                                        # res.rs:286
-POLY_SLOT = _const("licon.8a")       # 80: res.rs:409,419,423 poly past the slot
+POLY_SLOT = rule("licon.8a")       # 80: res.rs:409,419,423 poly past the slot
 RES_NPC, RES_PSDM, RES_URPM = 95, 110, 200                         # res.rs:436-438
-URPM_MIN = _const("urpm.1a")   # 1270: urpm width (KLayout sky130A deck; Magic's deck has no urpm width rule)
+URPM_MIN = rule("urpm.1a")   # 1270: urpm width (KLayout sky130A deck; Magic's deck has no urpm width rule)
 POLYCUT_W = 5                                                      # res.rs:447
 RES_LCM = (LI_LINE + LI_SPACE, M1_LINE + M1_SPACE)                 # atoll.rs:41-54 li1/met1 pitches: res.rs:460-474
 # Changed from upstream (res.rs:409,419-420,441), whose resistor starts where the
@@ -623,7 +519,7 @@ RES_LCM = (LI_LINE + LI_SPACE, M1_LINE + M1_SPACE)                 # atoll.rs:41
 # resistor (sky130A.tech cifinput `templayer xpolyterm ... grow 60`) and wants it
 # licon.1c + li.5 long, so the head is that long and POLYRES starts XPC_GROW before
 # it ends. Magic's extracted `l` is then the block's `length`.
-HEAD = _const("licon.1c + li.5")                                     # 2160
+HEAD = rule("licon.1c + li.5")                                     # 2160
 XPC_GROW = 60
 assert (SLOTTED_LICON_W, SLOTTED_LICON_L) == (190, 2000), "res.rs:284-285"
 
@@ -760,10 +656,10 @@ def _serpentine_resistor(r: SerpentineResistorCell, cell):
 
 # Upstream cap.rs has a schematic only; this layout is new: a capm plate on a
 # met3 bottom plate, contacted from met4 through a via3 array.
-CAPM_M3 = _const("capm.3")                                  # met3 past capm
+CAPM_M3 = rule("capm.3")                                  # met3 past capm
 VIA3_BORDER, VIA3, VIA3_SPACE = cut("VIA3")               # 60, 200, 200
-CAPM_VIA3 = _const("capm.4 - via3.4") + VIA3_BORDER         # capm past a via3 cut
-CAPM_MIN = _const("capm.1")
+CAPM_VIA3 = rule("capm.4 - via3.4") + VIA3_BORDER         # capm past a via3 cut
+CAPM_MIN = rule("capm.1")
 M3_TAB = 1000                                             # rla choice: the bottom-plate terminal past the plate
 
 
@@ -983,21 +879,21 @@ def seal_ring(width: Length, height: Length, workdir: str, *, pdk_root: str | No
 
 
 # ------------------------------------------------- diode, varactor, iso-NMOS
-# New generators (no upstream layout): numbers from LayoutRack, each rule id named.
+# New generators (no upstream layout): each number a rule, its id named.
 
-DIFF_LICON = _const("licon.5a", "ndic")          # 40: diode overlap of its contact
-DIFF_LICON_ONE = _const("licon.5c", "ndic")      # 60: ... in one direction
-LI_AREA = _const("li.6", "allli,*obsli,coreli")  # 56100
-TAP_GATE = _const("licon.10", "nsc")             # 250: tap contact to varactor gate
-VAR_NWELL = _const("varac.5")                    # 150: n-well overlap of varactor poly (SkyWater's table)
-PC_DIFF = _const("licon.14")                     # 190: poly contact to diffusion
-POLY_PC = _const("licon.8")                      # 50: poly around a poly contact
-POLY_PC_ONE = _const("licon.8a")                 # 80: ... in one direction
-NDIFF_NWELL = _const("diff/tap.9", "*ndiff")     # 340: n-diffusion to n-well
-DNWELL_MIN = _const("dnwell.2")                  # 3000
-NWELL_OUT = _const("nwell.5")                    # 400: n-well past the deep n-well edge, outward (SkyWater's table)
-NWELL_IN = _const("nwell.6")                     # 1030: ... inward (KLayout deck)
-NPC_PC = _const("licon.15")                      # 100: npc past the poly contact (SkyWater's table; mos.rs:458-459 NPC_EXT)
+DIFF_LICON = rule("licon.5a", "ndic")          # 40: diode overlap of its contact
+DIFF_LICON_ONE = rule("licon.5c", "ndic")      # 60: ... in one direction
+LI_AREA = rule("li.6", "allli,*obsli,coreli")  # 56100
+TAP_GATE = rule("licon.10", "nsc")             # 250: tap contact to varactor gate
+VAR_NWELL = rule("varac.5")                    # 150: n-well overlap of varactor poly (SkyWater's table)
+PC_DIFF = rule("licon.14")                     # 190: poly contact to diffusion
+POLY_PC = rule("licon.8")                      # 50: poly around a poly contact
+POLY_PC_ONE = rule("licon.8a")                 # 80: ... in one direction
+NDIFF_NWELL = rule("diff/tap.9", "*ndiff")     # 340: n-diffusion to n-well
+DNWELL_MIN = rule("dnwell.2")                  # 3000
+NWELL_OUT = rule("nwell.5")                    # 400: n-well past the deep n-well edge, outward (SkyWater's table)
+NWELL_IN = rule("nwell.6")                     # 1030: ... inward (KLayout deck)
+NPC_PC = rule("licon.15")                      # 100: npc past the poly contact (SkyWater's table; mos.rs:458-459 NPC_EXT)
 
 
 def _cuts(lo: int, hi: int, inset: int) -> list[int]:
@@ -1058,8 +954,8 @@ def _diode_body(d, cell, sdm: str):
     return diff, _draw(cell, "li1", li)
 
 
-DIFF_TAP = _const("diff/tap.3")                  # 270: the diode's diffusion to its n-tap
-PDIFF_NWELL = _const("diff/tap.8")               # 180: n-well past the p-diffusion
+DIFF_TAP = rule("diff/tap.3")                  # 270: the diode's diffusion to its n-tap
+PDIFF_NWELL = rule("diff/tap.8")               # 180: n-well past the p-diffusion
 
 
 @block(io=Io(a=InOut, k=InOut))

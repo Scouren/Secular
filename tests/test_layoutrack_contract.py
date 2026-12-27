@@ -1,17 +1,15 @@
-"""Consumer-side contract: what rla takes from LayoutRack (../LayoutRack) for SKY130.
+"""rla.sky130's literals against the PDK's own decks, as LayoutRack (../LayoutRack) reads them.
 
     PYTHONPATH=python python3 -m unittest tests.test_layoutrack_contract -v
     PDK_ROOT=~/.volare nix develop .#check -c sh -c 'PYTHONPATH=python python3 -m unittest tests.test_layoutrack_contract -v'
 
-rla keeps no PDK tables: `rla.sky130.rule` asks the role query `rla.sky130.QUERIES`
-names, `cut` asks `cut_array`, and the layers are `Pdk.layer`'s. This file pins
-what the generators get as literals (VALUES, CUTS, LAYERS, PINS), so a LayoutRack
-or PDK change that moves a value fails here, loudly, and not as a shifted layout.
-A new `rule(...)` lookup in rla/sky130.py with no QUERIES row fails
-`test_every_lookup_is_mapped`; one with no VALUES row fails `test_values`.
+rla needs neither LayoutRack nor a PDK. This file asks LayoutRack the role query of every rule
+(`QUERIES`), cut array (`CUT_ROLES`) and layer rla.sky130 holds and compares the answers, so a
+wrong literal, or a PDK revision that moves a value, fails here. A new rule in rla.sky130 with no
+QUERIES row fails `test_every_lookup_is_mapped`. Skipped without LayoutRack or sky130A.
 
-A known LayoutRack gap is an `expectedFailure`: when LayoutRack closes it the run
-reports an "unexpected success", and rla's workaround for it can go.
+A known LayoutRack gap is an `expectedFailure`: when LayoutRack closes it the run reports an
+"unexpected success", and rla's workaround for it can go.
 """
 from __future__ import annotations
 
@@ -32,49 +30,100 @@ VOLARE = os.path.expanduser("~/.volare")
 
 from rla import Library, Rect, Shape, nm, um  # noqa: E402
 
-try:
-    from rla import sky130 as S  # noqa: E402
-except ImportError as e:  # no LayoutRack or no sky130A: the message says which
-    raise unittest.SkipTest(str(e)) from None
-import layoutrack as lr  # noqa: E402
-from layoutrack import runs  # noqa: E402
+from rla import sky130 as S  # noqa: E402
 
-PDK, Q = S.PDK, S.PDK.query()
+try:
+    import layoutrack as lr
+    from layoutrack import runs
+    PDK = lr.pdk("sky130A")   # $PDK_ROOT, else ~/.volare
+    PDK.rules()               # LayoutRack's compiled core reads the Magic deck here
+except (ImportError, OSError) as e:
+    raise unittest.SkipTest(f"no LayoutRack, or it has no sky130A here: {e}") from None
+Q = PDK.query()
 TOOLS = all(shutil.which(t) for t in ("magic", "netgen"))
 TECH_SHA1 = "5cecece06be4a20a6dfa8af54de7c94dfaed32dc"   # sky130A.tech of open_pdks fa87f8f4 (test.yaml OPEN_PDKS)
 
-# (rule id, where) -> nm (nm² for an area): what the generators are built from.
-VALUES = {
-    ("met3.2", ""): 300, ("met4.2", ""): 300,
-    ("licon.1", ""): 170, ("licon.2", ""): 170, ("licon.11", "nfet,nfetlvt"): 55, ("licon.8", ""): 50,
-    ("poly.8", "allfetsstd"): 130, ("diff/tap.8", ""): 180, ("diff/tap.2", "allfetsstd"): 420,
-    ("poly.1a", ""): 150, ("li.1", ""): 170, ("met1.2", ""): 140, ("licon.5b", ""): 60,
-    ("licon.9 + psdm.5a", ""): 235, ("li.5", ""): 80, ("licon.7", ""): 120, ("diff/tap.4", ""): 290,
-    ("poly.6", ""): 300, ("diff/tap.10", ""): 180, ("nwell.1", ""): 840, ("licon.1b + 2 * li.5", ""): 350,
-    ("licon.1c + li.5", ""): 2160, ("licon.8a", ""): 80, ("poly.2", ""): 210, ("capm.3", ""): 140,
-    ("capm.4 - via3.4", ""): 80, ("capm.1", ""): 1000, ("licon.5a", "ndic"): 40, ("licon.5c", "ndic"): 60,
-    ("li.6", "allli,*obsli,coreli"): 56100, ("licon.10", "nsc"): 250, ("licon.14", ""): 190,
-    ("diff/tap.9", "*ndiff"): 340, ("dnwell.2", ""): 3000, ("diff/tap.3", ""): 270,
-    ("var.1", ""): 180, ("var.2", ""): 1000,
-    # no Magic statement: the KLayout deck ("klayout") or SkyWater's published table ("documented")
-    ("urpm.1a", ""): 1270, ("varac.5", ""): 150, ("nwell.5", ""): 400, ("nwell.6", ""): 1030, ("licon.15", ""): 100,
+_RES, _NFET = "sky130_fd_pr__res_xhigh_po", "sky130_fd_pr__nfet_01v8"
+# (rule id, `where`) -> the role query that answers it: (query method, roles, keywords);
+# "device.min_w" reads that field of `device(...)`. Every `rule(...)` the generators make is here.
+QUERIES = {
+    ("met3.2", ""): ("space", ("metal3",), {}),
+    ("met4.2", ""): ("space", ("metal4",), {}),
+    ("licon.1", ""): ("width", ("contact",), {}),
+    ("licon.2", ""): ("space", ("contact",), {}),
+    ("licon.11", "nfet,nfetlvt"): ("space", ("contact", "gate"), {"device": _NFET}),
+    ("licon.8", ""): ("enclose", ("poly", "contact"), {}),
+    ("poly.8", "allfetsstd"): ("extend", ("poly", "diff"), {"device": "mos"}),
+    ("diff/tap.8", ""): ("enclose", ("nwell", "pdiff"), {}),
+    ("diff/tap.2", "allfetsstd"): ("width", ("diff",), {"device": "mos"}),
+    ("poly.1a", ""): ("width", ("poly",), {}),
+    ("li.1", ""): ("width", ("li",), {}),
+    ("met1.2", ""): ("space", ("metal1",), {}),
+    ("licon.5b", ""): ("space", ("tap_contact", "ndiff"), {}),
+    ("licon.9 + psdm.5a", ""): ("space", ("contact", "pdiff"), {}),
+    ("li.5", ""): ("enclose", ("li", "contact"), {"sides": "one"}),
+    ("licon.7", ""): ("enclose", ("tap", "contact"), {"sides": "one"}),
+    ("diff/tap.4", ""): ("extend", ("ptap", "ndiff"), {}),
+    ("poly.6", ""): ("space", ("ptap", "gate"), {}),
+    ("diff/tap.10", ""): ("enclose", ("nwell", "ntap"), {}),
+    ("nwell.1", ""): ("width", ("nwell",), {}),
+    ("licon.1b + 2 * li.5", ""): ("width", ("rpm",), {"device": _RES}),
+    ("licon.1c + li.5", ""): ("extend", ("rpm", "poly_res"), {"device": _RES}),
+    ("licon.8a", ""): ("enclose", ("poly", "contact"), {"sides": "one"}),
+    ("poly.2", ""): ("space", ("poly",), {}),
+    ("capm.3", ""): ("enclose", ("mim_bottom", "mim_top"), {}),
+    ("capm.4 - via3.4", ""): ("enclose", ("mim_top", "mim_cut"), {}),
+    ("capm.1", ""): ("width", ("mim_top",), {}),
+    ("licon.5a", "ndic"): ("enclose", ("ndiff", "contact"), {"device": "diode"}),
+    ("licon.5c", "ndic"): ("enclose", ("ndiff", "contact"), {"sides": "one", "device": "diode"}),
+    ("li.6", "allli,*obsli,coreli"): ("area", ("li",), {}),
+    ("licon.10", "nsc"): ("space", ("tap_contact", "gate"), {"device": "varactor"}),
+    ("licon.14", ""): ("space", ("contact", "diff"), {}),
+    ("diff/tap.9", "*ndiff"): ("space", ("ndiff", "nwell"), {}),
+    ("dnwell.2", ""): ("width", ("dnwell",), {}),
+    ("diff/tap.3", ""): ("space", ("diff",), {}),
+    ("var.1", ""): ("device.min_l", ("varactor",), {}),
+    ("var.2", ""): ("device.min_w", ("varactor",), {}),
+    # No Magic statement: LayoutRack answers from the KLayout deck or SkyWater's published table.
+    ("urpm.1a", ""): ("width", ("urpm",), {}),
+    ("varac.5", ""): ("enclose", ("nwell", "varactor"), {"device": "varactor"}),
+    ("nwell.5", ""): ("enclose", ("nwell", "dnwell"), {}),
+    ("nwell.6", ""): ("extend", ("nwell", "dnwell"), {}),
+    ("licon.15", ""): ("enclose", ("npc", "poly_contact"), {}),
     # ViaStack's _LEVELS and _METAL
-    ("met1.4", ""): 30, ("met1.5", ""): 60, ("via.5a - via.4a", ""): 30, ("met2.5 - met2.4", ""): 30,
-    ("via2.4a - via2.4", ""): 45, ("met3.4", ""): 25, ("li.6", ""): 56100, ("met1.1", ""): 140,
-    ("met1.6", ""): 83000, ("met2.1", ""): 140, ("met2.6", ""): 67600, ("met3.1", ""): 300, ("met3.6", ""): 240000,
+    ("met1.4", ""): ("enclose", ("metal1", "via0"), {}),
+    ("met1.5", ""): ("enclose", ("metal1", "via0"), {"sides": "one"}),
+    ("via.5a - via.4a", ""): ("enclose", ("metal1", "via1"), {"sides": "one"}),
+    ("met2.5 - met2.4", ""): ("enclose", ("metal2", "via1"), {"sides": "one"}),
+    ("via2.4a - via2.4", ""): ("enclose", ("metal2", "via2"), {"sides": "one"}),
+    ("met3.4", ""): ("enclose", ("metal3", "via2"), {}),
+    ("li.6", ""): ("area", ("li",), {}),
+    ("met1.1", ""): ("width", ("metal1",), {}),
+    ("met1.6", ""): ("area", ("metal1",), {}),
+    ("met2.1", ""): ("width", ("metal2",), {}),
+    ("met2.6", ""): ("area", ("metal2",), {}),
+    ("met3.1", ""): ("width", ("metal3",), {}),
+    ("met3.6", ""): ("area", ("metal3",), {}),
 }
-CUTS = {"CONT": (0, 170, 170), "MCON": (0, 170, 190), "VIA1": (55, 150, 170), "VIA2": (40, 200, 200),
-        "VIA3": (60, 200, 200), "VIA4": (190, 800, 800)}   # (border, size, space)
-LAYERS = {
-    "dnwell": (64, 18), "nwell": (64, 20), "diff": (65, 20), "tap": (65, 44), "poly": (66, 20), "licon1": (66, 44),
-    "li1": (67, 20), "mcon": (67, 44), "met1": (68, 20), "via": (68, 44), "met2": (69, 20), "via2": (69, 44),
-    "met3": (70, 20), "via3": (70, 44), "met4": (71, 20), "via4": (71, 44), "met5": (72, 20), "capm": (89, 44),
-    "rpm": (86, 20), "nsdm": (93, 44), "psdm": (94, 20), "npc": (95, 20), "prBoundary": (235, 4),
-    "rla.keepout": (255, 0), "pwell": (64, 44), "urpm": (79, 20), "polyres": (66, 13), "polycut": (66, 14),
-    "pnp": (82, 44), "capacitor": (82, 64), "diode": (81, 23), "lvtn": (125, 44), "hvtp": (78, 44), "hvi": (75, 20),
-}
-PINS = {"pwell": ((122, 16), (64, 59)), **{k: ((d, 16), (d, 5)) for k, d in
-        (("nwell", 64), ("poly", 66), ("li1", 67), ("met1", 68), ("met2", 69), ("met3", 70), ("met4", 71), ("met5", 72))}}
+# Magic cif layer -> LayoutRack cut role (`cut`).
+CUT_ROLES = {"CONT": "contact", "MCON": "via0", "VIA1": "via1", "VIA2": "via2", "VIA3": "via3", "VIA4": "via4"}
+
+
+# Rules with no role query: compared with the deck's own statement.
+STATED = {("diff/tap.19", "allnwell"), ("met1.3a", ""), ("met2.2", ""), ("nwell.2a", ""), ("nwell.8", ""), ("mcon.1", "")}
+
+
+def answer(rid: str, where: str = ""):
+    """LayoutRack's `Answer` for rule `rid` (`QUERIES`): `.nm`, `.rule_id`, `.file`, `.line`."""
+    method, roles, kw = QUERIES[(rid, where)]
+    name, _, part = method.partition(".")
+    a = getattr(Q, name)(*roles, **kw)
+    a = getattr(a, part) if part and a is not None else a
+    if a is None:
+        raise KeyError(f"LayoutRack sky130A answers nothing for {rid} ({name}{roles} {kw})")
+    return a
+
+
 NOT_PDK = {"rla.keepout"}           # rla's own annotation layer (255/0)
 RENAMED = {"polycut": "poly.cut"}   # Magic aliases `polycut` to polycont (virtual); GDS 66/14 is lyp poly.cut
 # Role -> rla layer drawn for it (the generators' physical layers).
@@ -122,7 +171,7 @@ class Pdk(unittest.TestCase):
                 self.assertTrue(os.path.isfile(PDK.deck(stage, tool)), PDK.deck(stage, tool))
 
     def test_rules_source(self):
-        """The Magic deck the values were frozen from (VALUES moves with it)."""
+        """The Magic deck the values were frozen from (RULES moves with it)."""
         dialect, path, rc = PDK.rules_source
         self.assertEqual(dialect, "magic")
         self.assertEqual(os.path.basename(path), "sky130A.tech")
@@ -134,21 +183,25 @@ class Pdk(unittest.TestCase):
 class Rules(unittest.TestCase):
     def test_every_lookup_is_mapped(self):
         rules, cuts = rla_lookups()
-        self.assertEqual(rules - S.QUERIES.keys(), set(), "rla.sky130 lookups with no role query")
-        self.assertLessEqual(cuts, S.CUT_ROLES.keys())
-        self.assertEqual(set(S.QUERIES), set(VALUES), "a role query with no frozen value, or a value with no query")
+        self.assertEqual(rules - QUERIES.keys(), set(), "rla.sky130 lookups with no role query")
+        self.assertLessEqual(cuts, CUT_ROLES.keys())
+        self.assertEqual(QUERIES.keys() | STATED, set(S.RULES), "a role query with no rule, or a rule with no query")
 
     def test_values(self):
-        for key, want in sorted(VALUES.items()):
-            with self.subTest(rule=key, query=S.QUERIES[key]):
-                self.assertEqual(S.rule(*key), want)
+        for key, want in sorted(S.RULES.items()):
+            with self.subTest(rule=key):
+                if key in STATED:
+                    got = {c.value for c in PDK.rules().checks if c.id == key[0] and key[1] in ",".join(c.layers)}
+                    self.assertEqual(got, {want})
+                else:
+                    self.assertEqual(answer(*key).nm, want)
 
     def test_provenance(self):
         """Each answer names a check: an id, a real file:line (a URL for a documented row), and
         among the governing check and its candidates a statement of rla's id."""
-        for rid, where in sorted(S.QUERIES):
+        for rid, where in sorted(QUERIES):
             with self.subTest(rule=rid, where=where):
-                a = S.answer(rid, where)
+                a = answer(rid, where)
                 self.assertTrue(a.rule_id and a.file)
                 self.assertIn(a.source_kind, ("primary", "klayout", "lef", "documented"))
                 if a.source_kind == "documented":
@@ -161,11 +214,11 @@ class Rules(unittest.TestCase):
 class Cuts(unittest.TestCase):
     def test_cut_arrays(self):
         """rla.sky130.cut(cif) == (border, size, space) of cut_array(role), from one squares line."""
-        for cif, want in sorted(CUTS.items()):
-            with self.subTest(cut=cif, role=S.CUT_ROLES[cif]):
-                array = Q.cut_array(S.CUT_ROLES[cif])
+        for cif, want in sorted(S.CUTS.items()):
+            with self.subTest(cut=cif, role=CUT_ROLES[cif]):
+                array = Q.cut_array(CUT_ROLES[cif])
                 self.assertIsInstance(array, lr.CutArray)
-                self.assertEqual(S.cut(cif), want)
+                self.assertEqual(tuple(a.nm for a in (array.border, array.size, array.space)), want)
                 self.assertEqual(len({a.line for a in array[:3]}), 1)
                 self.assertTrue(lines(array.size.file)[array.size.line - 1].strip())
 
@@ -173,16 +226,18 @@ class Cuts(unittest.TestCase):
 class Layers(unittest.TestCase):
     def test_layers(self):
         got = {k: v for k, v in S.SKY130.layers.items() if not k.endswith(".pin")}
-        self.assertEqual(got, LAYERS)
-        self.assertEqual(list(got), list(LAYERS))   # drawing order
-        for name in set(LAYERS) - NOT_PDK:
+        for name in set(got) - NOT_PDK:
             with self.subTest(layer=name):
-                self.assertTrue(PDK.layer(RENAMED.get(name, name)).source)
+                layer = PDK.layer(RENAMED.get(name, name))
+                self.assertEqual(got[name], layer.gds)
+                self.assertTrue(layer.source)
 
     def test_labels(self):
-        self.assertEqual(S.SKY130.pins, PINS)
+        for name, pair in S.SKY130.pins.items():
+            with self.subTest(layer=name):
+                self.assertEqual(pair, (PDK.layer(f"{name}.pin").gds, PDK.layer(f"{name}.label").gds))
         self.assertEqual({k: v for k, v in S.SKY130.layers.items() if k.endswith(".pin")},
-                         {f"{k}.pin": p for k, (p, _) in PINS.items()})
+                         {f"{k}.pin": p for k, (p, _) in S.SKY130.pins.items()})
 
     def test_renamed(self):
         """rla's `polycut` is a Magic alias of the virtual polycont, not GDS 66/14."""
@@ -192,7 +247,7 @@ class Layers(unittest.TestCase):
             self.assertNotIn(S.SKY130.layers[name], {l.gds for l in PDK.layers.values()})
 
     def test_roles(self):
-        used = {r for _, roles, _ in S.QUERIES.values() for r in roles} | ROLE_LAYERS.keys()
+        used = {r for _, roles, _ in QUERIES.values() for r in roles} | ROLE_LAYERS.keys()
         for role in sorted(used):
             with self.subTest(role=role):
                 layer = PDK.layer(PDK.roles[role])
