@@ -361,13 +361,14 @@ class SignOffMore(Tools):
         self.assertIn("x.2", R.magic(ring, pins={})["said"]["fails"])
 
     def test_diode(self):
+        """KLayout's runset finds this diode only inside a p-tap ring, which the test cell has not."""
         for w, l in ((1 * um, 2 * um), (290 * nm, 290 * nm)):
             d = S.Diode(w, l)
             with self.subTest(d=d):
                 self.assertEqual(PDK.devices[d.device].terminals, ("N", "P"))
                 cell = self.lib.layout(d)
                 self.check(f"diode_{w.int()}x{l.int()}", cell, R.reference(PDK, ("N", "P"), [R.diode(("N", "P"), d)]),
-                           {"N": [cell.bundle.n], "P": [cell.bundle.p]}, but=UNSIZED)
+                           {"N": [cell.bundle.n], "P": [cell.bundle.p]}, but={**UNSIZED, "klayout lvs": "mismatch"})
         cell = self.lib.layout(S.Diode(1 * um, 2 * um))
         wrong = R.reference(PDK, ("N", "P"), [R.diode(("N", "P"), S.Diode(1 * um, 3 * um))])
         self.check("diode_wrong_area", cell, wrong, {"N": [cell.bundle.n], "P": [cell.bundle.p]}, lvs="mismatch")

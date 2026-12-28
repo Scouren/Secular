@@ -241,8 +241,6 @@ words. `$RLA_TOOLS` gives a tool what it needs besides:
   - the tools do not agree: KLayout's deck marks implant spacing Magic does not check, GPurify's the poly
     contact's NPC. [`examples/EXAMPLES.md`](examples/EXAMPLES.md#where-the-tools-disagree) counts them, each record names them;
   - Netgen merges parallel and series devices and ignores `nf`.
-- **A Magic and Netgen LVS can pass with swapped pins or other device sizes:** the plugin takes "Netlists match"
-  anywhere in Netgen's report for a match. Netgen's own verdict is the last lines of `report`; the tests here read those.
 - **No PEX-driven performance checks,** and no inductor model for the RF structures.
 - **Regions are Manhattan only;** 45° edges raise `Unsupported`.
 

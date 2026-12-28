@@ -6,7 +6,7 @@ patterned ground shield, on the thick top metals with via bridges.
 SKY130's open kit has no inductor model, so nothing here claims an L, Q, k or Z0. What is
 checked is what the tools can see: Magic DRC, and Netgen LVS of the metal alone. A winding is
 one net labelled at both of its ends with the same name, so an open winding puts the label on
-two nodes (`rla.verify`'s `opens`) and a short between windings puts two names on one node
+two nodes of Magic's extraction and a short between windings puts two names on one node
 (a pin mismatch). Dimensions are in µm, widths 2 µm (met5.1 is 1.6 µm), conductor pitch 4 µm.
 """
 from rla import Bundle, InOut, Io, Path, Polygon, Rect, Shape, block, layout, nm, region, um, vec

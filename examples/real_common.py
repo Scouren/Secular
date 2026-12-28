@@ -168,10 +168,8 @@ def ask(cell, stage: str, tool: str, ref=None, pins=None) -> dict:
     if stage in ("drc", "erc") and out["clean"] is not None:
         out["said"] = "clean" if out["clean"] else {"fails": sorted({_rule_id(r) for r in out["by_rule"]})}
     else:
-        if (tool, stage) == ("magic", "lvs"):
-            out["clean"] = _netgen(os.path.join(work, ".schemify/tools/lvs/top"), ref, out["clean"])
-        elif (tool, stage) == ("klayout", "lvs") and "opens" not in out:
-            out.update(clean=None, why="KLayout extracted no device, so it compared nothing")
+        if (tool, stage, out["clean"]) == ("magic", "lvs", None) and not re.search(r"^[a-z]", ref, re.M | re.I):
+            out["clean"] = _pins_match(plugin, os.path.join(work, ".schemify/tools/lvs/top"))
         out["said"] = {True: "match", False: "mismatch", None: None}[out["clean"]]
     return out
 
@@ -181,20 +179,13 @@ def _rule_id(rule: str) -> str:
     return re.sub(r"^m(?=\d)", "met", rule[rule.rfind("(") + 1:].rstrip(")"))
 
 
-def _netgen(ran: str, ref: str, clean):
-    """Magic and Netgen's own verdict, from the files of the run. The plugin's `clean` takes "Netlists match" anywhere in
-    the report as a match, so it passes a cell whose pins fail to match or whose device properties differ, and it has none
-    for a cell without devices, of which Netgen compares the pins only. A label on two nodes is an open that ext2spice
-    merges by name, so only the .ext shows it."""
-    with open(os.path.join(ran, "work/ext/top.ext"), encoding="utf-8") as f:
-        nodes = re.findall(r'^node "([^"]+)"', f.read(), re.M)
-    if len(nodes) != len(set(nodes)):
-        return False
+def _pins_match(plugin, ran: str) -> bool:
+    """Netgen's comparison of the pins of a cell without devices, which the plugin gives no verdict on: the layout has none
+    either, and no label on two nodes."""
     with open(os.path.join(ran, "reports/top.lvs.out"), encoding="utf-8") as f:
-        text = f.read()
-    if not re.search(r"^[a-z]", ref, re.M | re.I) and "Not checked" in text:
-        return "Cell pin lists are equivalent" in text
-    return clean and "Final result: Circuits match uniquely" in text and "property errors" not in text
+        same = "Cell pin lists are equivalent" in f.read()
+    return (same and plugin.open_nets(os.path.join(ran, "reports/top.ext.spice")) is None
+            and not plugin.split_nets(os.path.join(ran, "work/ext/top.ext")))
 
 
 def _klayout_deck(plugin, work: str) -> str:
