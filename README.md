@@ -24,12 +24,12 @@ cell.require(mid(p.cx, q.cx) == axis.cx)                                      # 
 - **The upstream model still works.** Substrate 2's eager style (`align`, `transform`, tiling) is
   unchanged. Relations are an extra path, solved exactly by the Zig core.
 - **Checked by the PDK's own tools.** `rla.verify` runs Magic DRC and Netgen LVS, with the PDK's decks
-  from [LayoutRack](https://github.com/Scouren/LayoutRack) and reference netlists from [SpiceRack](https://github.com/Scouren/SPRack).
+  from [LayoutRack](https://github.com/Scouren/LayoutRack) and reference netlists from [SPRack](https://github.com/Scouren/SPRack).
 
 ## Quick start
 
-Needs [Nix](https://nixos.org). Drawing needs no PDK. `rla.verify` needs the SKY130 PDK in `~/.volare` (from
-[volare](https://github.com/efabless/volare)) and a [LayoutRack](https://github.com/Scouren/LayoutRack) checkout beside
+Needs [Nix](https://nixos.org). Drawing needs no PDK. `rla.verify` needs the SKY130 PDK, which
+[ciel](https://github.com/fossi-foundation/ciel) (volare's successor) installs, in `$PDK_ROOT` or `~/.volare`, and a [LayoutRack](https://github.com/Scouren/LayoutRack) checkout beside
 this one, its extension built (`cd ../LayoutRack && nix develop -c zig build py`).
 
 ```sh
@@ -244,7 +244,7 @@ PDK_ROOT=~/.volare nix develop .#check -c sh -c \
 ## How it fits
 
 ```
-SpiceRack  ── devices, models, reference netlists ──┐
+SPRack     ── devices, models, reference netlists ──┐
 LayoutRack ── decks and runs, for rla.verify only ──┼──>  rla  ──>  GDS, drawings, DRC/LVS results
 Magic, Netgen, KLayout ── the PDK's own checks ─────┘
 ```
