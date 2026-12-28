@@ -55,7 +55,7 @@
     },
     "klayout": {
       "drc": "clean",
-      "lvs": "match"
+      "lvs": "mismatch"
     },
     "gpurify": {
       "drc": {
@@ -69,7 +69,6 @@
     }
   },
   "disagrees": [
-    "klayout lvs",
     "gpurify drc",
     "gpurify lvs"
   ],

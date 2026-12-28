@@ -62,8 +62,10 @@ class Predicates(unittest.TestCase):
 
 class SignOff(unittest.TestCase):
     def test_tools(self):
+        """A tool that is not there is skipped; one that is there and fails to run is not."""
         for (tool, stage), why in refusals().items():
             with self.subTest(tool=tool, stage=stage):
+                self.assertNotRegex(why, r"\bexit")
                 if why:
                     self.skipTest(why)
 

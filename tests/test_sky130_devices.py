@@ -184,7 +184,8 @@ class SignOff(Tools):
 
     def test_bulk_needs_a_tap(self):
         """Without a tap the bulk terminal has no pin (the well is no label), so LVS fails: in Netgen, which compares the
-        top cell's pins by name. KLayout and GPurify match the devices and pass it."""
+        top cell's pins by name, and of the well in KLayout, whose script names the substrate itself. GPurify matches the
+        devices and passes it."""
         for cls in (S.NmosTile, S.PmosTile):
             blk = cls(w=420 * nm)
             dev = PDK.devices[blk.device]
@@ -195,7 +196,7 @@ class SignOff(Tools):
             self.assertEqual(pins["b"], [])
             self.check(f"{cls.__name__}_no_tap", cell, reference(dev, w=0.42, l=0.15, nf=1), pins, lvs="mismatch", but={
                 **NPC, "magic drc": fails("LU.2") if cls is S.NmosTile else fails("LU.3", "nwell.4"),
-                "klayout lvs": "match", "gpurify lvs": "match"})
+                "gpurify lvs": "match", **({"klayout lvs": "match"} if cls is S.NmosTile else {})})
 
     def test_mos_lengths(self):
         """Variable gate length: DRC clean and a one-device LVS match, l in µm in the reference. Four fingers of 4 µm or

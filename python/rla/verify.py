@@ -11,8 +11,8 @@ standard library only); it runs KLayout, Magic with Netgen, GPurify, Calibre on 
 yours, with the kit's own files, and raises its `Bad` when a tool or its files are missing.
 
 Ports become GDS pins and labels as upstream `layout.rs::to_gds` writes them:
-the shape on the layer's pin layer, and its name as text on the pin and the
-label layer at the shape's centre (core TEXT records). Magic reads those as
+the shape (of an odd one, its largest rectangle) on the layer's pin layer, and its name as text
+on the pin and the label layer at that centre (core TEXT records). Magic reads those as
 ports. PDK fixed cells kept by `rla.gds` are written as their own structures.
 """
 from __future__ import annotations
@@ -22,7 +22,7 @@ import importlib.util
 import os
 import tempfile
 
-from . import Shape, Transform, flatten
+from . import Path, Rect, Shape, Transform, flatten
 from .gds import ref_of, write as gds_write
 
 
@@ -49,6 +49,23 @@ def _kept(cell, t, srefs: list, structures: dict) -> None:
         _kept(i.cell, i.transformation.then(t), srefs, structures)
 
 
+def _pad(s: Shape) -> Rect:
+    """The rectangle of `s` a pin and its label go on: `s` itself, the longest run of a path, or the largest
+    piece of a polygon cut at its corners' heights. The middle of a bounding box may be beside the metal."""
+    g = s.geom
+    if isinstance(g, Rect):
+        return g
+    if isinstance(g, Path):
+        runs = [Path(run, g.width).bbox() for run in zip(g.points, g.points[1:])]
+    else:
+        runs, edges = [], list(zip(g.points, g.points[1:] + g.points[:1]))
+        ys = sorted({y for _, y in g.points})
+        for b, t in zip(ys, ys[1:]):
+            xs = sorted(x for (x, y0), (_, y1) in edges if min(y0, y1) <= b and t <= max(y0, y1))
+            runs += [Rect(l, b, r, t) for l, r in zip(xs[::2], xs[1::2])]
+    return max(runs, key=lambda r: (r.r - r.l) * (r.t - r.b))
+
+
 def write_gds(cell, path: str, top: str, pins: dict[str, list[Shape]]) -> None:
     """The flattened cell as GDS `top`, with `pins` as pin shapes and labels. Cells imported
     with `rla.gds.cell(..., keep=True)` (PDK fixed cells) stay their own structures, placed by sref."""
@@ -58,7 +75,7 @@ def write_gds(cell, path: str, top: str, pins: dict[str, list[Shape]]) -> None:
         for s in shapes:
             if s.layer not in tech.pins:
                 raise ValueError(f"pin {name} is on {s.layer}, which has no pin layer; pin layers: {', '.join(tech.pins)}")
-            b = s.bbox
+            b = _pad(s)
             rows.append({"name": f"pin.{name}", "layer": f"{s.layer}.pin", "kind": "rect", "box": [b.l, b.b, b.r, b.t]})
             x, y = (b.l + b.r) // 2, (b.b + b.t) // 2
             texts += [{"text": name, "layer": g[0], "datatype": g[1], "x": x, "y": y} for g in tech.pins[s.layer]]

@@ -218,7 +218,8 @@ def _klayout_reference(text: str) -> str:
 
 @functools.cache
 def refusals() -> dict[tuple[str, str], str]:
-    """{(tool, stage): why the plugin cannot run it here, "" when it can} for DRC and LVS, Magic first."""
+    """{(tool, stage): why the plugin cannot run it here, "" when it can} for DRC and LVS, Magic first: asked with a met1
+    square, on which only a tool that found no device to compare may have no verdict."""
     try:
         tools = sorted({**V.plugin().CAN, **ARGS}, key="magic".__ne__)
     except FileNotFoundError as e:
@@ -226,7 +227,7 @@ def refusals() -> dict[tuple[str, str], str]:
     square = Cell("square", SKY130)
     pins = {"A": [square.rect("a", 1 * um, 1 * um, layer="met1")]}
     asked = {(t, s): ask(square, s, t, pins_only("A"), pins) for t in tools for s in ("drc", "lvs")}
-    return {k: "" if "clean" in out else out["why"] for k, out in asked.items()}
+    return {k: "" if out["said"] or "found no device" in out["why"] else out["why"] for k, out in asked.items()}
 
 
 def sign_off(cell, ref, pins=None) -> dict[tuple[str, str], dict]:

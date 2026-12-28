@@ -42,6 +42,15 @@ class Check(unittest.TestCase):
                          {(layer, rla.Rect(0, 0, 1000, 1000)) for layer in ("met1", "met1.pin")})
         self.assertEqual({t["text"] for t in layout.texts}, {"A"})
 
+    def test_label_on_the_metal(self):
+        """A U: the middle of its bounding box is the gap."""
+        u = rla.Shape("met1", rla.Polygon([(0, 0), (3000, 0), (3000, 3000), (2600, 3000), (2600, 400), (400, 400),
+                                           (400, 3000), (0, 3000)]))
+        path = os.path.join(self.dir, "u.gds")
+        verify.write_gds(self.cell, path, "u", {"U": [u], "P": [rla.Shape("met1", rla.Path([(0, 0), (900, 0), (900, 200)], 100))]})
+        texts = {t["text"]: (t["x"], t["y"]) for t in gds.cell(gds.read(path, top="u"), "u", SKY130).texts}
+        self.assertEqual(texts, {"U": (1500, 200), "P": (450, 0)})
+
     def test_no_plugin(self):
         with mock.patch.dict(os.environ, SCHEMIFY_CHECKS=os.path.join(self.dir, "none.py")):
             verify.plugin.cache_clear()

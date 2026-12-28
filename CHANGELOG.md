@@ -11,6 +11,8 @@ What changed for someone writing layouts with `rla`. Newest first.
   and `available`, and `pdk_view` of the PDK's fixed cells. `write_gds` and `pins_of` are as they were, and the kit's
   `check_antenna.py` and `check_density.py` run from `examples/real_common.py`. Magic gets the GDS alone, no longer the
   PDK's own views of its cells: it extracts no vpp capacitor (KLayout does) and marks the seal ring's corners.
+- `write_gds` puts the pin and label of an odd-shaped piece of metal on the metal: on its largest rectangle, where it was
+  the middle of the bounding box, which may be beside it. KLayout found no such pin.
 - Magic checks with the kit's full DRC deck, not the fast one: 21 example circuits now name the rules it marks (LU.2, LU.3,
   rpm.1, licon.16, capm.11), and each example's record says what every tool found.
 - The kit is ciel's sky130A (`~/.ciel`, open_pdks 8afc8346), volare's before. Its Magic extracts a poly resistor as the

@@ -106,7 +106,7 @@ Never loosen a check to get a pass.
 | magic drc | 170 | 0 |  |
 | magic lvs | 169 | 0 |  |
 | klayout drc | 170 | 79 | nsdm.1 (49), urpm.2 (10), psdm.1 (5), capm.2b_a (1), licon.13_a (1), licon.17 (1), met1_OFFGRID (1) |
-| klayout lvs | 149 | 7 |  |
+| klayout lvs | 149 | 6 |  |
 | gpurify drc | 146 | 105 | licon.15 (101), nsd.2 (48), licon.2b (3), lvs.net_seed_conflict (2), lvs.short_path (2), nsd.5b.butted (2), psd.2 (2), psd.5a.butted (2), licon.11 (1), licon.13 (1), licon.14 (1), licon.17 (1), met1.2.notch (1), npc.4 (1), npc.5 (1), nsd.5a.butted (1), poly.7 (1), psd.5b.butted (1), x.1b (1) |
 | gpurify lvs | 142 | 25 |  |
 
