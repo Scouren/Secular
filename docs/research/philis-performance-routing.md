@@ -109,8 +109,8 @@ How 2.0 handles each piece:
 ## 3. Design for Secular
 
 Constraints:
-- Secular already has `Job(tool, stage, argv, cwd, env, inputs, outputs)` with plan, run and
-  `results` (`S/python/rla/verify.py:31-40, 226-274`).
+- Secular runs its checks through `rla.verify.check`, which hands the GDS to Schemify's checks plugin
+  and returns its answer. (This note was written when it planned jobs of its own; `Job` below is that.)
 - It has the status `satisfied | violated | unknown`, and `Facts` for currents and classes
   (`S/python/rla/check.py:1-14, 84-98`).
 - Its tier rule is in `relative-layout-atlas/docs/plan/11-decisions.md:61`.
@@ -119,10 +119,9 @@ Constraints:
   `op`, `ac`, `noise`, `sens`, `montecarlo` and `measure` (`__init__.py:497-518`).
 - The package has no raw-file reader, so read `.meas` lines from the log.
 
-### (a) PEX job: `verify.pex_job(cell, pdk, workdir, *, r=False, style="ngspice()", cthresh="0")`
-- `layoutrack.pdk(...).deck("pex","magic")` resolves to the same `sky130A.magicrc` as `("magic","rc")`
-  (`SR/python/sprack/pdks/sky130A.json`, `decks.pex`). The PDK ships no PEX script, so the Tcl lives
-  in rla, as for LVS (`verify.py:156-179`).
+### (a) PEX: `rla.verify.check(cell, "pex", tool="magic", kit=...)`
+- The plugin's Magic extraction has resistance and coupling (`cthresh 0`) and answers with the netlist's path. The
+  PDK ships no PEX script, so the Tcl lives in the plugin. What follows is the job this note planned instead.
 - **C only:** `extract style <style>`, then `extract do local`, `extract all`, `ext2spice cthresh 0`,
   `ext2spice -o pex.spice`. Philis ran the same in its cross-check (`signoff_xcheck.py:117`).
 - **With R** (`r=True`, follow-up): `ext2sim labels on`, `ext2sim`, `extresist tolerance 10`,
@@ -138,7 +137,7 @@ Constraints:
   - `{ground: {net: F}, coupling: {(a,b): F}, resist: [(a,b,Ω)], nets, opens}`;
   - substrate, the `**FLOATING` marker and rail nets count as ground;
   - the rails policy is listed, not hidden;
-  - `opens` reuses `_opens` (`verify.py:305-310`).
+  - `opens`: labels on more than one node of the `.ext`.
 
 ### (b) Simulation through SpiceRack (`rla/perf.py`, new)
 - A `Spec(metric, meas, lo, hi, sigma=None)` list, and a testbench builder `tb(dut_netlist_text) ->
@@ -231,7 +230,7 @@ Each indicator returns `plausible | suspect | unknown`, with the offending nets.
 
 ### Slices
 - **Slice 1** (C only, tt, ngspice):
-  - `pex_job` and the "pex" parser in `verify.py`;
+  - the "pex" parser over `verify.check(cell, "pex", ...)`;
   - `perf.py` with `Spec`, `sensitivities`, `rows` and `verdict`;
   - indicators 1, 2 (C), 3 (C) and 6;
   - tests:

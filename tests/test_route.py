@@ -9,16 +9,12 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1] / "python"),
-                 str(Path(__file__).resolve().parents[2] / "LayoutRack" / "python")]
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1] / "python")]
 
 import rla  # noqa: E402
 from rla import (E, N, W, Point, Shape, Span, Rect, Transform, mid, nm, um, vec,  # noqa: E402
                  _core, _ref)
-try:
-    from rla.sky130 import SKY130  # noqa: E402
-except ImportError as e:  # no LayoutRack or no sky130A: the message says which
-    raise unittest.SkipTest(str(e)) from None
+from rla.sky130 import SKY130  # noqa: E402
 
 U = 100 * nm
 

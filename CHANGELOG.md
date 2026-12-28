@@ -2,14 +2,24 @@
 
 What changed for someone writing layouts with `rla`. Newest first.
 
-## Unreleased
+## 0.3.0 (2026-12-28)
 
-- `rla.sky130` and `rla.kit` need neither a PDK nor LayoutRack on the machine. SKY130's layers, rules and
-  cut arrays are literals under their rule ids (`rla.sky130.RULES`, `CUTS`), as ASAP7's already were;
-  `tests/test_layoutrack_contract.py` compares each with the PDK's own decks. The values are the same, so
-  every layout is. `rla.verify`'s DRC and LVS jobs still run through LayoutRack.
-- Removed: `rla.sky130.PDK`, `QUERIES`, `answer` and `Missing`. `rule(id)` answers the rules in `RULES` and
-  raises `KeyError` for any other id; ask `layoutrack.pdk("sky130A").rules()` for the rest of the deck.
+- New: `rla.verify.check(cell, stage, tool=, kit=)` runs DRC, LVS, ERC or PEX through Schemify's checks plugin:
+  KLayout, Magic with Netgen, GPurify, Calibre on a host, or a program of yours, with the kit's own files. The plugin
+  comes from a Schemify checkout, or from `$SCHEMIFY_CHECKS`.
+- Removed from `rla.verify`: `verify`, `Job`, `drc_job`, `lvs_job`, `antenna_job`, `density_job`, `run`, `results`, `env`
+  and `available`, and `pdk_view` of the PDK's fixed cells. `write_gds` and `pins_of` are as they were, and the kit's
+  `check_antenna.py` and `check_density.py` run from `examples/real_common.py`. Magic gets the GDS alone, no longer the
+  PDK's own views of its cells: it extracts no vpp capacitor (KLayout does) and marks the seal ring's corners.
+- Magic checks with the kit's full DRC deck, not the fast one: 21 example circuits now name the rules it marks (LU.2, LU.3,
+  rpm.1, licon.16, capm.11), and each example's record says what every tool found.
+- The kit is ciel's sky130A (`~/.ciel`, open_pdks 8afc8346), volare's before. Its Magic extracts a poly resistor as the
+  device of its width, with an `l` 0.12 µm over the block's `length`, and a diode as the PDK's subcircuit.
+- `rla.sky130` and `rla.kit` need no PDK on the machine. SKY130's layers, rules and cut arrays are literals under their
+  rule ids (`rla.sky130.RULES`, `CUTS`), as ASAP7's already were; `tests/test_sky130_deck.py` compares them with the kit's
+  own decks. The values are the same, so every layout is.
+- Removed: `rla.sky130.PDK`, `QUERIES`, `answer` and `Missing`. `rule(id)` answers the rules in `RULES` and raises
+  `KeyError` for any other id.
 
 ## 0.2.1 (2026-11-30)
 

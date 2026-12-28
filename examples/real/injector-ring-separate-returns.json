@@ -47,29 +47,36 @@
       "actual": true,
       "passed": true,
       "detail": "ring component nets ['VSUB']"
-    },
-    {
-      "name": "two p-taps on bare substrate extract as one port (why the victim needs the isolated p-well)",
-      "expected": 1,
-      "actual": 1,
-      "passed": true,
-      "detail": "extracted ports ['B']"
     }
   ],
   "verified": true,
   "passed": true,
-  "date": "2026-11-29",
-  "drc": {
-    "count": 0,
-    "by_rule": {}
+  "date": "2026-12-28",
+  "checks": {
+    "magic": {
+      "drc": "clean",
+      "lvs": "match"
+    },
+    "klayout": {
+      "drc": "clean",
+      "lvs": "mismatch"
+    },
+    "gpurify": {
+      "drc": {
+        "fails": [
+          "licon.15"
+        ]
+      },
+      "lvs": "match"
+    }
   },
-  "lvs": {
-    "match": true,
-    "final": "Circuits match uniquely.",
-    "mismatches": []
-  },
+  "disagrees": [
+    "klayout lvs",
+    "gpurify drc"
+  ],
   "tools": {
     "magic": "8.3.629",
+    "klayout": "KLayout 0.30.8",
     "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
   }
 }

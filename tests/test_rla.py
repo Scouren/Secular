@@ -6,15 +6,11 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "python"),
-                 str(Path(__file__).resolve().parents[2] / "LayoutRack" / "python")]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 
 import rla  # noqa: E402
 from rla import mid, nm, um, vec  # noqa: E402
-try:
-    from rla.sky130 import SKY130  # noqa: E402
-except ImportError as e:  # no LayoutRack or no sky130A: the message says which
-    raise unittest.SkipTest(str(e)) from None
+from rla.sky130 import SKY130  # noqa: E402
 
 
 def unit(w=0.6 * um, h=0.8 * um, layer="diff"):

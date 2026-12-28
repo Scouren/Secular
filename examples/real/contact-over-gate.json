@@ -30,28 +30,48 @@
   ],
   "verified": true,
   "passed": true,
-  "date": "2026-11-29",
-  "drc": {
-    "count": 7,
-    "by_rule": {
-      "diff/tap.2": 2,
-      "licon.11": 5
+  "date": "2026-12-28",
+  "checks": {
+    "magic": {
+      "drc": {
+        "fails": [
+          "diff/tap.2",
+          "licon.11"
+        ]
+      },
+      "lvs": "mismatch"
+    },
+    "klayout": {
+      "drc": {
+        "fails": [
+          "licon.13_a",
+          "licon.17"
+        ]
+      },
+      "lvs": "mismatch"
+    },
+    "gpurify": {
+      "drc": {
+        "fails": [
+          "licon.11",
+          "licon.13",
+          "licon.14",
+          "licon.15",
+          "licon.17",
+          "npc.4"
+        ]
+      },
+      "lvs": "match"
     }
   },
-  "lvs": {
-    "match": false,
-    "final": "Top level cell failed pin matching.",
-    "mismatches": [
-      "Cell top (0) disconnected node: d",
-      "Netlists match uniquely with port and property errors.",
-      "(no pin, node is a_367_83#)                |d",
-      "d                                          |(no matching pin)",
-      "Final result: Top level cell failed pin matching.",
-      "The following cells had property errors:"
-    ]
-  },
+  "disagrees": [
+    "klayout drc",
+    "gpurify drc",
+    "gpurify lvs"
+  ],
   "tools": {
     "magic": "8.3.629",
+    "klayout": "KLayout 0.30.8",
     "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
   }
 }

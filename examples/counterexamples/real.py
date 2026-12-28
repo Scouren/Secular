@@ -6,20 +6,15 @@ each in the tool and for the reason its `expect` (or its expected-false predicat
 The predicates measure the drawn shapes; the tool predicates (KLayout's off-grid
 check, Magic's read log) run only where the tools and the sky130A PDK are present.
 """
-import os
 import re
-import shutil
-import subprocess
-import xml.etree.ElementTree as ET
 from fractions import Fraction as F
 
 from rla import (Bundle, Cell, In, InOut, Io, Length, OffGrid, Rect, Shape, block, connect, flatten, layout, nm,
                  region, um, vec)
-from rla import verify as V
 from rla.sky130 import RIGHT, SKY130, XPC_GROW, MimCap, NmosTile, PrecisionResistorCell, PtapTile, rule
 
-from real_common import (CLEAN, MIM, NFET, RES, bound, check, drc, lvs_report, mirror_check, mos, pair_reference,
-                         pins_only, property_errors, reference, scratch, sky130a, strap_mos, with_tools)
+from real_common import (CLEAN, MIM, NFET, ask, bound, check, magic, mirror_check, mos, pair_reference, pins_only,
+                         property_errors, reference, report, resistor, sky130a, strap_mos)
 
 G = SKY130.grid
 
@@ -60,24 +55,6 @@ def grid_off_phase(lib, pdk):
     return lib.layout(OffPhase()), pins_only("A"), None
 
 
-def _klayout_offgrid(cell, pdk) -> list[tuple[str, float]] | None:
-    """(category, x µm) of every marker of the PDK's KLayout deck (LayoutRack `deck("drc", "klayout")`)
-    run with only its off-grid section; None without klayout."""
-    if not shutil.which("klayout"):
-        return None
-    work = scratch("offgrid")
-    gds, report = os.path.join(work, "top.gds"), os.path.join(work, "klayout.xml")
-    V.write_gds(cell, gds, "top", V.pins_of(cell))
-    subprocess.run(["klayout", "-b", "-rd", f"input={gds}", "-rd", "top_cell=top", "-rd", f"report={report}",
-                    "-rd", "offgrid=true", "-r", pdk.deck("drc", "klayout")],
-                   cwd=work, capture_output=True, timeout=600, stdin=subprocess.DEVNULL)
-    out = []
-    for item in ET.parse(report).getroot().iter("item"):
-        value = item.findtext("values/value") or ""
-        out.append((item.findtext("category").strip("'"), float(re.search(r"\(([-\d.]+),", value).group(1))))
-    return out
-
-
 def grid_off_phase_predicates(cell):
     b = cell["b"].bbox
     try:
@@ -88,16 +65,14 @@ def grid_off_phase_predicates(cell):
     out = [check("b is off the 5 nm grid (and a is on it)", (True, False),
                  (b.l % G != 0, cell["a"].bbox.r % G != 0), f"b.l = {b.l} nm"),
            check("rla's grid guard refuses b (it was written raw)", True, guarded)]
-    if (pdk := with_tools()) is not None:
-        snapped = re.search(r"Input off lambda grid.*snapped to grid", drc(cell, pdk)[1])
+    if (drc := magic(cell)) is not None:
+        snapped = re.search(r"Input off lambda grid.*snapped to grid", report(drc, "log"))
         out.append(check("Magic snaps b on read (so its DRC cannot see it)", True, snapped is not None,
                          snapped.group(0) if snapped else ""))
-        marks = _klayout_offgrid(cell, pdk)
-        if marks is not None:
-            xs = {b.l / 1000, b.r / 1000}
-            out.append(check("KLayout PDK deck: x.1b off-grid, only at b's vertices", (True, True),
-                             (bool(marks) and {c for c, _ in marks} == {"m1_OFFGRID"}, all(x in xs for _, x in marks)),
-                             f"{len(marks)} markers"))
+    if "by_rule" in (drc := ask(cell, "drc", "klayout")):
+        xs = {x for m in drc["markers"] for x in m["box_nm"][::2]}
+        out.append(check("KLayout PDK deck: x.1b off-grid, only at b's vertices", (["m1_OFFGRID"], True),
+                         (sorted(drc["by_rule"]), bool(xs) and xs <= {b.l, b.r}), f"{drc['markers_total']} markers"))
     return out
 
 
@@ -134,9 +109,8 @@ def diffusion_short_counterexample_predicates(cell):
     shorted = sorted(sorted(c["nets"]) for c in out["components"] if len(c["nets"]) > 1)
     out = [check("the two diffusions are one region", 1, len(region.native("union", diffs)["polygons"])),
            check("source/drain pieces joining two nets (rla.connect)", [["dA", "sB"]], shorted)]
-    if with_tools() is not None:
-        report = lvs_report(cell, diffusion_short_counterexample(cell.lib, sky130a())[1])
-        nets = re.search(r"Number of nets: (\d+) \*\*Mismatch\*\*\s*\|Number of nets: (\d+)", report)
+    if (lvs := magic(cell, "lvs", diffusion_short_counterexample(cell.lib, sky130a())[1])) is not None:
+        nets = re.search(r"Number of nets: (\d+) \*\*Mismatch\*\*\s*\|Number of nets: (\d+)", report(lvs))
         got = (int(nets.group(1)), int(nets.group(2))) if nets else None
         out.append(check("Netgen: the layout has one net fewer (layout, reference)", (6, 7), got))
     return out
@@ -167,8 +141,7 @@ def equal_length_unequal_r(lib, pdk):
     l = blk.length.int() / 1000
     # The reference a length-only design rule would write: the same resistor twice.
     ref = reference(pdk, ("a1", "b1", "a2", "b2", "sub"), [
-        (RES, ("a1", "b1", "sub"), dict(w=0.35, l=l), 1),
-        (RES, ("a2", "b2", "sub"), dict(w=0.35, l=l), 1)])
+        resistor(("a1", "b1", "sub"), 0.35, l), resistor(("a2", "b2", "sub"), 0.35, l)])
     return lib.layout(blk), ref, None
 
 
@@ -190,9 +163,9 @@ def equal_length_unequal_r_predicates(cell):
            check("widths", {"R1": 350, "R2": 690}, width),
            check("equal resistance (squares L/W)", False, squares["R1"] == squares["R2"],
                  ", ".join(f"{k} {v:.2f} sq" for k, v in squares.items()))]
-    if with_tools() is not None:
-        errors = property_errors(lvs_report(cell, equal_length_unequal_r(cell.lib, sky130a())[1]))
-        out.append(check("Netgen property errors (layout, reference)", {"w": [(0.69, 0.35)]}, errors))
+    if (lvs := magic(cell, "lvs", equal_length_unequal_r(cell.lib, sky130a())[1])) is not None:
+        extracted = sorted(re.findall(r"res_xhigh_po_\S+", report(lvs, "netlist")))
+        out.append(check("devices Magic extracts", ["res_xhigh_po_0p35", "res_xhigh_po_0p69"], extracted))
     return out
 
 
@@ -255,8 +228,8 @@ def same_area_different_perimeter_predicates(cell):
     perim = {k: 2 * ((v.r - v.l) + (v.t - v.b)) for k, v in plates.items()}
     out = [check("equal capm area", True, area["S"] == area["T"], f"{area} nm²"),
            check("equal capm perimeter", False, perim["S"] == perim["T"], f"{perim} nm")]
-    if with_tools() is not None:
-        errors = property_errors(lvs_report(cell, same_area_different_perimeter(cell.lib, sky130a())[1]))
+    if (lvs := magic(cell, "lvs", same_area_different_perimeter(cell.lib, sky130a())[1])) is not None:
+        errors = property_errors(report(lvs))
         out.append(check("Netgen property errors (layout, reference)", {"w": [(2.0, 4.0)], "l": [(8.0, 4.0)]}, errors))
     return out
 
@@ -323,11 +296,12 @@ REAL = {
     "equal-length-unequal-r": {
         "title": "Equal length, unequal resistance",
         "about": "Two xhigh_po resistors (PrecisionResistorCell) of the same 5 µm length, 0.35 µm and 0.69 µm "
-                 "wide. A reference that takes equal length for equal R (both 0.35 µm) fails LVS on W: Netgen "
-                 "compares the extracted w and l.",
+                 "wide. A reference that takes equal length for equal R (both 0.35 µm) fails LVS: the kit has a "
+                 "device per width, and Magic extracts R2 as the 0.69 µm one.",
         "build": equal_length_unequal_r,
         "show": ("TwoResistors", "two_resistors_layout", "equal_length_unequal_r"),
-        "expect": {"drc": "clean", "lvs": {"mismatch": "R2's extracted w (0.69 µm) is not the reference's 0.35"}},
+        "expect": {"drc": {"fails": ["rpm.1"]},
+                   "lvs": {"mismatch": "R2 is extracted as the 0.69 µm device, not the reference's 0.35"}},
         "predicates": equal_length_unequal_r_predicates,
     },
     "minimum-area-counterexample": {

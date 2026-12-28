@@ -56,30 +56,33 @@
   ],
   "verified": true,
   "passed": true,
-  "date": "2026-11-29",
-  "drc": {
-    "count": 0,
-    "by_rule": {}
+  "date": "2026-12-28",
+  "checks": {
+    "magic": {
+      "drc": "clean",
+      "lvs": "mismatch"
+    },
+    "klayout": {
+      "drc": "clean",
+      "lvs": "mismatch"
+    },
+    "gpurify": {
+      "drc": {
+        "fails": [
+          "licon.15",
+          "lvs.net_seed_conflict",
+          "lvs.short_path"
+        ]
+      },
+      "lvs": "mismatch"
+    }
   },
-  "lvs": {
-    "match": false,
-    "final": "Top level cell failed pin matching.",
-    "mismatches": [
-      "Number of nets: 6 **Mismatch**             |Number of nets: 7 **Mismatch**",
-      "NET mismatches: Class fragments follow (with fanout counts):",
-      "(no matching net)                          |Net: dA",
-      "Netlists do not match.",
-      "Port matching may fail to disambiguate symmetries.",
-      "dB                                         |dA **Mismatch**",
-      "sB                                         |dB **Mismatch**",
-      "gA                                         |gB **Mismatch**",
-      "gB                                         |gA **Mismatch**",
-      "(no pin, node is sB)                       |sB",
-      "Final result: Top level cell failed pin matching."
-    ]
-  },
+  "disagrees": [
+    "gpurify drc"
+  ],
   "tools": {
     "magic": "8.3.629",
+    "klayout": "KLayout 0.30.8",
     "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
   }
 }

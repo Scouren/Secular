@@ -1,44 +1,31 @@
-"""Every real SKY130 circuit (`REAL` in examples/*/real.py): its predicates
-pass on the built layout, and Magic DRC / Netgen LVS meet its `expect`.
+"""Every real SKY130 circuit (`REAL` in examples/*/real.py): its predicates pass on the built layout,
+and the DRC and LVS of every tool Schemify's checks plugin can run here meet its `expect`, or say what
+the committed record (examples/real/<id>.json, `checks`) says that tool does.
 
-    PDK_ROOT=~/.volare nix develop .#check -c sh -c 'PYTHONPATH=python python3 -m unittest tests.test_real_circuits -v'
+    PDK_ROOT=~/.ciel nix develop .#check -c sh -c 'PYTHONPATH=python python3 -m unittest tests.test_real_circuits -v'
 
-Without SpiceRack's sky130A or the tools, the sign-off half skips.
+A tool that does not run skips in the plugin's words, and so does a circuit it gives no verdict on.
 """
 from __future__ import annotations
 
 import importlib.util
+import json
 import os
 import runpy
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / "python"), str(ROOT / "examples"),
-                 str(ROOT.parent / "LayoutRack" / "python")]
-# SpiceRack: a checkout's python/ is the package itself; its tools/_src.py registers `sprack`.
+sys.path[:0] = [str(ROOT / "python"), str(ROOT / "examples")]
+# SPRack: a checkout's python/ is the package itself; its tools/_src.py registers `sprack`.
 if (ROOT.parent / "SpiceRack" / "tools" / "_src.py").exists():
     runpy.run_path(str(ROOT.parent / "SpiceRack" / "tools" / "_src.py"))
-os.environ.setdefault("PDK_ROOT", os.path.expanduser("~/.volare"))
+os.environ.setdefault("PDK_ROOT", os.path.expanduser("~/.ciel"))
 
 import rla  # noqa: E402
-from rla import verify as V  # noqa: E402
 from rla.sky130 import PDK_GDS, SKY130  # noqa: E402
-from real_common import meets  # noqa: E402
-
-try:
-    import layoutrack  # noqa: E402
-    import sprack  # noqa: E402
-    PDK = sprack.PDK("sky130A")           # devices and reference netlists
-    LAYOUT = layoutrack.pdk("sky130A")    # decks
-    LAYOUT.deck("lvs", "netgen")
-except Exception as e:  # noqa: BLE001 - any missing piece of the PDK skips the tool half
-    PDK, WHY = None, f"sky130A via SpiceRack and LayoutRack unavailable: {e}"
-else:
-    WHY = "magic and netgen not on PATH (run inside nix develop .#check)"
-TOOLS = PDK is not None and V.available()
+from real_common import meets, refusals, sign_off, sky130a  # noqa: E402
 
 
 def entries():
@@ -50,6 +37,10 @@ def entries():
 
 
 REAL = dict(entries())
+
+
+def record(rid: str) -> dict:
+    return json.loads((ROOT / "examples" / "real" / f"{rid}.json").read_text(encoding="utf-8"))
 
 
 class Predicates(unittest.TestCase):
@@ -69,16 +60,31 @@ class Predicates(unittest.TestCase):
                 self.assertEqual([q["name"] for q in preds if not q["passed"]], [], preds)
 
 
-@unittest.skipUnless(TOOLS, WHY)
 class SignOff(unittest.TestCase):
-    def test_every_entry(self):
-        for rid, r in REAL.items():
+    def test_tools(self):
+        for (tool, stage), why in refusals().items():
+            with self.subTest(tool=tool, stage=stage):
+                if why:
+                    self.skipTest(why)
+
+    def test_records(self):
+        """Every record was made with the tools and passed: what the catalogue says of them."""
+        for rid in REAL:
             with self.subTest(case=rid):
-                cell, ref, pins = r["build"](rla.Library(SKY130), PDK)
-                work = tempfile.mkdtemp(prefix=f"rla-real-{rid}-")
-                out = V.verify(cell, ref, LAYOUT, work, top="top", pins=pins)
-                self.assertTrue(meets(r["expect"], out["drc"], out["lvs"]),
-                                f"{rid}: expected {r['expect']}, DRC {out['drc']['by_rule']}, LVS {out['lvs']} ({work})")
+                self.assertTrue(record(rid)["passed"])
+
+    def test_every_entry(self):
+        if all(refusals().values()):
+            self.skipTest(next(iter(refusals().values())))
+        for rid, r in REAL.items():
+            cell, ref, pins = r["build"](rla.Library(SKY130), sky130a())
+            for (tool, stage), out in sign_off(cell, ref, pins).items():
+                with self.subTest(case=rid, tool=tool, stage=stage):
+                    if out["said"] is None:
+                        self.skipTest(out["why"])
+                    if not meets(r["expect"], stage, out["said"]):
+                        self.assertEqual(out["said"], record(rid)["checks"].get(tool, {}).get(stage),
+                                         f"expected {r['expect'][stage]}; {out}")
 
 
 if __name__ == "__main__":

@@ -15,8 +15,8 @@ from rla import Bundle, InOut, Io, Length, Point, Rect, Span, block, connect, fl
 from rla.route import E, S, W
 from rla.sky130 import M1_LINE, M1_SPACE, SKY130, XPC_GROW, PrecisionResistorCell, PtapTile, SerpentineResistorCell, rule
 
-from real_common import (CLEAN, MCON, RES, bound, centres, check, component_nets, count_check, drawn, moments_check,
-                         nets_of, reference, site, stack,
+from real_common import (CLEAN, MCON, bound, centres, check, component_nets, count_check, drawn, moments_check,
+                         nets_of, reference, resistor, site, stack,
                          strap, unit_array)
 
 BODY = ("polyres",)           # a unit's device area: its polyres marker
@@ -119,7 +119,7 @@ def res_reference(blk: ResRow, pdk):
     ends = {(c, e): n for n, at in blk.wires for c, e in at}
     ls = dict(blk.lengths)
     return reference(pdk, tuple(type(blk).__rla_io__), [
-        (RES, (ends[c, "t"], ends[c, "b"], "b"), dict(w=blk.w.int() / 1000, l=ls.get(k, blk.l).int() / 1000), 1)
+        resistor((ends[c, "t"], ends[c, "b"], "b"), blk.w.int() / 1000, ls.get(k, blk.l).int() / 1000)
         for c, k in enumerate(blk.rows[0])])
 
 
@@ -555,7 +555,7 @@ def kelvin_sense(lib, pdk):
     cell = lib.layout(Kelvin())
     io = cell.bundle
     pins = {"hi": [io.fhi, io.shi], "lo": [io.flo, io.slo], "b": [io.b]}
-    return cell, reference(pdk, ("hi", "lo", "b"), [(RES, ("hi", "lo", "b"), dict(w=0.35, l=4.0), 1)]), pins
+    return cell, reference(pdk, ("hi", "lo", "b"), [resistor(("hi", "lo", "b"), 0.35, 4.0)]), pins
 
 
 def kelvin_sense_predicates(cell):
@@ -604,7 +604,7 @@ REAL = {
                  "strip.",
         "build": resistor_straight,
         "show": ("Single", "res_row_layout", "resistor_straight"),
-        "expect": CLEAN,
+        "expect": {"drc": {"fails": ["rpm.1"]}, "lvs": "match"},
         "predicates": resistor_straight_predicates,
     },
     "resistor-serpentine": {
@@ -716,7 +716,7 @@ REAL = {
                  " the summed l per resistor (88 µm, 64.24 µm), the predicates the units.",
         "build": resistor_noninteger_ratio,
         "show": ("SeriesRatio", "chains", "dummied", "_place_row", "resistor_noninteger_ratio"),
-        "expect": CLEAN,
+        "expect": {"drc": {"fails": ["rpm.1"]}, "lvs": "match"},
         "predicates": resistor_noninteger_ratio_predicates,
     },
     "kelvin-sense": {
@@ -728,7 +728,7 @@ REAL = {
                  "reads four pins on two nodes as shorted pins.",
         "build": kelvin_sense,
         "show": ("Kelvin", "kelvin_layout", "kelvin_sense"),
-        "expect": CLEAN,
+        "expect": {"drc": {"fails": ["rpm.1"]}, "lvs": "match"},
         "predicates": kelvin_sense_predicates,
     },
 }
@@ -760,8 +760,7 @@ def bent_resistor_layout(self: BentResistor, cell):
 
 def resistor_bent_serpentine(lib, pdk):
     blk = BentResistor()
-    ref = reference(pdk, ("r0", "r1", "b"), [(RES, ("r0", "r1", "b"), dict(w=blk.r.width.int() / 1000,
-                                                                           l=blk.r.magic_l() / 1000), 1)])
+    ref = reference(pdk, ("r0", "r1", "b"), [resistor(("r0", "r1", "b"), blk.r.width.int() / 1000, blk.r.magic_l() / 1000)])
     return lib.layout(blk), ref, None
 
 
@@ -791,6 +790,6 @@ REAL["resistor-bent-serpentine"] = {
              "compares that l, and the predicate puts it within 1 % of eq 6.9 with 0.5587 squares per corner.",
     "build": resistor_bent_serpentine,
     "show": ("BentResistor", "bent_resistor_layout", "resistor_bent_serpentine"),
-    "expect": CLEAN,
+    "expect": {"drc": {"fails": ["rpm.1"]}, "lvs": "match"},
     "predicates": resistor_bent_serpentine_predicates,
 }

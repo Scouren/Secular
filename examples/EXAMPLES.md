@@ -2,7 +2,8 @@
 
 Each example is the smallest real SKY130 circuit that shows one analog layout technique. Each was
 built with `rla` and checked three ways:
-- **Magic DRC** and **Netgen LVS**, using the PDK's own decks;
+- **DRC and LVS**, using the PDK's own decks, in every tool that
+  [Schemify's checks plugin](../README.md#check-it) can run: Magic with Netgen, KLayout, GPurify;
 - **the technique's own check**, measured on the drawn devices (centroids, mirror images, unit counts,
   extracted R or C).
 
@@ -25,11 +26,12 @@ Many have a *wrong-way* partner that must fail, for the reason the textbooks giv
 | What it shows and why, with sources | `about` in `examples/real/<id>.json` |
 | The code | `source` in the record (`examples/<category>/real.py`). The entry `REAL["<id>"]` names its `build` function, and `show` lists the block, layout and helpers that matter |
 | The layout | `examples/real/<id>.svg` (to scale: implants hidden, wells dashed, contacts and vias as dark squares, matched units outlined by label, ports labelled, legend and scale bar) and `<id>.gds` (open in KLayout or Magic) |
-| What was checked, and the results | in the record: `expect`, then `drc` and `lvs`, then `predicates` (each with `name`, `expected`, `actual`, `passed`, `detail`), and finally `passed` |
+| What was checked, and the results | in the record: `expect`, `predicates` (each with `name`, `expected`, `actual`, `passed`, `detail`), `checks` (what each tool said, null for no verdict), `disagrees` (which of those are not `expect`) and `passed` |
 
-In a record, `"expect": {"drc": "clean", "lvs": "match"}` means a positive example. Anything else is a
-counterexample that must fail exactly as stated:
-- `{"drc": {"fails": ["met1.6"]}}` must fail DRC on exactly those rule ids;
+In a record, `expect` is what Magic and Netgen must say: `{"drc": "clean", "lvs": "match"}`, or exactly how
+they fail:
+- `{"drc": {"fails": ["met1.6"]}}` must fail DRC on exactly those rule ids: the point of a counterexample, or
+  a rule so small a circuit does not meet (LU.2 and LU.3, a tap within 15 µm; rpm.1, a lone resistor's implant);
 - `{"lvs": {"mismatch": "<why>"}}` must fail LVS for that reason.
 
 A predicate with `expected: false` is a property that must **not** hold. For example, ABBA's second
@@ -37,8 +39,10 @@ moments differ.
 
 ## What "passed" means, and what it doesn't
 
-- **The DRC is Magic's fast style.** The stricter checks catch more: Magic's full style flags
-  latch-up tap reach, and the PDK's KLayout deck flags implant spacing.
+- **Magic's DRC (the full deck) and Netgen's LVS say what `expect` does,** and every predicate passes. Where
+  Netgen has no verdict (Magic extracts no vpp capacitor from a GDS), the next tool's counts.
+- **The other tools may say otherwise.** `disagrees` in the record names them, the
+  [catalogue](#where-the-tools-disagree) counts them, and a tool that starts to say something new fails the tests.
 - **LVS is Netgen with SKY130's setup.** It merges parallel and series devices and ignores `nf`.
   So unit counts and ratios are checked by the predicates, not by LVS.
 - **Not sign-off.** There is no PEX, no simulation of performance (except where an example says so),
@@ -64,17 +68,17 @@ moments differ.
    - `real_common.py`:
      - placing and strapping: `unit_array`, `strap_mos`, `strap`, `route_plates`, `tap_ring`;
      - wires: `wire`, `cuts`, `stack`;
-     - reference netlists: `reference`, `pair_reference`, `pins_only`;
+     - reference netlists: `reference`, `pair_reference`, `pins_only`, `resistor`, `diode`;
      - checks: `count_check`, `moments_check`, `ring_checks`, `mirror_check`, `joined_check`;
-     - running the tools: `drc`, `lvs_report`.
+     - running the tools: `ask`, `magic`, `parasitics`, `antenna`, `density`.
    - `matched.py` (Hastings §13.3 practice): `pair_l`, `even_straps`, `finish`, `practice_checks`.
 
    If a device or option is missing, write it; it's a short function over `rla` primitives.
 5. **Verify and refresh the catalogue:**
 
    ```sh
-   PDK_ROOT=~/.volare nix develop .#check -c sh -c 'PYTHONPATH=python python3 scripts/render_real.py <id>'
-   PDK_ROOT=~/.volare nix develop .#check -c sh -c 'PYTHONPATH=python python3 -m unittest tests.test_real_circuits'
+   PDK_ROOT=~/.ciel nix develop .#check -c sh -c 'PYTHONPATH=python python3 scripts/render_real.py <id>'
+   PDK_ROOT=~/.ciel nix develop .#check -c sh -c 'PYTHONPATH=python python3 -m unittest tests.test_real_circuits'
    python3 scripts/examples_index.py
    ```
 
@@ -94,6 +98,17 @@ Never loosen a check to get a pass.
 
 <!-- catalogue:begin -->
 170 examples, 170 passing. Columns: `id` (record `examples/real/<id>.json`, drawing `<id>.svg`, layout `<id>.gds`), what it shows, and what the tools must report.
+
+### Where the tools disagree
+
+| Tool and check | Verdicts | Other than expected | The rules it marks |
+|---|---|---|---|
+| magic drc | 170 | 0 |  |
+| magic lvs | 169 | 0 |  |
+| klayout drc | 170 | 79 | nsdm.1 (49), urpm.2 (10), psdm.1 (5), capm.2b_a (1), licon.13_a (1), licon.17 (1), met1_OFFGRID (1) |
+| klayout lvs | 149 | 7 |  |
+| gpurify drc | 146 | 105 | licon.15 (101), nsd.2 (48), licon.2b (3), lvs.net_seed_conflict (2), lvs.short_path (2), nsd.5b.butted (2), psd.2 (2), psd.5a.butted (2), licon.11 (1), licon.13 (1), licon.14 (1), licon.17 (1), met1.2.notch (1), npc.4 (1), npc.5 (1), nsd.5a.butted (1), poly.7 (1), psd.5b.butted (1), x.1b (1) |
+| gpurify lvs | 142 | 25 |  |
 
 ### Matching (20) — `examples/matching/real.py`
 
@@ -171,23 +186,23 @@ Never loosen a check to get a pass.
 | `capacitor-thermometer` | Thermometer MIM groups ABCE / ECBA | DRC clean, LVS match |
 | `mim-capacitor` | One MIM capacitor, 5 µm × 4 µm | DRC clean, LVS match |
 | `mom-capacitor` | MOM capacitor: the PDK's cap_vpp cell | DRC clean, LVS match |
-| `mos-varactor` | Four-gate MOS varactor array | DRC clean, LVS match |
+| `mos-varactor` | Four-gate MOS varactor array | fails DRC licon.16, LVS match |
 | `shielded-capacitor` | MIM capacitor over a met1 VSS shield | DRC clean, LVS match |
 
 ### Resistors (13) — `examples/resistors/real.py`
 
 | id | Shows | Expected outcome |
 |---|---|---|
-| `kelvin-sense` | Four-terminal Kelvin resistor | DRC clean, LVS match |
+| `kelvin-sense` | Four-terminal Kelvin resistor | fails DRC rpm.1, LVS match |
 | `r2r-ladder` | R-2R ladder from nine identical units, end dummies | DRC clean, LVS match |
-| `resistor-bent-serpentine` | Bent serpentine xhigh_po | DRC clean, LVS match |
+| `resistor-bent-serpentine` | Bent serpentine xhigh_po | fails DRC rpm.1, LVS match |
 | `resistor-common-centroid` | ABBA divide-by-two from xhigh_po units, end dummies | DRC clean, LVS match |
 | `resistor-faraday-shield` | Faraday shield between a resistor array and a crossing lead | DRC clean, LVS match |
 | `resistor-no-end-dummies` | ABBA divider without end dummies (expected negative) | DRC clean, LVS match; 1 expected-negative check |
-| `resistor-noninteger-ratio` | Non-integer ratio 200 k : 146 k from per-resistor segment lengths | DRC clean, LVS match |
+| `resistor-noninteger-ratio` | Non-integer ratio 200 k : 146 k from per-resistor segment lengths | fails DRC rpm.1, LVS match |
 | `resistor-series-ratio` | 2:1 from three identical units, ABA, end dummies | DRC clean, LVS match |
 | `resistor-serpentine` | Four-unit serpentine resistor | DRC clean, LVS match |
-| `resistor-straight` | One xhigh_po resistor | DRC clean, LVS match |
+| `resistor-straight` | One xhigh_po resistor | fails DRC rpm.1, LVS match |
 | `resistor-string` | Four-unit resistor string with taps, end dummies | DRC clean, LVS match |
 | `resistor-thermoelectric-additive` | Series units wired so thermoelectric EMFs add (expected negative) | DRC clean, LVS match; 1 expected-negative check |
 | `resistor-unshielded-crossing` | A lead across a resistor array without a shield (expected negative) | DRC clean, LVS match; 1 expected-negative check |
@@ -204,10 +219,10 @@ Never loosen a check to get a pass.
 | `injector-ring-separate-returns` | Ring the injector; each ground on its own return | DRC clean, LVS match |
 | `injector-ring-shared-return` | Counterexample: the ring shares the quiet return | DRC clean, LVS mismatch; 1 expected-negative check |
 | `pad-ring` | met5 pads placed from the die boundary | DRC clean, LVS match |
-| `seal-ring` | PDK seal ring around a chip area | DRC clean, LVS match |
+| `seal-ring` | PDK seal ring around a chip area | fails DRC LU.3, diff/tap.8, x.2, LVS match |
 | `substrate-tap-coverage` | NMOS row with p-taps for latch-up reach | DRC clean, LVS match |
-| `thermal-isolation` | Matched pair kept away from a hot output device | DRC clean, LVS match |
-| `thermal-matching-proxy` | Matched pair symmetric about a hot output device | DRC clean, LVS match |
+| `thermal-isolation` | Matched pair kept away from a hot output device | fails DRC LU.2, LVS match |
+| `thermal-matching-proxy` | Matched pair symmetric about a hot output device | fails DRC LU.2, LVS match |
 
 ### ESD protection (5) — `examples/esd/real.py`
 
@@ -217,7 +232,7 @@ Never loosen a check to get a pass.
 | `dual-diode-narrow-leads` | Dual diodes on signal-width leads (wrong way) | DRC clean, LVS match; 2 expected-negative checks |
 | `dual-diode-pad` | Dual-diode pad protection | DRC clean, LVS match |
 | `ggnmos-drain-ballast` | GGNMOS clamp with drain ballast and a wide electron ring | DRC clean, LVS match |
-| `rc-rail-clamp` | RC-triggered supply clamp | DRC clean, LVS match; 1 expected-negative check |
+| `rc-rail-clamp` | RC-triggered supply clamp | fails DRC capm.11, rpm.1, LVS match; 1 expected-negative check |
 
 ### Reliability (EM) (2) — `examples/reliability/real.py`
 
@@ -235,23 +250,23 @@ Never loosen a check to get a pass.
 | `crossover` | met1 under met2: two bits that swap | DRC clean, LVS match |
 | `current-weighted-width` | Trunk and branch widths from currents | DRC clean, LVS match |
 | `daisy-chain` | Four NMOS gates chained | DRC clean, LVS match |
-| `daisy-return-counterexample` | Mirror sources on a shared ground rail (wrong way) | DRC clean, LVS match; 2 expected-negative checks |
-| `differential-parallel` | Differential outputs as a parallel met2 pair | DRC clean, LVS match |
+| `daisy-return-counterexample` | Mirror sources on a shared ground rail (wrong way) | fails DRC LU.2, LVS match; 2 expected-negative checks |
+| `differential-parallel` | Differential outputs as a parallel met2 pair | fails DRC LU.2, LU.3, LVS match |
 | `fishbone-routing` | VSS fishbone to a row of NMOS sources | DRC clean, LVS match |
-| `kelvin-junction-counterexample` | Sense lead tapped on the force lead (wrong way) | DRC clean, LVS match; 2 expected-negative checks |
-| `kelvin-sense-junction` | Sense lead joined at the device (Kelvin connection) | DRC clean, LVS match |
+| `kelvin-junction-counterexample` | Sense lead tapped on the force lead (wrong way) | fails DRC LU.2, LVS match; 2 expected-negative checks |
+| `kelvin-sense-junction` | Sense lead joined at the device (Kelvin connection) | fails DRC LU.2, LVS match |
 | `manhattan-route` | Inverter output to a load gate, one L route | DRC clean, LVS match |
 | `obstacle-detour` | A net over an obstacle block | DRC clean, LVS match |
 | `parallel-bus` | 4-bit bus between two NMOS rows | DRC clean, LVS match |
 | `power-mesh` | VDD ring and mesh over an inverter pair | DRC clean, LVS match |
 | `power-ring` | VDD and VSS rings around an inverter pair | DRC clean, LVS match; 1 expected-negative check |
 | `redundant-parallel-wires` | Inverter output to a load gate over two wires | DRC clean, LVS match; 1 expected-negative check |
-| `route-length-tuning` | Two outputs equalised by a meander | DRC clean, LVS match |
-| `route-topology-matching` | Both outputs drawn from one leg list | DRC clean, LVS match |
-| `shielded-differential` | Differential outputs between VSS shields | DRC clean, LVS match |
+| `route-length-tuning` | Two outputs equalised by a meander | fails DRC LU.2, LU.3, LVS match |
+| `route-topology-matching` | Both outputs drawn from one leg list | fails DRC LU.2, LU.3, LVS match |
+| `shielded-differential` | Differential outputs between VSS shields | fails DRC LU.2, LU.3, LVS match |
 | `star-routing` | Bias node to four gates as a star | DRC clean, LVS match |
 | `star-vs-daisy-return` | Mirror sources returned to ground at a star | DRC clean, LVS match |
-| `symmetric-routing` | Differential pair drains to a PMOS load, mirrored routes | DRC clean, LVS match |
+| `symmetric-routing` | Differential pair drains to a PMOS load, mirrored routes | fails DRC LU.2, LU.3, LVS match |
 | `unshielded-crossing-counterexample` | Clock crossing a high-Z lead with no plate (wrong way) | DRC clean, LVS match; 1 expected-negative check |
 
 ### Vias and contacts (4) — `examples/vias/real.py`
@@ -281,9 +296,9 @@ Never loosen a check to get a pass.
 | `pad-edge-counterexample` | Matched pair across a bond pad's edge (wrong way) | DRC clean, LVS match; 2 expected-negative checks |
 | `pad-keepout` | Matched pair kept clear of a bond pad | DRC clean, LVS match |
 | `proximity-and-separation` | Matched NMOS pair kept away from a noisy NMOS | DRC clean, LVS match |
-| `split-axis-counterexample` | 5T OTA with the load pair on its own axis (wrong way) | DRC clean, LVS match; 1 expected-negative check |
+| `split-axis-counterexample` | 5T OTA with the load pair on its own axis (wrong way) | fails DRC LU.3, LVS match; 1 expected-negative check |
 | `symmetry-horizontal` | NMOS mirrored about a p-tap strip | DRC clean, LVS match |
-| `symmetry-island-5t` | 5T OTA devices as one symmetry island on one axis | DRC clean, LVS match |
+| `symmetry-island-5t` | 5T OTA devices as one symmetry island on one axis | fails DRC LU.3, LVS match |
 | `symmetry-vertical` | NMOS pairs mirrored about a symmetric tail | DRC clean, LVS match |
 
 ### Integrated blocks (2) — `examples/integration/real.py`
@@ -320,7 +335,7 @@ Never loosen a check to get a pass.
 | `density-fill` | met1 fill in a 70 µm density tile | DRC clean, LVS match |
 | `density-union-overlap` | Density counts overlapping met1 once | DRC clean, LVS match |
 | `end-of-line-spacing` | Line end: not in the SKY130 deck | DRC clean, LVS match |
-| `esd-keepout` | Pad, ringed GGNMOS clamp and core keep-out | DRC clean, LVS match |
+| `esd-keepout` | Pad, ringed GGNMOS clamp and core keep-out | fails DRC LU.2, LVS match |
 | `metal-slotting` | Slotted met3 power plate | DRC clean, LVS match |
 | `minimum-width-area` | met1 at minimum width and area | DRC clean, LVS match |
 | `multipatterning-coloring` | Colouring: not applicable to SKY130 | DRC clean, LVS match |
@@ -333,7 +348,7 @@ Never loosen a check to get a pass.
 | id | Shows | Expected outcome |
 |---|---|---|
 | `diffusion-short-counterexample` | Abutted NMOS on different nets | DRC clean, LVS mismatch |
-| `equal-length-unequal-r` | Equal length, unequal resistance | DRC clean, LVS mismatch; 1 expected-negative check |
+| `equal-length-unequal-r` | Equal length, unequal resistance | fails DRC rpm.1, LVS mismatch; 1 expected-negative check |
 | `grid-off-phase` | met1 3 nm off the 5 nm grid | DRC clean, LVS match |
 | `minimum-area-counterexample` | met1 wide enough, too small | fails DRC met1.6, LVS match; 1 expected-negative check |
 | `same-area-different-perimeter` | MIM caps: same area, other perimeter | DRC clean, LVS mismatch; 1 expected-negative check |

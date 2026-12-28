@@ -25,7 +25,7 @@ _, VIA, VIA_SPACE = cut("VIA1")
 
 def tlef_limits() -> dict | None:
     """{layer: DC average limit} from the PDK's tech LEF, None when it is not installed."""
-    path = os.path.join(os.environ.get("PDK_ROOT", os.path.expanduser("~/.volare")), TLEF)
+    path = os.path.join(os.environ.get("PDK_ROOT", os.path.expanduser("~/.ciel")), TLEF)
     if not os.path.exists(path):
         return None
     out, layer = {}, None

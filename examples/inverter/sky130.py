@@ -2,7 +2,7 @@
 
     lib = rla.Library(SKY130)
     cell = lib.layout(Inverter(nw=1200*nm, pw=2400*nm))       # upstream's test sizes
-    rla.verify.verify(cell, schematic(cell_block, pdk), layoutrack.pdk("sky130A"), top="inverter")
+    rla.verify.check(cell, "lvs", tool="magic", kit="~/.ciel/sky130A", netlist=schematic(cell_block, pdk), top="inverter")
 
 Line by line, upstream `src/layout.rs` (left) and `inverter_layout` (right):
 

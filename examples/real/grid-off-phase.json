@@ -45,11 +45,15 @@
     {
       "name": "KLayout PDK deck: x.1b off-grid, only at b's vertices",
       "expected": [
-        true,
+        [
+          "m1_OFFGRID"
+        ],
         true
       ],
       "actual": [
-        true,
+        [
+          "m1_OFFGRID"
+        ],
         true
       ],
       "passed": true,
@@ -58,18 +62,37 @@
   ],
   "verified": true,
   "passed": true,
-  "date": "2026-11-29",
-  "drc": {
-    "count": 0,
-    "by_rule": {}
+  "date": "2026-12-28",
+  "checks": {
+    "magic": {
+      "drc": "clean",
+      "lvs": "match"
+    },
+    "klayout": {
+      "drc": {
+        "fails": [
+          "met1_OFFGRID"
+        ]
+      },
+      "lvs": null
+    },
+    "gpurify": {
+      "drc": {
+        "fails": [
+          "x.1b"
+        ]
+      },
+      "lvs": "mismatch"
+    }
   },
-  "lvs": {
-    "match": true,
-    "final": "Verify:  cell /tmp/nix-shell.NIkMVs/rla-real-grid-off-phase-rkwwdx14/reference.spice has no elements and/or nodes.  Not checked.",
-    "mismatches": []
-  },
+  "disagrees": [
+    "klayout drc",
+    "gpurify drc",
+    "gpurify lvs"
+  ],
   "tools": {
     "magic": "8.3.629",
+    "klayout": "KLayout 0.30.8",
     "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
   }
 }

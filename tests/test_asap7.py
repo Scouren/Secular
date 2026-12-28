@@ -1,22 +1,19 @@
-"""ASAP7 tiles; KLayout DRC with the OpenROAD-flow-scripts deck when it is reachable.
+"""ASAP7 tiles, and their DRC through Schemify's checks plugin (`rla.verify.check`).
 
     PYTHONPATH=python python3 -m unittest tests.test_asap7 -v
     ASAP7_ROOT=.../ORFS/flow/platforms/asap7 nix develop .#check -c sh -c 'PYTHONPATH=python python3 -m unittest tests.test_asap7 -v'
 
-The DRC cases run `$ASAP7_ROOT/drc/asap7.lydrc` (LayoutRack's variable for the ORFS platform
-directory) with `klayout -b`, and skip without either. Every tile variant and both example
-cells must come back with no violation; a cell with a planted m1 width error must not.
-(The deck's M1.S.* checks miss a 10 nm gap between two 18 x 54 nm lines, so the plant is a width.)
+KLayout runs `$ASAP7_ROOT/drc/asap7.lydrc`, the OpenROAD-flow-scripts deck, and GPurify the asap7
+deck it carries; each skips in the plugin's words without its program or its deck. Every tile
+variant and the example cells must come back with no violation (but `KNOWN` ones); a cell with a
+planted m1 width error must not. (KLayout's M1.S.* checks miss a 10 nm gap between two 18 x 54 nm lines, so the
+plant is a width.)
 """
 from __future__ import annotations
 
 import os
-import shutil
-import subprocess
 import sys
-import tempfile
 import unittest
-import xml.etree.ElementTree as ET
 from collections import Counter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -24,23 +21,15 @@ sys.path[:0] = [os.path.join(ROOT, "python"), os.path.join(ROOT, "examples", "as
 
 from rla import Cell, Library, Rect, Shape, Transform  # noqa: E402
 from rla.asap7 import ASAP7, CPP, FIN_P, GATE_L, NmosFin, NtapFin, PmosFin, PtapFin, ViaStack  # noqa: E402
-from rla.verify import write_gds  # noqa: E402
+from rla import verify  # noqa: E402
 import cells  # noqa: E402  examples/asap7/cells.py
 import ota5t  # noqa: E402  examples/asap7/ota5t.py
 from rla import connect  # noqa: E402
 
-DECK = os.path.join(os.environ.get("ASAP7_ROOT", ""), "drc", "asap7.lydrc")
-KLAYOUT = shutil.which("klayout")
-
-
-def drc(cell, name: str) -> list[str]:
-    """The categories of every violation the deck reports for `cell`."""
-    with tempfile.TemporaryDirectory() as d:
-        gds, rdb = os.path.join(d, f"{name}.gds"), os.path.join(d, f"{name}.lyrdb")
-        write_gds(cell, gds, name, {})
-        subprocess.run([KLAYOUT, "-b", "-r", DECK, "-rd", f"in_gds={gds}", "-rd", f"report_file={rdb}"],
-                       check=True, capture_output=True)
-        return [i.findtext("category").strip("'") for i in ET.parse(rdb).getroot().iter("item")]
+KIT = os.environ.get("ASAP7_ROOT", "asap7")
+TOOLS = {"klayout": {"deck": os.path.join(KIT, "drc", "asap7.lydrc")}, "gpurify": {"carried": "asap7"}}
+# What GPurify's deck marks on the tiles and the ORFS one, which they were drawn against, does not.
+KNOWN = {"klayout": set(), "gpurify": {"FIN.S.1", "GATE.S.1", "M1.S.2", "M1.S.3", "V0.M1.EN.1", "V1.M1.EN.1.ALL"}}
 
 
 def nets(cell) -> dict:
@@ -103,15 +92,33 @@ class Tiles(unittest.TestCase):
                 lib.layout(b)
 
 
-@unittest.skipUnless(KLAYOUT and os.path.exists(DECK), "needs klayout on PATH and ASAP7_ROOT (ORFS flow/platforms/asap7)")
 class Drc(unittest.TestCase):
+    def setUp(self):
+        try:
+            self.refused = verify.plugin().Bad
+        except FileNotFoundError as e:
+            self.skipTest(str(e))
+
+    def check(self, cell, name, marks=None):
+        """Each tool that runs here finds nothing in `cell` past `KNOWN`, or at least the rule `marks`."""
+        for tool, args in TOOLS.items():
+            with self.subTest(name, tool=tool):
+                try:
+                    out = verify.check(cell, "drc", tool=tool, kit=KIT, top=name, pins={}, **args)
+                except self.refused as e:
+                    self.skipTest(str(e))
+                self.assertIsNotNone(out["clean"], out)
+                if marks:
+                    self.assertIn(marks, out["by_rule"], out)
+                else:
+                    self.assertLessEqual(set(out["by_rule"]), KNOWN[tool], out)
+
     def test_example_cells_clean(self):
         lib = Library(ASAP7)
         for name, blk in (("inverter", cells.Inverter()), ("diff_pair", cells.DiffPair()),
                           ("inverter_1fin", cells.Inverter(1, 1)), ("diff_pair_1fin", cells.DiffPair(1)),
                           *((f"ota5t_{i}", t) for i, t in enumerate(OTAS))):
-            with self.subTest(name):
-                self.assertEqual(drc(lib.layout(blk), name), [])
+            self.check(lib.layout(blk), name)
 
     def test_tile_variants_clean(self):
         """Each tile alone, 1 µm apart in one cell; one tap of each kind for the latch-up rule."""
@@ -124,7 +131,7 @@ class Drc(unittest.TestCase):
             i = top.instance(lib.layout(b))
             i.transform(Transform("R0", x - i.bbox.l, 0))
             x = i.bbox.r + 1000
-        self.assertEqual(drc(top, "variants"), [])
+        self.check(top, "variants")
 
     def test_deck_sees_a_planted_error(self):
         lib, top = Library(ASAP7), Cell("bad", ASAP7)
@@ -132,7 +139,7 @@ class Drc(unittest.TestCase):
         top.instance(lib.layout(PtapFin(1, 1))).transform(Transform("R0", 0, -200))
         s = n.io.sd[0].bbox
         top.draw(Shape("m1", Rect(s.l - 100, s.b, s.l - 90, s.t)))     # 10 nm wide
-        self.assertIn("M1.W.1", drc(top, "bad"))
+        self.check(top, "bad", marks="M1.W.1")
 
 
 if __name__ == "__main__":

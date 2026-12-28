@@ -56,18 +56,25 @@
   ],
   "verified": true,
   "passed": true,
-  "date": "2026-11-29",
-  "drc": {
-    "count": 0,
-    "by_rule": {}
+  "date": "2026-12-28",
+  "checks": {
+    "magic": {
+      "drc": "clean",
+      "lvs": "match"
+    },
+    "klayout": {
+      "drc": "clean",
+      "lvs": null
+    },
+    "gpurify": {
+      "drc": "clean",
+      "lvs": "match"
+    }
   },
-  "lvs": {
-    "match": true,
-    "final": "Verify:  cell /tmp/nix-shell.NIkMVs/rla-real-multipatterning-coloring-275lm1nv/reference.spice has no elements and/or nodes.  Not checked.",
-    "mismatches": []
-  },
+  "disagrees": [],
   "tools": {
     "magic": "8.3.629",
+    "klayout": "KLayout 0.30.8",
     "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
   }
 }

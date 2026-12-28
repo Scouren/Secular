@@ -66,26 +66,25 @@
   ],
   "verified": true,
   "passed": true,
-  "date": "2026-11-29",
-  "drc": {
-    "count": 0,
-    "by_rule": {}
+  "date": "2026-12-28",
+  "checks": {
+    "magic": {
+      "drc": "clean",
+      "lvs": "mismatch"
+    },
+    "klayout": {
+      "drc": "clean",
+      "lvs": "mismatch"
+    },
+    "gpurify": {
+      "drc": "clean",
+      "lvs": "mismatch"
+    }
   },
-  "lvs": {
-    "match": false,
-    "final": "Top level cell failed pin matching.",
-    "mismatches": [
-      "Netlists match uniquely with property errors.",
-      "t2                                         |t1 **Mismatch**",
-      "t1                                         |t2 **Mismatch**",
-      "n2                                         |n1 **Mismatch**",
-      "n1                                         |n2 **Mismatch**",
-      "Final result: Top level cell failed pin matching.",
-      "The following cells had property errors:"
-    ]
-  },
+  "disagrees": [],
   "tools": {
     "magic": "8.3.629",
+    "klayout": "KLayout 0.30.8",
     "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
   }
 }

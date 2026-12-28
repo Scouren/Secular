@@ -46,28 +46,61 @@
     },
     {
       "name": "Magic flags met1.2 in notch B only",
-      "expected": true,
-      "actual": true,
+      "expected": [
+        {
+          "fails": [
+            "met1.2"
+          ]
+        },
+        true
+      ],
+      "actual": [
+        {
+          "fails": [
+            "met1.2"
+          ]
+        },
+        true
+      ],
       "passed": true,
-      "detail": "2 markers ['met1.2']"
+      "detail": "2 markers"
     }
   ],
   "verified": true,
   "passed": true,
-  "date": "2026-11-29",
-  "drc": {
-    "count": 2,
-    "by_rule": {
-      "met1.2": 2
+  "date": "2026-12-28",
+  "checks": {
+    "magic": {
+      "drc": {
+        "fails": [
+          "met1.2"
+        ]
+      },
+      "lvs": "match"
+    },
+    "klayout": {
+      "drc": {
+        "fails": [
+          "met1.2"
+        ]
+      },
+      "lvs": null
+    },
+    "gpurify": {
+      "drc": {
+        "fails": [
+          "met1.2.notch"
+        ]
+      },
+      "lvs": "match"
     }
   },
-  "lvs": {
-    "match": true,
-    "final": "Verify:  cell /tmp/nix-shell.NIkMVs/rla-real-notch-spacing-k_4v6azf/reference.spice has no elements and/or nodes.  Not checked.",
-    "mismatches": []
-  },
+  "disagrees": [
+    "gpurify drc"
+  ],
   "tools": {
     "magic": "8.3.629",
+    "klayout": "KLayout 0.30.8",
     "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
   }
 }

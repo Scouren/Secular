@@ -17,21 +17,27 @@ a via3 on capm as Magic does.
 from __future__ import annotations
 
 import functools
+import json
+import os
 import re
+import subprocess
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction as F
 
-from rla import Point, Polygon, Rect, Shape, Span, Transform, affine, connect, flatten, nm, region, vec
+from rla import Cell, Point, Polygon, Rect, Shape, Span, Transform, affine, connect, flatten, nm, region, um, vec
 from rla import verify as V
 from rla.kit import (LI_ENCL, LICON, LICON_ENCL, MCON, NW_ENCL, NWELL_DEPTH, ORDER, P_IN_NWELL, PDIFF_NWELL,  # noqa: F401
                      SDM, SPEC, TAP_W, UNIT, UNIT_GAP, V1, V2, V3, WIDTH, G, _jumper, cuts, label, m1_tracks, site,
                      reference, stack, strap, strap_mos, tap_ring, unit_array, vss_tap, wire)  # re-exported to the examples
 from rla.route import E, S, ViaSpec
-from rla.sky130 import LI_END, M1_LINE, M1_SPACE, SKY130, PtapTile, ViaStack, cut
+from rla.sky130 import LI_END, M1_LINE, M1_SPACE, SKY130, XPC_GROW, PtapTile, ViaStack, cut
 
 NFET, PFET = "sky130_fd_pr__nfet_01v8", "sky130_fd_pr__pfet_01v8"
 MIM, RES = "sky130_fd_pr__cap_mim_m3_1", "sky130_fd_pr__res_xhigh_po"
 GATE = ("poly", "diff")           # a MOS unit's device area: its channel
+# What Magic (the kit's full deck) and Netgen say of an entry, its `expect`. Many small circuits have no tap within 15 µm
+# (LU.2, LU.3) or a lone resistor under the generated RPM's width (rpm.1): those name the rules, {"drc": {"fails": [...]}}.
 CLEAN = {"drc": "clean", "lvs": "match"}
 
 
@@ -100,6 +106,18 @@ def pair_reference(pdk, rows, *, bulk="b", dev=NFET, w=1.0, extra=()):
         (dev, ("s", "s", "s", bulk), mos(w), n("D"))])
 
 
+def resistor(nets, w: float, l: float) -> tuple:
+    """A `reference` row for an xhigh_po resistor of width `w` and body length `l` (µm): the kit's device of that width,
+    whose `l` is the drawn POLYRES, XPC_GROW longer at each end."""
+    return f"{RES}_{w:.2f}".replace(".", "p"), nets, dict(l=round(l + 2 * XPC_GROW / 1000, 3)), 1
+
+
+def diode(nets, d) -> tuple:
+    """A `reference` row for the diode block `d` on `nets`, (anode, cathode): the kit's device takes µm² × 1e12, µm × 1e6."""
+    p = d.params()
+    return d.device, nets, dict(area=p["area"] * 1e12, perim=p["perimeter"] * 1e6), 1
+
+
 def pins_only(*ports: str) -> str:
     """A reference with ports and no devices: Netgen compares the pin lists."""
     return f".subckt top {' '.join(ports)}\n.ends top\n"
@@ -107,9 +125,16 @@ def pins_only(*ports: str) -> str:
 
 # ---------------------------------------------------------------- tools
 
+KIT = os.path.join(os.environ.get("PDK_ROOT") or os.path.expanduser("~/.ciel"), "sky130A")
+MAGIC = os.path.join(KIT, "libs.tech", "magic")
+# What a tool wants besides the kit: GPurify the name of the deck it carries, and any other what `$RLA_TOOLS` gives, e.g.
+# {"calibre": {"host": "eda1", "setup": "/eda/cal.csh", "drc": {"deck": "/eda/drc.svrf"}, "lvs": {"deck": "/eda/lvs.svrf"}}}
+ARGS = {"gpurify": {"carried": "sky130"}, **json.loads(os.environ.get("RLA_TOOLS", "{}"))}
+
+
 @functools.cache
 def sky130a():
-    """SpiceRack's sky130A (devices, models, reference netlists), or None: geometric predicates only."""
+    """SPRack's sky130A (devices, models, reference netlists), or None: geometric predicates only."""
     try:
         import sprack
         return sprack.PDK("sky130A")
@@ -117,60 +142,181 @@ def sky130a():
         return None
 
 
-@functools.cache
-def sky130a_layout():
-    """LayoutRack's sky130A (decks and rc files, what `rla.verify` takes; its Netgen deck
-    present), or None."""
-    try:
-        import layoutrack
-        p = layoutrack.pdk("sky130A")
-        p.deck("lvs", "netgen")
-        return p
-    except Exception:  # noqa: BLE001 - any missing piece of the PDK
-        return None
-
-
-def with_tools():
-    """LayoutRack's sky130A, for `rla.verify` jobs, when SpiceRack's sky130A is there for the
-    references and Magic and Netgen are on PATH; else None."""
-    p = sky130a_layout()
-    return p if p is not None and sky130a() is not None and V.available() else None
-
-
 def scratch(tag: str) -> str:
     return tempfile.mkdtemp(prefix=f"rla-real-{tag}-")
 
 
-def run(*jobs) -> dict:
-    """Run `rla.verify` jobs in order; the last one's results."""
-    for j in jobs:
-        V.run(j)
-    return V.results(jobs[-1])
+def ask(cell, stage: str, tool: str, ref=None, pins=None) -> dict:
+    """What `tool` says of `cell` at `stage`: the answer of `rla.verify.check`, plus `said`, its verdict in the words of
+    an entry's `expect` ("clean" or {"fails": rule ids}, "match" or "mismatch", None for no verdict). Only `why`, and
+    `said` None, when Schemify's checks plugin refuses: the tool, its files or the plugin itself is not there."""
+    try:
+        plugin = V.plugin()
+    except FileNotFoundError as e:
+        return {"why": str(e), "said": None}
+    args, work = {**ARGS.get(tool, {}), **ARGS.get(tool, {}).get(stage, {})}, scratch(f"{tool}-{stage}")
+    ref = ref if ref is None or isinstance(ref, str) else ref.netlist("ngspice", library=True)
+    given = ref
+    if ref and (tool, stage) == ("klayout", "lvs"):
+        given, args["deck"] = _klayout_reference(ref), _klayout_deck(plugin, work)
+    if stage in ("lvs", "pex"):
+        args["netlist"] = given
+    try:
+        out = V.check(cell, stage, tool=tool, kit=KIT, top="top", pins=pins, workdir=work, **args)
+    except plugin.Bad as e:
+        return {"why": str(e), "said": None}
+    if stage in ("drc", "erc") and out["clean"] is not None:
+        out["said"] = "clean" if out["clean"] else {"fails": sorted({_rule_id(r) for r in out["by_rule"]})}
+    else:
+        if (tool, stage) == ("magic", "lvs"):
+            out["clean"] = _netgen(os.path.join(work, ".schemify/tools/lvs/top"), ref, out["clean"])
+        elif (tool, stage) == ("klayout", "lvs") and "opens" not in out:
+            out.update(clean=None, why="KLayout extracted no device, so it compared nothing")
+        out["said"] = {True: "match", False: "mismatch", None: None}[out["clean"]]
+    return out
 
 
-def drc(cell, pdk, *, style: str = "drc(fast)", pins=None) -> tuple[dict, str]:
-    """Magic DRC of `cell` in deck `style` (rla.verify.drc_job): (results, Magic's log)."""
-    job = V.drc_job(cell, pdk, scratch("drc"), top="top", pins=pins, style=style)
-    out = run(job)
-    with open(job.outputs[-1], encoding="utf-8") as f:
-        return out, f.read()
+def _rule_id(rule: str) -> str:
+    """`met1.6` of Magic's "Metal1 minimum area < 0.083um^2 (met1.6)" and of the other decks' `m1.6`."""
+    return re.sub(r"^m(?=\d)", "met", rule[rule.rfind("(") + 1:].rstrip(")"))
 
 
-def lvs_report(cell, ref) -> str:
-    """Netgen's report for `cell` against `ref` (rla.verify.lvs_job), to read why it mismatches."""
-    extract, compare = V.lvs_job(cell, ref, with_tools(), scratch("lvs"), top="top")
-    V.run(extract)
-    V.run(compare)
-    with open(compare.outputs[0], encoding="utf-8") as f:
+def _netgen(ran: str, ref: str, clean):
+    """Magic and Netgen's own verdict, from the files of the run. The plugin's `clean` takes "Netlists match" anywhere in
+    the report as a match, so it passes a cell whose pins fail to match or whose device properties differ, and it has none
+    for a cell without devices, of which Netgen compares the pins only. A label on two nodes is an open that ext2spice
+    merges by name, so only the .ext shows it."""
+    with open(os.path.join(ran, "work/ext/top.ext"), encoding="utf-8") as f:
+        nodes = re.findall(r'^node "([^"]+)"', f.read(), re.M)
+    if len(nodes) != len(set(nodes)):
+        return False
+    with open(os.path.join(ran, "reports/top.lvs.out"), encoding="utf-8") as f:
+        text = f.read()
+    if not re.search(r"^[a-z]", ref, re.M | re.I) and "Not checked" in text:
+        return "Cell pin lists are equivalent" in text
+    return clean and "Final result: Circuits match uniquely" in text and "property errors" not in text
+
+
+def _klayout_deck(plugin, work: str) -> str:
+    """The kit's KLayout LVS runset with its option to merge the reference's parallel devices, as it merges the layout's."""
+    kit = plugin.kit_file({"kit_dir": KIT}, "klayout", plugin.KLAYOUT_SCRIPTS["lvs"])
+    if kit:
+        with open(os.path.join(work, "lvs.lvs"), "w", encoding="utf-8") as f:
+            f.write(f'$schematic_simplify = "true"\n# %include {kit}\n')
+    return kit and f.name
+
+
+def _klayout_reference(text: str) -> str:
+    """`text` as the kit's KLayout LVS runset reads a reference: M, R, C, D and Q cards where SPRack has the PDK's
+    subcircuits, sizes in metres, a MIM or varactor by its area and perimeter."""
+    def card(m: re.Match) -> str:
+        name, nets, model, p = m[1], m[2], m[3], {k: float(v) for k, v in re.findall(r"(\w+)=(\S+)", m[4])}
+        kind = next((k for part, k in (("fet", "M"), ("_res_", "R"), ("diode", "D"), ("pnp", "Q")) if part in model), "C")
+        if kind == "M" or kind == "R":
+            size = {k: f"{p[k]}u" for k in ("w", "l") if k in p}
+        elif kind == "D":
+            size = {"A": p["area"] * 1e-24, "P": p["perim"] * 1e-12}
+        elif "w" in p:
+            model, size = model.replace("cap_mim_m3_1", "model__cap_mim"), {
+                "A": f"{p['w'] * p['l']}p", "P": f"{2 * (p['w'] + p['l'])}u"}
+        else:
+            size = {}
+        return f"{kind}{name} {nets} {model} " + " ".join(f"{k}={v}" for k, v in size.items())
+    return re.sub(r"^x(\S+) (.*?) (sky130_\S+)(.*)$", card, text, flags=re.M | re.I)
+
+
+@functools.cache
+def refusals() -> dict[tuple[str, str], str]:
+    """{(tool, stage): why the plugin cannot run it here, "" when it can} for DRC and LVS, Magic first."""
+    try:
+        tools = sorted({**V.plugin().CAN, **ARGS}, key="magic".__ne__)
+    except FileNotFoundError as e:
+        return {("checks plugin", ""): str(e)}
+    square = Cell("square", SKY130)
+    pins = {"A": [square.rect("a", 1 * um, 1 * um, layer="met1")]}
+    asked = {(t, s): ask(square, s, t, pins_only("A"), pins) for t in tools for s in ("drc", "lvs")}
+    return {k: "" if "clean" in out else out["why"] for k, out in asked.items()}
+
+
+def sign_off(cell, ref, pins=None) -> dict[tuple[str, str], dict]:
+    """{(tool, stage): `ask`} of every tool that runs here, DRC and LVS."""
+    with ThreadPoolExecutor(4) as pool:
+        jobs = {(t, s): pool.submit(ask, cell, s, t, ref, pins) for (t, s), why in refusals().items() if not why}
+        return {k: job.result() for k, job in jobs.items()}
+
+
+def meets(expect: dict, stage: str, said) -> bool:
+    """Is a verdict (`ask`'s `said`) what an entry's `expect` states? DRC "clean" is no marker, {"fails": ids} exactly
+    those rule ids failing. LVS "match" is a match, {"mismatch": why} is none."""
+    want = expect[stage]
+    if stage == "drc":
+        return said == (want if want == "clean" else {"fails": sorted(want["fails"])})
+    return said == ("match" if want == "match" else "mismatch")
+
+
+def magic(cell, stage: str = "drc", ref=None, pins=None) -> dict | None:
+    """`ask` of Magic (with Netgen), or None where it does not run: a predicate on it is then left out."""
+    out = ask(cell, stage, "magic", ref, pins)
+    return out if "clean" in out else None
+
+
+def report(out: dict, key: str = "report") -> str:
+    """The text of a file an answer names: its `report`, `log` or `netlist`."""
+    with open(os.path.join(out["workdir"], out[key]), encoding="utf-8") as f:
         return f.read()
 
 
-def property_errors(report: str) -> dict[str, list[tuple[float, float]]]:
-    """property -> [(layout, reference)] from Netgen's property-error lines."""
+def parasitics(cell) -> dict[tuple[str, str], float] | None:
+    """Magic's parasitic capacitances of `cell` (fF), {(net, net): C} with the net names sorted. The extraction splits a
+    net at its resistances (`net.n0`, `net.t1`); here it is one. An unnamed well (`w_0_0#`) is the substrate, VSUBS."""
+    if (out := magic(cell, "pex")) is None:
+        return None
+    caps: dict = {}
+    for *nets, c in re.findall(r"^C\S+ (\S+) (\S+) ([\d.e+-]+)f", report(out, "netlist"), re.M):
+        key = tuple(sorted(re.sub(r"^w_\S+#$", "VSUBS", n.split(".")[0]) for n in nets))
+        caps[key] = caps.get(key, 0.0) + float(c)
+    return caps
+
+
+def property_errors(text: str) -> dict[str, list[tuple[float, float]]]:
+    """property -> [(layout, reference)] from the property-error lines of Netgen's report."""
     out: dict[str, list] = {}
-    for m in re.finditer(r"^ (\w+) circuit1: ([\d.e+-]+)\s+circuit2: ([\d.e+-]+)", report, re.M):
+    for m in re.finditer(r"^ (\w+) circuit1: ([\d.e+-]+)\s+circuit2: ([\d.e+-]+)", text, re.M):
         out.setdefault(m.group(1), []).append((float(m.group(2)), float(m.group(3))))
     return out
+
+
+def _kit_script(cell, script: str, *args: str, rc: str = "") -> str:
+    """What the kit's Magic script `script` prints for `cell`, whose GDS is `top.gds` where it runs. `rc` follows the
+    kit's own lines in the `.magicrc` there."""
+    work = scratch(script)
+    V.write_gds(cell, os.path.join(work, "top.gds"), "top", V.pins_of(cell))
+    with open(os.path.join(work, ".magicrc"), "w", encoding="utf-8") as f:
+        f.write(f"source {MAGIC}/sky130A.magicrc\n{rc}\n")
+    return subprocess.run(["python3", os.path.join(MAGIC, script), *(a.format(work=work) for a in args)], cwd=work,
+                          env={**os.environ, "PDK_ROOT": os.path.dirname(KIT)}, stdin=subprocess.DEVNULL,
+                          capture_output=True, text=True, timeout=600).stdout
+
+
+def antenna(cell) -> list[dict]:
+    """The violations of the kit's `check_antenna.py`: [{plane, ratio, limit, gate}], the gate's box in 5 nm units. Magic
+    names them in words only in its antenna debug mode."""
+    text = _kit_script(cell, "check_antenna.py", "{work}/top", rc="gds read top.gds\nantennacheck debug")
+    if "antennacheck finished." not in text:
+        raise RuntimeError(f"check_antenna.py did not run: {text[-2000:]}")
+    return [{"plane": m[1], "ratio": float(m[2]), "limit": float(m[3]), "gate": [int(m[i]) for i in range(4, 8)]}
+            for m in re.finditer(r"Antenna violation detected at plane (\S+)\s+Effective antenna ratio (\S+) > limit (\S+)"
+                                 r"\s+Gate rect \((-?\d+) (-?\d+)\) to \((-?\d+) (-?\d+)\)", text)]
+
+
+def density(cell) -> list[dict]:
+    """The densities the kit's `check_density.py` finds: [{layer: density}], one per 70 µm tile."""
+    text = _kit_script(cell, "check_density.py", "top.gds")
+    tiles = [{k: float(v) for k, v in re.findall(r"^(FOM|POLY|LI1|MET[1-5]): ([-\d.e]+)$", tile, re.M)}
+             for tile in text.split("Density results for tile")[1:]]
+    if not tiles:
+        raise RuntimeError(f"check_density.py did not run: {text[-2000:]}")
+    return tiles
 
 
 # ------------------------------------------------------------- geometry
@@ -369,15 +515,3 @@ def ring_checks(cell, ring, devices: list) -> list[dict]:
     return [check("ring closed: one tap polygon with one hole", True, closed),
             check(f"devices inside the ring ({len(devices)} units)", 0, outside, "diffusion area outside the hole, nm²"),
             check("ring is one component on one net", [tap[0].net], component_nets(cell, tap + li))]
-
-
-# --------------------------------------------------------------- expect
-
-def meets(expect: dict, drc: dict, lvs: dict) -> bool:
-    """Do `rla.verify` results meet an entry's `expect`? DRC "clean" is no
-    marker; {"fails": ids} is exactly those rule ids failing. LVS "match" is a
-    unique match; {"mismatch": why} is no match."""
-    want_drc, want_lvs = expect["drc"], expect["lvs"]
-    drc_ok = drc["count"] == 0 if want_drc == "clean" else drc["count"] > 0 and set(drc["by_rule"]) == set(want_drc["fails"])
-    lvs_ok = lvs["match"] if want_lvs == "match" else not lvs["match"]
-    return drc_ok and lvs_ok

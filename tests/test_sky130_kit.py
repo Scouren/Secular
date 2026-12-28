@@ -1,4 +1,4 @@
-"""`rla.sky130` draws with no PDK, no SpiceRack and no LayoutRack on the machine.
+"""`rla.sky130` draws with no PDK and no SPRack on the machine.
 
     PYTHONPATH=python python3 -m unittest tests.test_sky130_kit -v
 """
@@ -11,7 +11,6 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 CHILD = """
-import sys
 import rla
 from rla import nm
 import rla.kit
@@ -27,7 +26,6 @@ except KeyError as e:
     assert "no.such" in str(e)
 else:
     raise AssertionError("an unknown rule answered")
-assert "layoutrack" not in sys.modules
 """
 
 

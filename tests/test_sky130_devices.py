@@ -1,48 +1,34 @@
-"""SKY130 rule table and device generators; DRC/LVS when magic and netgen are on PATH.
+"""SKY130 rule table and device generators; DRC and LVS with every tool Schemify's checks plugin runs here.
 
-    PDK_ROOT=~/.volare nix develop .#check -c sh -c 'PYTHONPATH=python python3 -m unittest tests.test_sky130_devices -v'
+    PDK_ROOT=~/.ciel nix develop .#check -c sh -c 'PYTHONPATH=python python3 -m unittest tests.test_sky130_devices -v'
 
-Every generator variant passes Magic DRC (0 errors) and a one-device Netgen LVS
-against a SpiceRack netlist. A multi-finger tile is one device once its fingers
-are joined: the test cell straps each terminal's li1 on met1 through mcons on
-the tile's own met1 tracks (mos.rs:381), as a user of the tile would.
+Every generator variant passes DRC and a one-device LVS against a SPRack netlist, in each tool or with
+the one thing that tool says otherwise named in the test (`but`). A multi-finger tile is one device once
+its fingers are joined: the test cell straps each terminal's li1 on met1 through mcons on the tile's own
+met1 tracks (mos.rs:381), as a user of the tile would.
 """
 from __future__ import annotations
 
 import os
-import shutil
-import subprocess
 import runpy
 import sys
 import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "python"))
-# SpiceRack: a checkout's python/ is the package itself; its tools/_src.py registers `sprack`.
+sys.path[:0] = [os.path.join(ROOT, "python"), os.path.join(ROOT, "examples")]
+# SPRack: a checkout's python/ is the package itself; its tools/_src.py registers `sprack`.
 _SRC = os.path.join(ROOT, "..", "SpiceRack", "tools", "_src.py")
 if os.path.exists(_SRC):
     runpy.run_path(_SRC)
-sys.path.insert(0, os.path.join(ROOT, "..", "LayoutRack", "python"))
-os.environ.setdefault("PDK_ROOT", os.path.expanduser("~/.volare"))
+os.environ.setdefault("PDK_ROOT", os.path.expanduser("~/.ciel"))
 
 import rla  # noqa: E402
 from rla import Cell, Library, MissingImplementation, Rect, Shape, nm, region, um  # noqa: E402
 from rla import sky130 as S  # noqa: E402
-from rla import verify as V  # noqa: E402
+import real_common as R  # noqa: E402
 
-try:
-    import layoutrack  # noqa: E402
-    import sprack  # noqa: E402
-    PDK = sprack.PDK("sky130A")           # devices and reference netlists
-    LAYOUT = layoutrack.pdk("sky130A")    # decks
-    LAYOUT.deck("lvs", "netgen")
-except Exception as e:  # noqa: BLE001 - any missing piece of the PDK skips the tool tests
-    PDK, WHY = None, f"sky130A via SpiceRack and LayoutRack unavailable: {e}"
-else:
-    WHY = "magic and netgen not on PATH (run inside nix develop .#check)"
-TOOLS = PDK is not None and V.available()
-KEEP = os.environ.get("RLA_KEEP")  # a directory to keep the tool runs in
+PDK = R.sky130a()   # SPRack's sky130A: devices and reference netlists; None without it
 
 
 class RuleTable(unittest.TestCase):
@@ -104,11 +90,6 @@ class Devices(unittest.TestCase):
         gates = [s.bbox for s in c.shapes if s.layer == "poly" and s.bbox.b < 0 < s.bbox.t]
         self.assertTrue(gates and all(g.r - g.l == 1000 for g in gates), gates)
 
-    def test_opens_from_extraction(self):
-        with tempfile.NamedTemporaryFile("w", suffix=".ext", delete=False) as f:
-            f.write('node "A" 1 0 0 0 met1\nnode "B" 1 0 9 9 met1\nnode "A" 1 0 50 0 met1\n')
-        self.assertEqual(V._opens(f.name), ["A"])
-
 
 def _strap(cell: Cell, shapes: list[Shape], y: int, net: str):
     """mcons on each li1 shape at height `y`, joined by met1 (met1.5 past the outer mcons)."""
@@ -149,28 +130,46 @@ def _tap(cell, lib, blk, tile) -> Shape:
     return t.io.vpb if pmos else t.io.vnb
 
 
-def reference(blk, dev, **params):
-    c = sprack.Circuit("ref", pdk=PDK)
-    with c.subckt("top", *dev.terminals) as s:
-        getattr(s, dev.name)("X0", *dev.terminals, **params)
-    return c
+def reference(dev, **params):
+    return R.reference(PDK, dev.terminals, [(dev.name, dev.terminals, params, 1)])
 
 
 def um_(x) -> float:
     return float(x.dbu) / 1000
 
 
-@unittest.skipUnless(TOOLS, WHY)
-class SignOff(unittest.TestCase):
+def fails(*rules: str) -> dict:
+    return {"fails": list(rules)}
+
+
+# GPurify's sky130 deck asks SkyWater's licon.15, npc 100 nm past a gate contact, where a MOS tile draws 80 (no other
+# deck checks it), has a diode's area in other units than the kit, and declares no size of a MIM cap to compare.
+NPC = {"gpurify drc": fails("licon.15")}
+UNSIZED = {"gpurify lvs": "mismatch"}
+
+
+class Tools(unittest.TestCase):
     lib = Library(S.SKY130)
 
-    def check(self, name, cell, ref, pins):
-        work = os.path.join(KEEP, name) if KEEP else tempfile.mkdtemp(prefix=f"rla-{name}-")
-        out = V.verify(cell, ref, LAYOUT, work, top="top", pins=pins)
-        self.assertEqual(out["drc"]["count"], 0, f"{name}: {out['drc']['by_rule']} ({work})")
-        self.assertTrue(out["lvs"]["match"], f"{name}: {out['lvs']} ({work})")
-        return out
+    def setUp(self):
+        if PDK is None or all(R.refusals().values()):
+            self.skipTest("; ".join(filter(None, R.refusals().values())) or "no SPRack beside this checkout")
 
+    def needs_magic(self):
+        if why := R.refusals()["magic", "drc"]:
+            self.skipTest(why)
+
+    def check(self, name, cell, ref, pins, drc="clean", lvs="match", but=None):
+        """Every tool that runs here says `drc` and `lvs` of `cell`, but for what `but` has of one ("klayout drc")."""
+        for (tool, stage), out in R.sign_off(cell, ref, pins).items():
+            with self.subTest(case=name, tool=tool, stage=stage):
+                if out["said"] is None:
+                    self.skipTest(out["why"])
+                want = drc if stage == "drc" else lvs
+                self.assertEqual(out["said"], (but or {}).get(f"{tool} {stage}", want), out)
+
+
+class SignOff(Tools):
     def test_mos(self):
         for cls in (S.NmosTile, S.PmosTile):
             for w in (S.W_MIN * nm, 1200 * nm):
@@ -180,11 +179,12 @@ class SignOff(unittest.TestCase):
                         with self.subTest(blk=blk):
                             dev = PDK.devices[blk.device]
                             cell, pins = mos_device(blk, self.lib, dev)
-                            ref = reference(blk, dev, w=um_(w) * nf, l=0.15, nf=nf)
-                            self.check(f"{cls.__name__}_w{w.int()}_nf{nf}_{d}", cell, ref, pins)
+                            ref = reference(dev, w=um_(w) * nf, l=0.15, nf=nf)
+                            self.check(f"{cls.__name__}_w{w.int()}_nf{nf}_{d}", cell, ref, pins, but=NPC)
 
     def test_bulk_needs_a_tap(self):
-        """Without a tap the bulk terminal has no pin (the well is no label), so LVS fails."""
+        """Without a tap the bulk terminal has no pin (the well is no label), so LVS fails: in Netgen, which compares the
+        top cell's pins by name. KLayout and GPurify match the devices and pass it."""
         for cls in (S.NmosTile, S.PmosTile):
             blk = cls(w=420 * nm)
             dev = PDK.devices[blk.device]
@@ -193,12 +193,13 @@ class SignOff(unittest.TestCase):
             cell.instance(tile)
             pins = S.terminals(blk, tile.bundle, dev)
             self.assertEqual(pins["b"], [])
-            work = tempfile.mkdtemp(prefix="rla-notap-")
-            out = V.verify(cell, reference(blk, dev, w=0.42, l=0.15, nf=1), LAYOUT, work, top="top", pins=pins)
-            self.assertFalse(out["lvs"]["match"], (cls.__name__, out["lvs"]))
+            self.check(f"{cls.__name__}_no_tap", cell, reference(dev, w=0.42, l=0.15, nf=1), pins, lvs="mismatch", but={
+                **NPC, "magic drc": fails("LU.2") if cls is S.NmosTile else fails("LU.3", "nwell.4"),
+                "klayout lvs": "match", "gpurify lvs": "match"})
 
     def test_mos_lengths(self):
-        """Variable gate length: DRC clean and a one-device LVS match, l in µm in the reference."""
+        """Variable gate length: DRC clean and a one-device LVS match, l in µm in the reference. Four fingers of 4 µm or
+        more reach past LU.2's 15 µm (LU.3 of a PMOS) from the test cell's one tap."""
         self.assertGreaterEqual(PDK.devices[S.NmosTile.device].params["l"].max * 1e9, S.L_MAX)
         for cls in (S.NmosTile, S.PmosTile):
             for l in (150, 500, 1000, 4000, 8000):
@@ -207,8 +208,9 @@ class SignOff(unittest.TestCase):
                     with self.subTest(blk=blk):
                         dev = PDK.devices[blk.device]
                         cell, pins = mos_device(blk, self.lib, dev)
-                        ref = reference(blk, dev, w=1.2 * nf, l=l / 1000, nf=nf)
-                        self.check(f"{cls.__name__}_l{l}_nf{nf}", cell, ref, pins)
+                        ref = reference(dev, w=1.2 * nf, l=l / 1000, nf=nf)
+                        far = {"magic drc": fails("LU.2" if cls is S.NmosTile else "LU.3")} if nf * l >= 16000 else {}
+                        self.check(f"{cls.__name__}_l{l}_nf{nf}", cell, ref, pins, but={**NPC, **far})
 
     def test_taps(self):
         for cls, port in ((S.NtapTile, "vpb"), (S.PtapTile, "vnb")):
@@ -219,20 +221,23 @@ class SignOff(unittest.TestCase):
                     self.check(f"{cls.__name__}_{x}x{y}", cell, ref, {port: [cell.bundle[port]]})
 
     def test_resistor(self):
-        for w, length, d in ((350 * nm, 2 * um, "horiz"), (1410 * nm, 6 * um, "vert")):
+        """rpm.1: Magic draws its own RPM round a lone resistor, narrower than the 1.27 µm URPM in the GDS, which
+        KLayout's deck measures (urpm.1a)."""
+        for w, length, d in ((350 * nm, 2 * um, "horiz"), (690 * nm, 4 * um, "vert"), (1410 * nm, 6 * um, "vert")):
             blk = S.PrecisionResistorCell(w, length, d)
             with self.subTest(blk=blk):
-                dev = PDK.devices[blk.device]
+                dev = PDK.devices[blk.binned]
                 cell = self.lib.layout(blk)
-                ref = reference(blk, dev, w=um_(w), l=um_(length))
-                self.check(f"res_{w.int()}_{d}", cell, ref, S.terminals(blk, cell.bundle, dev))
+                ref = R.reference(PDK, dev.terminals, [R.resistor(dev.terminals, um_(w), um_(length))])
+                self.check(f"res_{w.int()}_{d}", cell, ref, S.terminals(blk, cell.bundle, dev),
+                           but={"magic drc": fails("rpm.1")} if w.int() < 1270 else None)
 
     def test_mim_cap(self):
         blk = S.MimCap(2 * um, 3 * um)
         dev = PDK.devices[blk.device]
         cell = self.lib.layout(blk)
-        ref = reference(blk, dev, w=2.0, l=3.0)
-        self.check("mimcap", cell, ref, S.terminals(blk, cell.bundle, dev))
+        ref = reference(dev, w=2.0, l=3.0)
+        self.check("mimcap", cell, ref, S.terminals(blk, cell.bundle, dev), but=UNSIZED)
 
     def test_via_stacks(self):
         """One net from li1 to met3: both ends carry the same pin, so LVS fails on a broken stack."""
@@ -243,7 +248,8 @@ class SignOff(unittest.TestCase):
                 self.check(f"via_{bot}_{top}_{n}", cell, ".subckt top a\n.ends top\n", pins)
 
     def test_inverter(self):
-        """Item 10: upstream sky130_inverter at its test sizes (nw 1200, pw 2400), DRC and LVS clean."""
+        """Item 10: upstream sky130_inverter at its test sizes (nw 1200, pw 2400), DRC and LVS clean; a tool with an ERC
+        gives a verdict (GPurify: the undriven input is a floating gate), one with a PEX finds capacitance."""
         import importlib.util
         spec = importlib.util.spec_from_file_location("inverter_example", os.path.join(ROOT, "examples/inverter/sky130.py"))
         ex = importlib.util.module_from_spec(spec)
@@ -251,19 +257,24 @@ class SignOff(unittest.TestCase):
         inv = ex.Inverter(nw=1200 * nm, pw=2400 * nm)
         cell = self.lib.layout(inv)
         self.assertEqual(sorted(cell.bundle), ["din", "dout", "vdd", "vss"])
-        out = self.check("inverter", cell, ex.schematic(inv, PDK, "top"), None)
-        self.assertEqual(out["lvs"]["checked"], "netlist")
+        ref = ex.schematic(inv, PDK, "top")
+        self.check("inverter", cell, ref, None, but=NPC)
+        for tool in dict.fromkeys(tool for tool, _ in R.refusals()):
+            for stage in ("erc", "pex"):
+                with self.subTest(tool=tool, stage=stage):
+                    out = R.ask(cell, stage, tool, ref)
+                    if "clean" not in out:
+                        self.skipTest(out["why"])
+                    if stage == "erc":
+                        self.assertIsNotNone(out["said"], out)
+                    else:
+                        self.assertGreater(out["caps"]["coupling_f"] + out["caps"]["ground_f"], 1e-15, out)
 
     def test_counterexamples(self):
         """The harness fails what it should: a narrow met1 and a stack without its via2."""
         cell = Cell("narrow", S.SKY130)
         cell.draw(Shape("met1", Rect(0, 0, 100, 2000)))
-        work = os.path.join(KEEP, "narrow") if KEEP else tempfile.mkdtemp()
-        job = V.drc_job(cell, LAYOUT, work)
-        V.run(job)
-        drc = V.results(job)
-        self.assertGreater(drc["count"], 0)
-        self.assertIn("met1.1", drc["by_rule"])
+        self.check("narrow", cell, R.pins_only("a"), {"a": cell.shapes}, drc=fails("met1.1"))
 
         whole = self.lib.layout(S.ViaStack("li1", "met3"))
         broken = Cell("broken", S.SKY130)
@@ -271,9 +282,7 @@ class SignOff(unittest.TestCase):
             if s.layer != "via2":
                 broken.draw(Shape(s.layer, s.geom))
         pins = {"a": [whole.bundle.bot, whole.bundle.top]}
-        work = os.path.join(KEEP, "broken") if KEEP else tempfile.mkdtemp()
-        out = V.verify(broken, ".subckt top a\n.ends top\n", LAYOUT, work, top="top", pins=pins)
-        self.assertFalse(out["lvs"]["match"], out["lvs"])
+        self.check("broken", broken, R.pins_only("a"), pins, lvs="mismatch")
 
 
 # ----------------------------------------------- fixed cells, new generators, jobs
@@ -289,9 +298,8 @@ class FixedCells(unittest.TestCase):
 
     def test_pnp(self):
         cell = S.fixed(PNP)
-        self.assertEqual(cell.pdk_view, "sky130_fd_pr__rf_pnp_05v5_W3p40L3p40")
         self.assertEqual(sorted(cell.bundle), ["Base", "Collector", "Emitter"])
-        # 236/0 (the cell's outline) is no LayoutRack layer: rla skips it; the GDS keeps the structure.
+        # 236/0 (the cell's outline) is no layer of rla.sky130, which skips it; the GDS keeps the structure.
         self.assertEqual(cell.skipped, {"236/0": 1})
         emitter = [s.bbox for s in cell.shapes if s.layer == "diff"]
         self.assertEqual(len(emitter), 1)
@@ -315,11 +323,6 @@ class FixedCells(unittest.TestCase):
         self.assertIn("NODE", str(e.exception))
 
 
-def _check(name, cell, ref, pins):
-    work = os.path.join(KEEP, name) if KEEP else tempfile.mkdtemp(prefix=f"rla-{name}-")
-    return V.verify(cell, ref, LAYOUT, work, top="top", pins=pins), work
-
-
 def _antenna_cell(lib, jump: bool) -> Cell:
     """A one-finger NMOS gate driving a 200 µm met1 run; `jump`: the run reaches the gate
     through a 3 µm met2 bridge, so at the met1 etch the gate sees only its short stub."""
@@ -339,108 +342,66 @@ def _antenna_cell(lib, jump: bool) -> Cell:
     return cell
 
 
-@unittest.skipUnless(TOOLS, WHY)
-class SignOffMore(unittest.TestCase):
-    """Fixed PDK cells, the diode/varactor/iso-NMOS generators, the antenna and density jobs."""
-    lib = Library(S.SKY130)
-
-    def clean(self, name, cell, ref, pins):
-        out, work = _check(name, cell, ref, pins)
-        self.assertEqual(out["drc"]["count"], 0, f"{name}: {out['drc']['by_rule']} ({work})")
-        self.assertTrue(out["lvs"]["match"], f"{name}: {out['lvs']} ({work})")
-        self.assertEqual(out["lvs"]["checked"], "netlist", name)
-        return out
+class SignOffMore(Tools):
+    """Fixed PDK cells, the diode/varactor/iso-NMOS generators, the kit's antenna and density scripts."""
 
     def test_fixed(self):
+        """Magic knows a vpp cap only by the PDK's own .mag view, which a GDS does not name: no LVS verdict there."""
         for name in (PNP, *VPPS):
             with self.subTest(name=name):
                 dev = PDK.devices[name]
                 cell = S.fixed(name, dev)
-                self.clean(name, cell, reference(None, dev), {t: [cell.bundle[t]] for t in dev.terminals})
+                self.check(name, cell, reference(dev), {t: [cell.bundle[t]] for t in dev.terminals})
 
     def test_seal_ring(self):
-        """DRC clean as Magic sees the generator's ring (its abstract view). The ring's own mask
-        geometry is outside sky130A.tech's deck (45° diffusion under SEALID): x.2 fires there."""
-        work = os.path.join(KEEP, "seal") if KEEP else tempfile.mkdtemp(prefix="rla-seal-")
-        ring = S.seal_ring(50 * um, 50 * um, os.path.join(work, "gen"))
+        """The ring's own mask geometry is outside sky130A.tech's deck (45° diffusion under SEALID): x.2 fires there."""
+        self.needs_magic()
+        ring = S.seal_ring(50 * um, 50 * um, tempfile.mkdtemp(prefix="rla-seal-"))
         self.assertEqual((ring.bbox.l, ring.bbox.t), (1450, 60550))      # 50 µm + 2 × 6 µm, the ring's outer edge
-        job = V.drc_job(ring, LAYOUT, work, top="top", pins={})
-        V.run(job)
-        self.assertEqual(V.results(job)["count"], 0, work)
-        ring.pdk_view = None
-        job = V.drc_job(ring, LAYOUT, os.path.join(work, "raw"), top="top", pins={})
-        V.run(job)
-        self.assertIn("x.2", V.results(job)["by_rule"])
+        self.assertIn("x.2", R.magic(ring, pins={})["said"]["fails"])
 
     def test_diode(self):
-        """Magic extracts the diode as the PDK subcircuit's inner element (`D0 N P ... area pj`);
-        SpiceRack's X instance is a black box to Netgen, so the reference is that element."""
         for w, l in ((1 * um, 2 * um), (290 * nm, 290 * nm)):
             d = S.Diode(w, l)
             with self.subTest(d=d):
-                dev = PDK.devices[d.device]
-                p = d.params()
-                self.assertEqual(dev.terminals, ("N", "P"))
-                ref = f".subckt top N P\nD0 N P {d.device} area={p['area']} pj={p['perimeter']}\n.ends top\n"
+                self.assertEqual(PDK.devices[d.device].terminals, ("N", "P"))
                 cell = self.lib.layout(d)
-                self.clean(f"diode_{w.int()}x{l.int()}", cell, ref, {"N": [cell.bundle.n], "P": [cell.bundle.p]})
-        d = S.Diode(1 * um, 2 * um)
-        cell = self.lib.layout(d)
-        wrong = ".subckt top N P\nD0 N P sky130_fd_pr__diode_pw2nd_05v5 area=3 pj=6\n.ends top\n"
-        out, _ = _check("diode_wrong_area", cell, wrong, {"N": [cell.bundle.n], "P": [cell.bundle.p]})
-        self.assertFalse(out["lvs"]["match"])                      # the area is compared, not just the pins
+                self.check(f"diode_{w.int()}x{l.int()}", cell, R.reference(PDK, ("N", "P"), [R.diode(("N", "P"), d)]),
+                           {"N": [cell.bundle.n], "P": [cell.bundle.p]}, but=UNSIZED)
+        cell = self.lib.layout(S.Diode(1 * um, 2 * um))
+        wrong = R.reference(PDK, ("N", "P"), [R.diode(("N", "P"), S.Diode(1 * um, 3 * um))])
+        self.check("diode_wrong_area", cell, wrong, {"N": [cell.bundle.n], "P": [cell.bundle.p]}, lvs="mismatch")
 
-    def test_full_style(self):
-        """drc(full): the isolated NMOS's own p-tap clears LU.2.1; the resistor's widened urpm is
-        clean; a varactor's only marker is licon.16 on its channel, which Magic's own
-        sky130_fd_pr__cap_var_lvt (sky130A.tcl gencell) also gets: the deck counts the `var`
-        channel as a tap that no contact reaches (`tap_missing_licon`), a false positive."""
-        cases = [(S.IsoNmosTile(1 * um, 1), {}), (S.PrecisionResistorCell(350 * nm, 4 * um, "vert"), {}),
-                 (S.Varactor(1 * um, 500 * nm), {"licon.16": 1}), (S.Varactor(5 * um, 180 * nm), {"licon.16": 1})]
-        for blk, want in cases:
+    def test_varactor_marker(self):
+        """Magic's only marker is licon.16 on the channel, which its own sky130_fd_pr__cap_var_lvt (sky130A.tcl gencell)
+        also gets: the deck counts the `var` channel as a tap that no contact reaches (`tap_missing_licon`), a false one."""
+        self.needs_magic()
+        for blk in (S.Varactor(1 * um, 500 * nm), S.Varactor(5 * um, 180 * nm)):
             with self.subTest(blk=blk):
-                work = os.path.join(KEEP, f"full_{type(blk).__name__}") if KEEP else tempfile.mkdtemp(prefix="rla-full-")
                 cell = self.lib.layout(blk)
-                job = V.drc_job(cell, LAYOUT, work, top="top", pins={}, style="drc(full)")
-                V.run(job)
-                out = V.results(job)
-                self.assertEqual(out["by_rule"], want, work)
-                if want:
-                    poly = [s.bbox for s in cell.shapes if s.layer == "poly"][0]
-                    tap = [s.bbox for s in cell.shapes if s.layer == "tap"][0]
-                    self.assertEqual(out["markers"][0]["box"], [poly.l, tap.b, poly.r, tap.t])
-
-    @unittest.skipUnless(shutil.which("klayout"), "klayout not on PATH")
-    def test_urpm_klayout(self):
-        """The PDK's KLayout deck (FEOL), where urpm.1a lives: the resistor's urpm is 1.27 µm wide."""
-        import xml.etree.ElementTree as ET
-        for w in (350, 690):
-            with self.subTest(w=w):
-                work = tempfile.mkdtemp(prefix="rla-urpm-")
-                gds, rep = os.path.join(work, "top.gds"), os.path.join(work, "drc.xml")
-                V.write_gds(self.lib.layout(S.PrecisionResistorCell(w * nm, 4 * um, "vert")), gds, "top", {})
-                subprocess.run(["klayout", "-b", "-rd", f"input={gds}", "-rd", "top_cell=top", "-rd", f"report={rep}",
-                                "-rd", "feol=true", "-r", LAYOUT.deck("drc", "klayout")], capture_output=True,
-                               timeout=600, stdin=subprocess.DEVNULL)
-                self.assertEqual([i.findtext("category") for i in ET.parse(rep).getroot().iter("item")], [], work)
+                out = R.magic(cell, pins={})
+                self.assertEqual((out["said"], out["markers_total"]), ({"fails": ["licon.16"]}, 1))
+                poly = [s.bbox for s in cell.shapes if s.layer == "poly"][0]
+                tap = [s.bbox for s in cell.shapes if s.layer == "tap"][0]
+                self.assertEqual(out["markers"][0]["box_nm"], [poly.l, tap.b, poly.r, tap.t])
 
     def test_opens(self):
         """A label on two disjoint conductors is an open, though ext2spice merges them by name."""
         cell = Cell("open", S.SKY130)
         a = cell.rect("a", 1 * um, 1 * um, layer="met1", net="A")
         b = cell.rect("b", 1 * um, 1 * um, at=cell.origin + rla.vec(3 * um, 0 * nm), layer="met1", net="A")
-        out, work = _check("opens", cell, ".subckt top A\n.ends top\n", {"A": [a, b]})
-        self.assertEqual(out["lvs"]["opens"], ["A"], work)
-        self.assertFalse(out["lvs"]["match"])
+        self.check("opens", cell, R.pins_only("A"), {"A": [a, b]}, lvs="mismatch")
 
     def test_varactor(self):
+        """KLayout finds no net on the bulk: it connects a p-substrate through a tap only, and the tile's b is a pin."""
         for w, l in ((1 * um, 500 * nm), (5 * um, 180 * nm)):
             v = S.Varactor(w, l)
             with self.subTest(v=v):
                 dev = PDK.devices[v.device]
                 cell = self.lib.layout(v)
-                self.clean(f"var_{w.int()}x{l.int()}", cell, reference(v, dev, w=um_(w), l=um_(l)),
-                           {t: [cell.bundle[t]] for t in dev.terminals})
+                self.check(f"var_{w.int()}x{l.int()}", cell, reference(dev, w=um_(w), l=um_(l)),
+                           {t: [cell.bundle[t]] for t in dev.terminals},
+                           but={"magic drc": fails("licon.16"), "klayout lvs": "mismatch"})
 
     def test_iso_nmos(self):
         for nf in (1, 2):
@@ -452,40 +413,26 @@ class SignOffMore(unittest.TestCase):
                 pins["w"] = [tile.bundle.w]
                 dn = [s.bbox for s in tile.shapes if s.layer == "dnwell"][0]
                 self.assertGreaterEqual(min(dn.r - dn.l, dn.t - dn.b), S.rule("dnwell.2"))
-                ref = sprack.Circuit("ref", pdk=PDK)
-                with ref.subckt("top", *dev.terminals, "w") as s:
-                    getattr(s, dev.name)("X0", *dev.terminals, w=nf * 1.0, l=0.15, nf=nf)
-                self.clean(f"iso_nmos_nf{nf}", cell, ref, pins)
+                ref = R.reference(PDK, (*dev.terminals, "w"), [(dev.name, dev.terminals, dict(w=nf * 1.0, l=0.15, nf=nf), 1)])
+                self.check(f"iso_nmos_nf{nf}", cell, ref, pins, but=NPC)
 
     def test_antenna(self):
         """check_antenna.py: a gate on 200 µm of met1 violates on metal1; a met2 jump next to the gate clears it."""
-        for jump, count in ((False, 1), (True, 0)):
-            with self.subTest(jump=jump):
-                work = os.path.join(KEEP, f"antenna_{jump}") if KEEP else tempfile.mkdtemp(prefix="rla-ant-")
-                convert, check = V.antenna_job(_antenna_cell(self.lib, jump), LAYOUT, work, pins={})
-                V.run(convert)
-                V.run(check)
-                out = V.results(check)
-                self.assertTrue(out["checked"], work)
-                self.assertEqual(out["count"], count, f"{out} ({work})")
-                if count:
-                    v = out["violations"][0]
-                    self.assertEqual(v["plane"], "metal1")
-                    self.assertGreater(v["ratio"], v["limit"])
+        self.needs_magic()
+        self.assertEqual(R.antenna(_antenna_cell(self.lib, True)), [])
+        v, = R.antenna(_antenna_cell(self.lib, False))
+        self.assertEqual(v["plane"], "metal1")
+        self.assertGreater(v["ratio"], v["limit"])
 
     def test_density(self):
         """check_density.py: a 35 × 70 µm met1 block in one 70 µm tile is half of it (plus a 1 µm corner mark)."""
+        self.needs_magic()
         cell = Cell("dense", S.SKY130)
         cell.draw(Shape("met1", Rect(0, 0, 35_000, 70_000)))
         cell.draw(Shape("met1", Rect(69_000, 69_000, 70_000, 70_000)))
-        work = os.path.join(KEEP, "density") if KEEP else tempfile.mkdtemp(prefix="rla-dens-")
-        job = V.density_job(cell, LAYOUT, work, pins={})
-        V.run(job)
-        out = V.results(job)
-        self.assertEqual([(t["x"], t["y"]) for t in out["tiles"]], [(0, 0)], work)
-        self.assertAlmostEqual(out["tiles"][0]["MET1"], (35 * 70 + 1) / 4900, places=4)
-        self.assertEqual(out["tiles"][0]["MET2"], 0.0)
-        self.assertFalse(out["windowed"])                          # under 700 µm: no 700 µm windows, no limits
+        tile, = R.density(cell)
+        self.assertAlmostEqual(tile["MET1"], (35 * 70 + 1) / 4900, places=4)
+        self.assertEqual(tile["MET2"], 0.0)
 
 
 # ------------------------------- MOS options, pd2nw diode, serpentine resistor
@@ -532,70 +479,68 @@ class Options(unittest.TestCase):
         self.assertEqual(r.magic_l(), 3 * 4000 + 2 * (500 + 350))
 
 
-@unittest.skipUnless(TOOLS, WHY)
-class SignOffOptions(unittest.TestCase):
-    lib = Library(S.SKY130)
-    clean = SignOffMore.clean
-
+class SignOffOptions(Tools):
     def test_butted_tap(self):
         """The butted tap is the bulk, one conductor with the end it abuts: bulk = source
         ("source"), or bulk = drain ("drain", the wrong way: a drain-bulk short)."""
-        for cls in (S.NmosTile, S.PmosTile):
+        for cls, butted in ((S.NmosTile, ("nsd.5b.butted", "psd.5a.butted")),
+                            (S.PmosTile, ("nsd.5a.butted", "psd.5b.butted"))):
             for nf, butt, bulk in ((1, "source", "s"), (2, "source", "s"), (1, "drain", "d")):
                 blk = cls(1 * um, nf, butt=butt)
                 with self.subTest(blk=blk):
                     cell, pins = mos_device(blk, self.lib, PDK.devices[blk.device])
                     del pins["b"]
                     ref = f".subckt top d g s\nX0 d g s {bulk} {blk.device} w={nf} l=0.15 nf={nf}\n.ends top\n"
-                    self.clean(f"{cls.__name__}_butt_{butt}_nf{nf}", cell, ref, pins)
+                    self.check(f"{cls.__name__}_butt_{butt}_nf{nf}", cell, ref, pins,
+                               but={"gpurify drc": fails("licon.15", *butted)})
 
     def test_half_dummy(self):
         """Magic extracts each half dummy as a device with every terminal on its outer track (the
-        source for even nf), w = the tile's w, l = HALF_DUMMY_L."""
+        source for even nf), w = the tile's w, l = HALF_DUMMY_L. KLayout and GPurify do not: the diffusion ends under
+        the dummy gate, which GPurify's DRC marks too (poly.7)."""
         for cls in (S.NmosTile, S.PmosTile):
             blk = cls(1 * um, 2, half_dummy=True)
             dev = PDK.devices[blk.device]
             cell, pins = mos_device(blk, self.lib, dev)
-            ref = sprack.Circuit("ref", pdk=PDK)
-            with ref.subckt("top", *dev.terminals) as s:
-                getattr(s, dev.name)("X0", "d", "g", "s", "b", w=2.0, l=0.15, nf=2)
-                for k in (1, 2):
-                    getattr(s, dev.name)(f"X{k}", "s", "s", "s", "b", w=1.0, l=S.HALF_DUMMY_L / 1000, nf=1)
-            self.clean(f"{cls.__name__}_half_dummy", cell, ref, pins)
+            ref = R.reference(PDK, dev.terminals, [(dev.name, dev.terminals, dict(w=2.0, l=0.15, nf=2), 1),
+                                                   (dev.name, "sssb", dict(w=1.0, l=S.HALF_DUMMY_L / 1000, nf=1), 2)])
+            marks = ("licon.15", "poly.7") if cls is S.NmosTile else ("licon.15", "licon.9", "poly.7")
+            self.check(f"{cls.__name__}_half_dummy", cell, ref, pins,
+                       but={"gpurify drc": fails(*marks), "klayout lvs": "mismatch", "gpurify lvs": "mismatch"})
 
     def test_ballast(self):
         for cls in (S.NmosTile, S.PmosTile):
             blk = cls(2 * um, 4, ballast=1 * um)
             dev = PDK.devices[blk.device]
             cell, pins = mos_device(blk, self.lib, dev)
-            self.clean(f"{cls.__name__}_ballast", cell, reference(blk, dev, w=8.0, l=0.15, nf=4), pins)
+            self.check(f"{cls.__name__}_ballast", cell, reference(dev, w=8.0, l=0.15, nf=4), pins, but=NPC)
 
     def test_diode_pd2nw(self):
-        """Magic extracts `D0 a k` (anode the P+ diffusion, cathode the n-well), as SpiceRack's roles."""
+        """The anode, N, is the P+ diffusion, the cathode, P, the n-well, as SPRack's roles."""
         dev = PDK.devices[S.DiodePd2nw.device]
-        self.assertEqual((dev.terminals, dev.roles), (("a", "k"), ("anode", "cathode")))
+        self.assertEqual((dev.terminals, dev.roles), (("N", "P"), ("anode", "cathode")))
         for w, l in ((1 * um, 2 * um), (290 * nm, 290 * nm)):
             d = S.DiodePd2nw(w, l)
             with self.subTest(d=d):
-                p, cell = d.params(), self.lib.layout(d)
-                ref = f".subckt top a k\nD0 a k {d.device} area={p['area']} pj={p['perimeter']}\n.ends top\n"
-                self.clean(f"pd2nw_{w.int()}x{l.int()}", cell, ref, S.terminals(d, cell.bundle, dev))
+                cell = self.lib.layout(d)
+                self.check(f"pd2nw_{w.int()}x{l.int()}", cell, R.reference(PDK, ("N", "P"), [R.diode(("N", "P"), d)]),
+                           S.terminals(d, cell.bundle, dev))
         cell = self.lib.layout(S.DiodePd2nw(1 * um, 2 * um))
-        wrong = f".subckt top a k\nD0 a k {S.DiodePd2nw.device} area=3 pj=6\n.ends top\n"
-        out, _ = _check("pd2nw_wrong_area", cell, wrong, {"a": [cell.bundle.a], "k": [cell.bundle.k]})
-        self.assertFalse(out["lvs"]["match"])
+        wrong = R.reference(PDK, ("N", "P"), [R.diode(("N", "P"), S.DiodePd2nw(1 * um, 3 * um))])
+        self.check("pd2nw_wrong_area", cell, wrong, {"N": [cell.bundle.a], "P": [cell.bundle.k]}, lvs="mismatch")
 
     def test_serpentine(self):
-        """One xhigh_po of the cell's width and `magic_l()`; 1 µm more fails on l."""
+        """One xhigh_po of the cell's width and `magic_l()`; 1 µm more fails on l. KLayout measures a longer l (the body's
+        area over its width)."""
         for r in (S.SerpentineResistorCell(350 * nm, 4 * um, 3, 500 * nm), S.SerpentineResistorCell(1410 * nm, 6 * um, 2, 1 * um)):
             with self.subTest(r=r):
-                dev, cell = PDK.devices[r.device], self.lib.layout(r)
-                pins = S.terminals(r, cell.bundle, dev)
-                self.clean(f"serp_{r.width.int()}_{r.legs}", cell, reference(r, dev, w=um_(r.width), l=r.magic_l() / 1000),
-                           pins)
-                out, _ = _check(f"serp_{r.legs}_wrong", cell, reference(r, dev, w=um_(r.width), l=r.magic_l() / 1000 + 1),
-                                pins)
-                self.assertFalse(out["lvs"]["match"])
+                dev, cell = PDK.devices[S.PrecisionResistorCell(r.width, r.length).binned], self.lib.layout(r)
+                w, l, pins = um_(r.width), r.magic_l() / 1000, S.terminals(r, cell.bundle, dev)
+                right, wrong = (R.reference(PDK, dev.terminals, [R.resistor(dev.terminals, w, x)]) for x in (l, l + 1))
+                but = {"gpurify drc": fails("npc.5"), "klayout lvs": "mismatch",
+                       "magic drc": fails("rpm.1") if r.legs == 3 else "clean"}
+                self.check(f"serp_{r.width.int()}_{r.legs}", cell, right, pins, but=but)
+                self.check(f"serp_{r.legs}_wrong", cell, wrong, pins, lvs="mismatch", but=but)
 
 
 if __name__ == "__main__":

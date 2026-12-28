@@ -13,7 +13,7 @@ and surrounded as Hastings §13.3 asks (examples/matched.py):
 
     lib = rla.Library(SKY130)
     cell = lib.layout(DiffPair(("DABBAD",), centroid=True, l=pair_l(2, 1000)))
-    rla.verify.verify(cell, pair_ref(pdk, ("DABBAD",), 1.0, 2.9), layoutrack.pdk("sky130A"), top="top")
+    ask(cell, "lvs", "magic", pair_ref(pdk, ("DABBAD",), 1.0, 2.9))        # real_common: Magic and Netgen on it
 """
 from rla import Bundle, In, InOut, Infeasible, Io, Length, Library, Rect, Shape, Span, block, layout, nm, um
 from rla.sky130 import HALF_DUMMY_L, RIGHT, SKY130, NmosTile

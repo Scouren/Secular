@@ -1,7 +1,7 @@
 {
   "id": "seal-ring",
   "title": "PDK seal ring around a chip area",
-  "about": "The PDK's seal_ring_generator run for a 50 × 50 µm chip area (rla.sky130.seal_ring), kept as the generator's GDS; the chip area is a prBoundary at the generator's 6 µm offset. Magic checks the generator's abstract view (the ring's mask geometry is outside the sky130A Magic deck). The ring's 45° corners reach into the chip area's corners, so the core keeps clear of them. The core is the guard-ring pair; LVS checks it (Netgen flattens the ring's empty black box). Building it runs Magic.",
+  "about": "The PDK's seal_ring_generator run for a 50 × 50 µm chip area (rla.sky130.seal_ring), kept as the generator's GDS; the chip area is a prBoundary at the generator's 6 µm offset. The ring's mask geometry is outside the sky130A Magic deck: it fails LU.3, diff/tap.8 and x.2 (45° diffusion). The ring's 45° corners reach into the chip area's corners, so the core keeps clear of them. The core is the guard-ring pair; LVS checks it (Netgen flattens the ring's empty black box). Building it runs Magic.",
   "show": [
     "SealedChip",
     "sealed_chip_layout",
@@ -10,7 +10,13 @@
   "source": "examples/isolation/real.py",
   "category": "isolation",
   "expect": {
-    "drc": "clean",
+    "drc": {
+      "fails": [
+        "LU.3",
+        "diff/tap.8",
+        "x.2"
+      ]
+    },
     "lvs": "match"
   },
   "predicates": [
@@ -45,18 +51,37 @@
   ],
   "verified": true,
   "passed": true,
-  "date": "2026-11-29",
-  "drc": {
-    "count": 0,
-    "by_rule": {}
+  "date": "2026-12-28",
+  "checks": {
+    "magic": {
+      "drc": {
+        "fails": [
+          "LU.3",
+          "diff/tap.8",
+          "x.2"
+        ]
+      },
+      "lvs": "match"
+    },
+    "klayout": {
+      "drc": {
+        "fails": [
+          "nsdm.1"
+        ]
+      },
+      "lvs": "match"
+    },
+    "gpurify": {
+      "drc": null,
+      "lvs": null
+    }
   },
-  "lvs": {
-    "match": true,
-    "final": "Circuits match uniquely.",
-    "mismatches": []
-  },
+  "disagrees": [
+    "klayout drc"
+  ],
   "tools": {
     "magic": "8.3.629",
+    "klayout": "KLayout 0.30.8",
     "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
   }
 }

@@ -306,7 +306,7 @@ def random_gds_full(rng):
     return req
 
 
-PDK_GDS = Path.home() / ".volare/sky130A/libs.ref/sky130_fd_pr/gds/sky130_fd_pr.gds"
+PDK_GDS = Path.home() / ".ciel/sky130A/libs.ref/sky130_fd_pr/gds/sky130_fd_pr.gds"
 
 
 class GdsWrite(Diff):

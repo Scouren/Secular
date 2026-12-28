@@ -1,13 +1,13 @@
 """Build, draw and verify every real SKY130 circuit (the `REAL` tables of
 examples/*/sky130.py and examples/*/real.py), into examples/real/<id>.{svg,gds,json}.
 
-The JSON records the entry's `expect`, what Magic DRC and Netgen LVS said
-(decks from LayoutRack, reference netlists from SpiceRack), the technique predicates measured on the layout, and
-`passed`: the tool results meet `expect` and every predicate passes. Without
-the tools, `verified` is false and `passed` null; the predicates are still
-measured (they need no tools).
+The JSON records the entry's `expect`, what every tool that Schemify's checks plugin can run here said of
+the DRC and the LVS (`checks`, null for no verdict; reference netlists from SPRack), which of those are not
+`expect` (`disagrees`), the technique predicates measured on the layout, and `passed`: every predicate passes,
+and the first tool with a verdict (Magic and Netgen, when they are there) meets `expect`. Without the tools,
+`verified` is false and `passed` null; the predicates are still measured (they need no tools).
 
-Run: PDK_ROOT=~/.volare nix develop .#check -c sh -c 'PYTHONPATH=python python3 scripts/render_real.py [id ...]'
+Run: PDK_ROOT=~/.ciel nix develop .#check -c sh -c 'PYTHONPATH=python python3 scripts/render_real.py [id ...]'
 """
 import importlib.util
 import json
@@ -15,39 +15,24 @@ import os
 import subprocess
 import runpy
 import sys
-import tempfile
 import traceback
 from datetime import datetime, timezone
 from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / "python"), str(ROOT / "examples"),
-                 str(ROOT.parent / "LayoutRack" / "python")]
-# SpiceRack: a checkout's python/ is the package itself; its tools/_src.py registers `sprack`.
+sys.path[:0] = [str(ROOT / "python"), str(ROOT / "examples")]
+# SPRack: a checkout's python/ is the package itself; its tools/_src.py registers `sprack`.
 if (ROOT.parent / "SpiceRack" / "tools" / "_src.py").exists():
     runpy.run_path(str(ROOT.parent / "SpiceRack" / "tools" / "_src.py"))
-os.environ.setdefault("PDK_ROOT", os.path.expanduser("~/.volare"))
+os.environ.setdefault("PDK_ROOT", os.path.expanduser("~/.ciel"))
 
 import rla  # noqa: E402
 from rla import verify  # noqa: E402
 from rla.sky130 import SKY130  # noqa: E402
-from real_common import CLEAN, meets  # noqa: E402
+from real_common import CLEAN, meets, refusals, sign_off, sky130a  # noqa: E402
 
 OUT = ROOT / "examples" / "real"
-
-
-def pdk():
-    """(SpiceRack sky130A for the references, LayoutRack sky130A for the decks), or (None, None)."""
-    try:
-        import layoutrack
-        import sprack
-        decks = layoutrack.pdk("sky130A")
-        decks.deck("lvs", "netgen")
-        return sprack.PDK("sky130A"), decks
-    except Exception as e:  # noqa: BLE001 - no PDK means drawings without evidence
-        print(f"no sky130A (SpiceRack and LayoutRack): {e}", file=sys.stderr)
-        return None, None
 
 
 def tool_version(argv):
@@ -81,8 +66,10 @@ def exact(v):
 
 
 def main(only=()) -> int:
-    p, decks = pdk()
-    tools = p is not None and verify.available()
+    p = sky130a()
+    for tool, why in refusals().items():
+        if why:
+            print(*tool, "does not run:", why, file=sys.stderr)
     OUT.mkdir(parents=True, exist_ok=True)
     count, failed = 0, []
     for path, rid, r in tables(failed):
@@ -100,17 +87,22 @@ def main(only=()) -> int:
                "source": str(path.relative_to(ROOT)), "category": path.parent.name, "expect": expect,
                "predicates": preds, "verified": False, "passed": None,
                "date": datetime.now(timezone.utc).strftime("%Y-%m-%d")}
-        if tools and ref is not None:
-            out = verify.verify(cell, ref, decks, tempfile.mkdtemp(prefix=f"rla-real-{rid}-"), top="top", pins=pins)
-            drc = {"count": out["drc"]["count"], "by_rule": out["drc"]["by_rule"]}
-            lvs = {"match": out["lvs"]["match"], "final": out["lvs"]["final"], "mismatches": out["lvs"]["mismatches"]}
-            rec.update(verified=True, drc=drc, lvs=lvs, passed=meets(expect, drc, lvs) and all(q["passed"] for q in preds),
-                       tools={"magic": tool_version(["magic", "--version"]),
+        if ref is not None and not all(refusals().values()):
+            checks: dict = {}
+            for (tool, stage), out in sign_off(cell, ref, pins).items():
+                checks.setdefault(tool, {})[stage] = out["said"]
+            verdicts = [(f"{tool} {stage}", stage, said) for tool, c in checks.items() for stage, said in c.items() if said]
+            first = {stage: said for _, stage, said in reversed(verdicts)}
+            rec.update(verified=True, checks=checks,
+                       disagrees=[who for who, stage, said in verdicts if not meets(expect, stage, said)],
+                       passed=all(meets(expect, stage, first.get(stage)) for stage in ("drc", "lvs"))
+                       and all(q["passed"] for q in preds),
+                       tools={"magic": tool_version(["magic", "--version"]), "klayout": tool_version(["klayout", "-v"]),
                               "netgen": tool_version(["netgen", "-batch", "quit"])})
         (OUT / f"{rid}.json").write_text(json.dumps(rec, indent=2, ensure_ascii=False, default=exact) + "\n", encoding="utf-8")
         count += 1
-        print(rid, "DRC", rec.get("drc", {}).get("count"), "LVS", rec.get("lvs", {}).get("match"),
-              "predicates", f"{sum(q['passed'] for q in preds)}/{len(preds)}", "passed", rec["passed"])
+        print(rid, "checks", rec.get("checks"), "predicates", f"{sum(q['passed'] for q in preds)}/{len(preds)}",
+              "passed", rec["passed"], flush=True)
     print(f"rendered {count} real circuits" + (f"; {len(failed)} modules failed to import: {failed}" if failed else ""))
     return 1 if failed else 0
 

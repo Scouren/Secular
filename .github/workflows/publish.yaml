@@ -176,16 +176,10 @@ jobs:
           python -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/python" -m pip install dist/*.whl
           cd "$RUNNER_TEMP"
-          # rla.sky130 needs LayoutRack (not on PyPI yet): without it, a clear ImportError.
           "$RUNNER_TEMP/venv/bin/python" -c '
-          import rla
+          import rla, rla.sky130, rla.asap7, rla.verify
           print(rla.__file__)
-          try:
-              import rla.sky130
-          except ImportError as e:
-              assert "LayoutRack" in str(e), e
-          else:
-              raise SystemExit("rla.sky130 imported without LayoutRack")'
+          rla.Library(rla.sky130.SKY130).layout(rla.sky130.NmosTile(w=1 * rla.um))'
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

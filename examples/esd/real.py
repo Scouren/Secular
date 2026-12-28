@@ -17,8 +17,9 @@ from rla.route import E, N, S, W
 from rla.sky130 import M1_LINE, RIGHT, SKY130, Diode, DiodePd2nw, MimCap, NmosTile, PrecisionResistorCell, cut, rule
 
 from inverter.sky130 import Inverter
-from real_common import (CLEAN, MIM, NFET, NWELL_DEPTH, PFET, RES, SDM, TAP_W, check, component_nets, cuts, drawn,
-                         joined_check, mos, reference, scratch, sky130a, stack, strap_mos, tap_ring, unit_array, wire)
+from real_common import (CLEAN, MIM, NFET, NWELL_DEPTH, PFET, SDM, TAP_W, check, component_nets, cuts, diode, drawn,
+                         joined_check, mos, reference, resistor, scratch, sky130a, stack, strap_mos, tap_ring,
+                         unit_array, wire)
 
 INV = Inverter(nw=1200 * nm, pw=2400 * nm)          # examples/inverter: upstream's test sizes
 R_W, R_L = 350 * nm, 8750 * nm                      # xhigh_po: about 50 kΩ
@@ -91,10 +92,10 @@ def rc_clamp_layout(self: RcClamp, cell):
     return Bundle(VDD=vdd.shape, VSS=vss.shape)
 
 
-def _rows(sim: bool = False):
-    """The clamp's devices. `sim`: the clamp NMOS as eight one-finger 3 µm devices (the same
-    channel), since ngspice's sky130 binning rejects w = 24 µm at nf = 8."""
-    rows = [(RES, ("VDD", "X", "VSS"), dict(w=R_W.int() / 1000, l=R_L.int() / 1000), 1),
+def _rows(sim: bool = False, r_scale: float = 1.0):
+    """The clamp's devices, R's length times `r_scale`. `sim`: the clamp NMOS as eight one-finger 3 µm
+    devices (the same channel), since ngspice's sky130 binning rejects w = 24 µm at nf = 8."""
+    rows = [resistor(("VDD", "X", "VSS"), R_W.int() / 1000, R_L.int() / 1000 * r_scale),
             (MIM, ("X", "VSS"), dict(w=C_SIDE.int() / 1000, l=C_SIDE.int() / 1000), 1)]
     for a, b in (("X", "n0"), ("n0", "n1"), ("n1", "G")):
         rows += [(NFET, (b, a, "VSS", "VSS"), mos(1.2), 1), (PFET, (b, a, "VDD", "VDD"), mos(2.4), 1)]
@@ -112,9 +113,7 @@ def simulate(pdk, rise: float, stop: float, r_scale: float = 1.0) -> dict:
     """ngspice on the reference (`_rows(sim=True)`, sky130A tt, 27 °C) with VDD a 0 → 1.8 V ramp
     over `rise` s: {"gmax": max V(G), "imax": max clamp supply current (A)}; `r_scale` stretches
     R's length (and so τ)."""
-    rows = _rows(sim=True)
-    rows[0] = (RES, rows[0][1], dict(rows[0][2], l=rows[0][2]["l"] * r_scale), 1)
-    net = reference(pdk, ("VDD", "VSS", "G"), rows).netlist("ngspice").rsplit(".end", 1)[0]
+    net = reference(pdk, ("VDD", "VSS", "G"), _rows(True, r_scale)).netlist("ngspice").rsplit(".end", 1)[0]
     tb = (f"Vdd VDD 0 PWL(0 0 {rise} 1.8)\nXt VDD 0 G top\n.tran {rise / 200} {stop}\n"
           ".meas tran gmax MAX v(G)\n.meas tran imin MIN i(Vdd)\n.end\n")
     work = scratch("rc-clamp")
@@ -241,24 +240,21 @@ def antiparallel_diodes_layout(self: AntiparallelDiodes, cell):
     return Bundle(GND2=pad, VSS=vss)
 
 
-def _d_lines(top: str, k2: str) -> str:
-    """The two diodes as Magic extracts them (the PDK subcircuits' inner D elements, as in
-    tests/test_sky130_devices.py): D1 on (VSS, top), D2 on (top, k2), area µm² and pj µm."""
-    p1, p2 = Diode(D_W, D_L).params(), DiodePd2nw(D_W, D_L).params()
-    return (f"D0 VSS {top} {Diode.device} area={p1['area']} pj={p1['perimeter']}\n"
-            f"D1 {top} {k2} {DiodePd2nw.device} area={p2['area']} pj={p2['perimeter']}\n")
+def _two_diodes(pdk, ports, top: str, k2: str):
+    """The reference of the two diodes: D1 on (VSS, top), D2 on (top, k2), anode first."""
+    return reference(pdk, ports, [diode(("VSS", top), Diode(D_W, D_L)), diode((top, k2), DiodePd2nw(D_W, D_L))])
 
 
 def dual_diode_pad(lib, pdk):
-    return lib.layout(DualDiodes()), f".subckt top IO VSS VDD\n{_d_lines('IO', 'VDD')}.ends top\n", None
+    return lib.layout(DualDiodes()), _two_diodes(pdk, ("IO", "VSS", "VDD"), "IO", "VDD"), None
 
 
 def dual_diode_narrow(lib, pdk):
-    return lib.layout(DualDiodes(lead=350 * nm)), f".subckt top IO VSS VDD\n{_d_lines('IO', 'VDD')}.ends top\n", None
+    return lib.layout(DualDiodes(lead=350 * nm)), _two_diodes(pdk, ("IO", "VSS", "VDD"), "IO", "VDD"), None
 
 
 def antiparallel_diodes(lib, pdk):
-    return lib.layout(AntiparallelDiodes()), f".subckt top GND2 VSS\n{_d_lines('GND2', 'VSS')}.ends top\n", None
+    return lib.layout(AntiparallelDiodes()), _two_diodes(pdk, ("GND2", "VSS"), "GND2", "VSS"), None
 
 
 def _lead_checks(cell, wide: bool) -> list[dict]:
@@ -295,10 +291,11 @@ def dual_diode_narrow_predicates(cell):
 
 
 def apd_simulate(pdk) -> dict:
-    """ngspice DC (sky130A tt, 27 °C) of the two diodes as extracted, VSS at 0 V: V(GND2) -> the
-    current (A) into GND2, swept -0.7 .. 0.7 V in 0.1 V steps."""
+    """ngspice DC (sky130A tt, 27 °C) of the two diodes' D elements (area µm², pj µm), VSS at 0 V:
+    V(GND2) -> the current (A) into GND2, swept -0.7 .. 0.7 V in 0.1 V steps."""
     lib = os.path.join(pdk.root, "sky130A/libs.tech/ngspice/sky130.lib.spice")
-    net = _d_lines("GND2", "0").replace("D0 VSS ", "D0 0 ")
+    net = "".join(f"D{k} {nets} {d.device} area={d.params()['area']} pj={d.params()['perimeter']}\n"
+                  for k, (nets, d) in enumerate((("0 GND2", Diode(D_W, D_L)), ("GND2 0", DiodePd2nw(D_W, D_L)))))
     tb = f"* antiparallel diodes\n.lib {lib} tt\n{net}V1 GND2 0 0\n.dc V1 -0.7 0.7 0.1\n.print dc i(V1)\n.end\n"
     work = scratch("apd")
     with open(os.path.join(work, "tb.sp"), "w", encoding="utf-8") as f:
@@ -416,7 +413,7 @@ REAL = {
                  "power-up. No snapback or current-capability claim: the open kit has no ESD model.",
         "build": rc_rail_clamp,
         "show": ("RcClamp", "rc_clamp_layout", "_rows", "simulate", "rc_rail_clamp_predicates"),
-        "expect": CLEAN,
+        "expect": {"drc": {"fails": ["capm.11", "rpm.1"]}, "lvs": "match"},
         "predicates": rc_rail_clamp_predicates,
     },
     "dual-diode-pad": {

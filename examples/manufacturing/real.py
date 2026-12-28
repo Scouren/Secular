@@ -4,23 +4,23 @@ an ESD clamp beside a met5 pad, a met2 pin track, LV/HV n-well spacing, and the
 three rules the Magic deck does not have (colouring, notch is there, end of line).
 
     cell = lib.layout(AntennaPair(jump=True))     # two gates, each on 200 µm of met1
-    _antenna(cell)                                 # check_antenna.py on it (rla.verify.antenna_job)
+    antenna(cell)                                  # the kit's check_antenna.py on it (real_common)
 
 Every rule value is `rla.sky130.rule(id)` or the deck's statement of it; the predicates
-measure the drawn shapes. The tool predicates (antenna, density, full-style DRC,
-KLayout) run only where Magic, Netgen and the sky130A PDK are present; without
-them an entry keeps its geometric predicates.
+measure the drawn shapes. The tool predicates (antenna, density, DRC) run only
+where Magic and the sky130A kit are; without them an entry keeps its geometric
+predicates.
 """
 
+import os
 import re
 
 from rla import (Bundle, In, InOut, Io, Length, Library, Point, Polygon, Rect, Shape, block, connect, flatten, layout, nm,
                  region, um, vec)
-from rla import verify as V
 from rla.sky130 import M1_LINE, RIGHT, SKY130, Diode, NmosTile, NtapTile, PtapTile, ViaStack, cut, rule
 
-from real_common import (CLEAN, NFET, TAP_W, check, components, cuts, drc, mos, pins_only, reference, run, scratch,
-                         sky130a_layout, strap_mos, tap_ring, unit_array, with_tools)
+from real_common import (CLEAN, MAGIC, NFET, TAP_W, antenna, check, components, cuts, density, diode, magic, mos,
+                         pins_only, reference, refusals, strap_mos, tap_ring, unit_array)
 
 G = SKY130.grid
 
@@ -82,7 +82,7 @@ TILE = 70 * um        # check_density.py: `box size 70um 70um`, the step every d
 
 def _limits(layer: str) -> tuple[float, float]:
     """(min, max) density of `layer` from the PDK's check_density.py (its whole-chip limits)."""
-    with open(sky130a_layout().deck("density", "magic"), encoding="utf-8") as f:
+    with open(os.path.join(MAGIC, "check_density.py"), encoding="utf-8") as f:
         text = f.read()
     acc = f"{layer.lower()}accum"
     lo = re.search(rf"if {acc} < ([\d.]+)", text).group(1)
@@ -90,8 +90,12 @@ def _limits(layer: str) -> tuple[float, float]:
     return float(lo), float(hi)
 
 
-def _density(cell, pdk) -> dict:
-    return run(V.density_job(cell, pdk, scratch("density"), top="top"))
+def _tile_met1(cell) -> float | None:
+    """check_density.py's MET1 of the layout's one 70 µm tile; None without Magic and the kit."""
+    if refusals().get(("magic", "drc"), "no plugin"):
+        return None
+    (tile,) = density(cell)
+    return tile["MET1"]
 
 
 @block(io=Io(A=InOut))
@@ -133,16 +137,14 @@ def _met1_density(cell, names=None) -> float:
 def density_fill_predicates(cell):
     bare, filled = _met1_density(cell, {"wire"}), _met1_density(cell)
     out = [check("tile is the window (70 µm, check_density.py's step)", TILE.int(), cell["window"].bbox.r)]
-    if sky130a_layout() is None:
+    if not os.path.isdir(MAGIC):
         return out + [check("fill raises met1 density", True, filled > bare, f"{bare:.4f} -> {filled:.4f}")]
     lo, hi = _limits("MET1")
     out += [check("signal wire alone is below the met1 minimum", True, bare < lo, f"{bare:.4f} < {lo}"),
             check("filled window is within the met1 limits", True, lo <= filled <= hi, f"{lo} <= {filled:.4f} <= {hi}")]
-    if (pdk := with_tools()) is not None:
-        t = _density(cell, pdk)["tiles"]
-        got = t[0]["MET1"] if len(t) == 1 else None
-        out.append(check("check_density.py MET1 of the tile = drawn union / tile", True,
-                         got is not None and abs(got - filled) < 1e-4, f"tool {got}, drawn {filled:.6f}"))
+    if (got := _tile_met1(cell)) is not None:
+        out.append(check("check_density.py MET1 of the tile = drawn union / tile", True, abs(got - filled) < 1e-4,
+                         f"tool {got}, drawn {filled:.6f}"))
     return out
 
 
@@ -174,11 +176,9 @@ def density_union_overlap_predicates(cell):
     out = [check("union density = 30 × 70 µm + the 1 µm² mark, of the tile", (30 * 70 + 1) * 10 ** 6,
                  round(union * tile), f"{union:.6f}"),
            check("summed rectangles double-count the overlap", True, summed > union, f"sum {summed:.6f}")]
-    if (pdk := with_tools()) is not None:
-        t = _density(cell, pdk)["tiles"]
-        got = t[0]["MET1"] if len(t) == 1 else None
+    if (got := _tile_met1(cell)) is not None:
         out.append(check("check_density.py MET1 = the union, not the sum", True,
-                         got is not None and abs(got - union) < 1e-4 and abs(got - summed) > 1e-2,
+                         abs(got - union) < 1e-4 and abs(got - summed) > 1e-2,
                          f"tool {got}, union {union:.6f}, sum {summed:.6f}"))
     return out
 
@@ -282,23 +282,10 @@ def antenna_pair_layout(self: AntennaPair, cell):
     return Bundle(G1=r1, G2=r2, b=_bulk_tap(cell, t1))
 
 
-def _antenna_reference(pdk, diode: Diode | None = None) -> str | None:
-    if pdk is None:
-        return None
-    text = reference(pdk, ("G1", "G2", "b"), [
-        (NFET, ("d1", "G1", "s1", "b"), mos(0.42), 1),
-        (NFET, ("d2", "G2", "s2", "b"), mos(0.42), 1)]).netlist("ngspice", library=True)
-    if diode is None:
-        return text
-    # Magic extracts the diode as the PDK subcircuit's inner element (`D0 N P ...`, N the
-    # p-substrate); SpiceRack's X instance is a black box to Netgen (tests/test_sky130_devices.py).
-    p = diode.params()
-    line = f"D0 b G2 {diode.device} area={p['area']} pj={p['perimeter']}\n"
-    return text.replace(".ends top", line + ".ends top", 1)
-
-
-def _antenna(cell, pdk) -> dict:
-    return run(*V.antenna_job(cell, pdk, scratch("antenna"), top="top"))
+def _antenna_reference(pdk, *diodes):
+    return reference(pdk, ("G1", "G2", "b"), [
+        (NFET, ("d1", "G1", "s1", "b"), mos(0.42), 1), (NFET, ("d2", "G2", "s2", "b"), mos(0.42), 1),
+        *(diode(("b", "G2"), d) for d in diodes)])
 
 
 def _met1_at_etch(cell, tag: str) -> int:
@@ -312,15 +299,12 @@ def _met1_at_etch(cell, tag: str) -> int:
 
 
 def _antenna_checks(cell, protected: str) -> list[dict]:
-    if (pdk := with_tools()) is None:
+    if refusals().get(("magic", "drc"), "no plugin"):
         return []
-    out = _antenna(cell, pdk)
-    t1 = cell["unit.G1.0.0"].bbox
-    # Gate rects come in the .mag's internal units: 2 per lambda, 10 nm per lambda (sky130A.tech).
-    return [check("check_antenna.py ran", True, out["checked"]),
-            check("violations: only the unprotected gate (G1), on metal1", [("metal1", True)],
-                  [(v["plane"], t1.b <= v["gate"][1] * 5 <= t1.t) for v in out["violations"]],
-                  "; ".join(f"ratio {v['ratio']} > {v['limit']}" for v in out["violations"]) + f" ({protected} clean)")]
+    found, t1 = antenna(cell), cell["unit.G1.0.0"].bbox
+    return [check("violations: only the unprotected gate (G1), on metal1", [("metal1", True)],
+                  [(v["plane"], t1.b <= v["gate"][1] * 5 <= t1.t) for v in found],
+                  "; ".join(f"ratio {v['ratio']} > {v['limit']}" for v in found) + f" ({protected} clean)")]
 
 
 def antenna_layer_jump(lib, pdk):
@@ -352,13 +336,14 @@ def antenna_diode_predicates(cell):
 
 # -------------------------------------------------- colouring, notch, EOL
 
-def _deck_mentions(*words: str) -> list[str]:
-    """Rule ids of sky130A.tech whose kind or message names any of `words`; none without LayoutRack to read it."""
-    pdk = sky130a_layout()
-    if pdk is None:
+def _not_in_deck(name: str, *words: str) -> list[dict]:
+    """The check that no statement of sky130A.tech's drc section names any of `words`; none without the kit."""
+    if not os.path.isdir(MAGIC):
         return []
-    pat = re.compile("|".join(words), re.I)
-    return sorted({c.id for c in pdk.rules().checks if pat.search(c.kind + " " + c.message)})
+    with open(os.path.join(MAGIC, "sky130A.tech"), encoding="utf-8") as f:
+        rules = f.read().split("\ndrc\n")[1].split("\nend\n")[0]
+    found = [line for line in rules.splitlines() if line.strip()[:1] != "#" and re.search("|".join(words), line, re.I)]
+    return [check(name, [], found)]
 
 
 @block(io=Io(L=InOut, C=InOut, R=InOut))
@@ -394,8 +379,8 @@ def multipatterning_coloring_predicates(cell):
             ok &= not (a in colour and b in colour and colour[a] == colour[b])
     return [check("conflict graph (pairs at met1.2)", [["L", "C"], ["C", "R"]], edges),
             check("two-colourable", True, ok and len(colour) == len(lines), str(colour)),
-            check("colour / mask rules in the SKY130 Magic deck: not applicable", [],
-                  _deck_mentions(r"colou?r", r"mask", r"double.?pattern", r"multi.?pattern"))]
+            *_not_in_deck("colour / mask rules in the SKY130 Magic deck: not applicable",
+                          r"colou?r", r"mask", r"double.?pattern", r"multi.?pattern")]
 
 
 @block(io=Io(A=InOut, B=InOut))
@@ -433,12 +418,11 @@ def notch_spacing_predicates(cell):
     holes = [len(p) for p in region.native("union", [s for s in cell.shapes if s.layer == "met1"])["polygons"]]
     out = [check("each U is one merged polygon (a notch, not a gap between shapes)", [1, 1], holes),
            check("notch widths (A at met1.2, B under it)", {"A": rule("met1.2"), "B": rule("met1.2") - G}, widths)]
-    if (pdk := with_tools()) is not None:
-        res, _ = drc(cell, pdk)
-        nb = _notch(cell, "B")
-        inside = all(nb.l - G <= m["box"][0] and m["box"][2] <= nb.r + G for m in res["markers"])
-        out.append(check("Magic flags met1.2 in notch B only", True, res["count"] > 0 and inside,
-                         f"{res['count']} markers {sorted(res['by_rule'])}"))
+    if (drc := magic(cell)) is not None:
+        nb, boxes = _notch(cell, "B"), [m["box_nm"] for m in drc["markers"]]
+        out.append(check("Magic flags met1.2 in notch B only", ({"fails": ["met1.2"]}, True),
+                         (drc["said"], bool(boxes) and all(nb.l - G <= b[0] and b[2] <= nb.r + G for b in boxes)),
+                         f"{drc['markers_total']} markers"))
     return out
 
 
@@ -464,8 +448,8 @@ def end_of_line_spacing(lib, pdk):
 def end_of_line_spacing_predicates(cell):
     gap = cell["bar"].bbox.l - cell["line"].bbox.r
     return [check("line end to the bar = met1.2 (side spacing)", rule("met1.2"), gap, "nm"),
-            check("end-of-line rules in the SKY130 Magic deck: none", [],
-                  _deck_mentions(r"end.?of.?line", r"\beol\b", r"line.?end"))]
+            *_not_in_deck("end-of-line rules in the SKY130 Magic deck: none",
+                          r"end.?of.?line", r"\beol\b", r"line.?end")]
 
 
 # ------------------------------------------------------------ ESD keep-out
@@ -687,12 +671,9 @@ def voltage_domain_spacing_predicates(cell):
     out = [check("HV well is the HVI one", True, region.area(region.subtract(hv, hvi)) == 0),
            check("LV to HV n-well = nwell.8, above nwell.2a", True, gap == rule("nwell.8") > rule("nwell.2a"),
                  f"{gap} nm (nwell.8 {rule('nwell.8')}, nwell.2a {rule('nwell.2a')})")]
-    if (pdk := with_tools()) is not None:
-        full, _ = drc(cell, pdk, style="drc(full)")
-        bad, _ = drc(Library(SKY130).layout(WellPair(rule("nwell.2a") * nm)), pdk, style="drc(full)")
-        out += [check("drc(full) clean (nwell.8 is a full-style rule)", {}, full["by_rule"]),
-                check("at nwell.2a instead, drc(full) flags nwell.8", ["nwell.8"], sorted(bad["by_rule"]),
-                      f"{bad['count']} markers")]
+    if (bad := magic(Library(SKY130).layout(WellPair(rule("nwell.2a") * nm)))) is not None:
+        out.append(check("at nwell.2a instead, Magic flags nwell.8", {"fails": ["nwell.8"]}, bad["said"],
+                         f"{bad['markers_total']} markers"))
     return out
 
 
@@ -746,7 +727,7 @@ REAL = {
         "title": "Antenna: met2 jump next to the gate",
         "about": "Two NmosTile(w = 420 nm) gates, each driving 200 µm of met1. G1's run starts at its gate; "
                  "G2's run reaches its gate over a 3 µm met2 bridge, so while met1 is etched G2 carries only a "
-                 "stub. The PDK's check_antenna.py (rla.verify.antenna_job) flags G1 on metal1 and passes G2.",
+                 "stub. The PDK's check_antenna.py flags G1 on metal1 and passes G2.",
         "build": antenna_layer_jump,
         "show": ("AntennaPair", "antenna_pair_layout", "_gate_run", "antenna_layer_jump"),
         "expect": CLEAN,
@@ -757,7 +738,7 @@ REAL = {
         "about": "The same two gates on 200 µm of met1 each; G2 also has a 1 × 1 µm diode_pw2nd_05v5 (Diode) "
                  "beside the gate, joined to its run by a met1 stub. Magic's antenna check treats a net with "
                  "non-FET diffusion as tied down (sky130A.tech `tiedown alldiffnonfet`), so check_antenna.py "
-                 "flags only G1. LVS sees the diode as the PDK's D element.",
+                 "flags only G1. LVS sees the diode as the PDK's device.",
         "build": antenna_diode,
         "show": ("AntennaPair", "antenna_pair_layout", "_gate_run", "antenna_diode"),
         "expect": CLEAN,
@@ -776,7 +757,7 @@ REAL = {
                  "only the floorplan and connectivity are claimed.",
         "build": esd_keepout,
         "show": ("PadClamp", "pad_clamp_layout", "_up_to_met5", "esd_keepout"),
-        "expect": CLEAN,
+        "expect": {"drc": {"fails": ["LU.2"]}, "lvs": "match"},
         "predicates": esd_keepout_predicates,
     },
     "pin-access": {
@@ -793,9 +774,8 @@ REAL = {
     "voltage-domain-spacing": {
         "title": "1.8 V and 5 V n-wells at nwell.8",
         "about": "Two NtapTile(1, 2) n-wells on VDD and VDD5; the 5 V one under HVI with its well diff/tap.19 "
-                 "(330 nm) past the MV tap, 2 µm (nwell.8) from the 1.8 V well. nwell.8 is a drc(full) rule, so "
-                 "beyond the fast-style sign-off a drc(full) run is clean here and flags nwell.8 when the same "
-                 "pair sits at the LV-only nwell.2a (1.27 µm).",
+                 "(330 nm) past the MV tap, 2 µm (nwell.8) from the 1.8 V well. Magic is clean here and flags "
+                 "nwell.8 when the same pair sits at the LV-only nwell.2a (1.27 µm).",
         "build": voltage_domain_spacing,
         "show": ("WellPair", "well_pair_layout", "voltage_domain_spacing"),
         "expect": CLEAN,

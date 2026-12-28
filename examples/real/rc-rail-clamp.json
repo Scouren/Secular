@@ -12,7 +12,12 @@
   "source": "examples/esd/real.py",
   "category": "esd",
   "expect": {
-    "drc": "clean",
+    "drc": {
+      "fails": [
+        "capm.11",
+        "rpm.1"
+      ]
+    },
     "lvs": "match"
   },
   "predicates": [
@@ -56,7 +61,7 @@
       "expected": true,
       "actual": true,
       "passed": true,
-      "detail": "V(G) max 1.811 V, clamp current max 12.726 mA"
+      "detail": "V(G) max 1.813 V, clamp current max 12.750 mA"
     },
     {
       "name": "quiet on a 1 ms power-up ramp (gate below 0.45 V)",
@@ -70,30 +75,48 @@
       "expected": true,
       "actual": true,
       "passed": true,
-      "detail": "V(G) max 0.188 V, clamp current max 0.001 mA"
+      "detail": "V(G) max 0.186 V, clamp current max 0.001 mA"
     },
     {
       "name": "wrong way: τ × 50 (about 1 µs) false-triggers on the 1 µs power-up",
       "expected": true,
       "actual": true,
       "passed": true,
-      "detail": "V(G) max 1.800 V, clamp current max 12.577 mA"
+      "detail": "V(G) max 1.800 V, clamp current max 12.575 mA"
     }
   ],
   "verified": true,
   "passed": true,
-  "date": "2026-11-29",
-  "drc": {
-    "count": 0,
-    "by_rule": {}
+  "date": "2026-12-28",
+  "checks": {
+    "magic": {
+      "drc": {
+        "fails": [
+          "capm.11",
+          "rpm.1"
+        ]
+      },
+      "lvs": "match"
+    },
+    "klayout": {
+      "drc": {
+        "fails": [
+          "capm.2b_a"
+        ]
+      },
+      "lvs": "match"
+    },
+    "gpurify": {
+      "drc": null,
+      "lvs": null
+    }
   },
-  "lvs": {
-    "match": true,
-    "final": "Circuits match uniquely.",
-    "mismatches": []
-  },
+  "disagrees": [
+    "klayout drc"
+  ],
   "tools": {
     "magic": "8.3.629",
+    "klayout": "KLayout 0.30.8",
     "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
   }
 }

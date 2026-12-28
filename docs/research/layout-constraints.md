@@ -39,7 +39,7 @@ All of it was read through the Philis 2.0 notes. Hastings §13.3 rules 1–24 an
 
 **Check.**
 - **G**: a geometric predicate on flat rla rows, using `rla.region`, `rla.connect` and `rla.check`.
-- **DRC/LVS/ANT/DEN**: Magic DRC (incl. `drc(full)`), Netgen LVS, `check_antenna.py`, `check_density.py`, all through `rla.verify` (`python/rla/verify.py:130-313`).
+- **DRC/LVS/ANT/DEN**: Magic DRC (incl. `drc(full)`), Netgen LVS (`rla.verify.check`), `check_antenna.py`, `check_density.py` (`examples/real_common.py`).
 - **X**: extraction plus simulation.
 - **OP**: operating-point lint, from a simulation of the schematic.
 - **PKG**: die or package level, outside a block.
@@ -193,9 +193,9 @@ All of it was read through the Philis 2.0 notes. Hastings §13.3 rules 1–24 an
 | E3 | RMS/Joule and peak limits per net class (DC/<10 kHz vs AC); Blech immortality (jL)_B ≈ 1200 A/cm in Hastings, 375–3700 A/cm for Cu | AC heals; short segments immortal | Lienig §3.3, §4.3 · EM:198,285,357; H05:89 | B | G+I(rms) | new (Phi DC only) |
 | E4 | In-cell EM: one licon per S/D carries the whole finger current; li has no SKY130 EM limit | Crowding | LF row 64 | B | G: I_finger/n_cuts · I | new |
 | E5 | IR drop on current-carrying nets within budget (LGS eq.2.33) | Bias shift | `Ph/routing/ir.rs` | B | G+R · I, proc | Phi only; new in Sec |
-| E6 | Antenna. Typical limits: poly perimeter ≤ 100 µm⁻¹, areal ≤ 500. Repair by a jumper next to the gate or a diode; ≤ 3.3 V processes need both diode types | Plasma charging | H §5.1.6 · H05:112-117 | H | ANT | Sec✓ `antenna_job` (`verify.py:189`), cases `antenna-layer-jump`, `antenna-diode`; Phi `Ph/routing/antenna.rs` |
+| E6 | Antenna. Typical limits: poly perimeter ≤ 100 µm⁻¹, areal ≤ 500. Repair by a jumper next to the gate or a diode; ≤ 3.3 V processes need both diode types | Plasma charging | H §5.1.6 · H05:112-117 | H | ANT | Sec✓ `real_common.antenna`, cases `antenna-layer-jump`, `antenna-diode`; Phi `Ph/routing/antenna.rs` |
 | E7 | ESD: one primary device per pin; ≤ 2 Ω metal pad-to-pad (2 kV HBM ≈ 1.3 A); adiabatic area A = √(ρτI²/(2C_VΔT)); 45° chamfers | Strike path IR | H §14.4 · H14:805,949,969,982 | H | G+R; PKG | Sec(ex) `esd-keepout`; Phi `EsdWidth` (`em.rs:90`) |
-| E8 | Fill and density windows without touching matched nodes (M17) | CMP | H r18 · H13:769 | H | DEN | Sec✓ `density_job` (`verify.py:210`) |
+| E8 | Fill and density windows without touching matched nodes (M17) | CMP | H r18 · H13:769 | H | DEN | Sec✓ `real_common.density` |
 | E9 | HV spacing by ΔV between leads; voltage-domain well spacing | Dielectric breakdown | H §15.4.4 · H15:553 | H | DRC (hv rules) | Sec✓ (`voltage-domain-spacing`) |
 
 ### 1.10 Constraint identification (what produces the rows)
@@ -208,7 +208,7 @@ All of it was read through the Philis 2.0 notes. Hastings §13.3 rules 1–24 an
 
 ## 2. Where Secular stands
 
-- **Covered by tools:** DRC, LVS, antenna and density run through `rla.verify`. Latch-up taps (`drc(full)`) and shorts/opens/floating gates (`rla.connect`) are covered.
+- **Covered by tools:** DRC and LVS run through `rla.verify.check`, antenna and density with the kit's scripts. Latch-up taps (`drc(full)`) and shorts/opens/floating gates (`rla.connect`) are covered.
 - **Reusable geometric checks:** spacing, width, enclosure, `star_only`, `signature`, `shield_cover`, `em_width`. The solver handles centroid equality and affine symmetry.
 - **The gap:** most §13.3 rules exist only as one-off predicates in `examples/*/real.py`. That covers LOD (M11), WPE (M13), orientation (M6), dummies (M10), thermal (T1), proximity (M7) and Kelvin (W5). No reusable `rla.check` kind takes a matched set and its class.
 - **Nothing anywhere** checks metal over gate (M16), contacts on gate (M15), foreign-poly halo (M19), compactness (M8), resistor dummies and current direction (R4, R5), plate roles (C3, C5), noisy-over-sensitive keep-out (W7) or common-node ΔR (W4).

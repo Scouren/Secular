@@ -41,8 +41,8 @@ ported from upstream `pdks/sky130/src/{mos.rs, layout.rs, res.rs}`.
     device("sky130_fd_pr__nfet_01v8")                     # -> NmosTile
 
 Layers and rules are literals of open_pdks' sky130A (`RULES`, `CUTS`), each under its rule id, so
-importing needs no PDK on the machine. `tests/test_layoutrack_contract.py` compares every one with
-the kit's own decks. Upstream's layout choices (track pitches, insets) stay named constants with
+importing needs no PDK on the machine. `tests/test_sky130_deck.py` compares them with the kit's own
+decks. Upstream's layout choices (track pitches, insets) stay named constants with
 the `mos.rs`/`layout.rs`/`res.rs` line they come from. All coordinates are DBU (1 nm) ints inside
 a generator; block fields are Lengths.
 
@@ -518,7 +518,8 @@ RES_LCM = (LI_LINE + LI_SPACE, M1_LINE + M1_SPACE)                 # atoll.rs:41
 # Magic reads the contact region `xpc` as the head poly grown XPC_GROW into the
 # resistor (sky130A.tech cifinput `templayer xpolyterm ... grow 60`) and wants it
 # licon.1c + li.5 long, so the head is that long and POLYRES starts XPC_GROW before
-# it ends. Magic's extracted `l` is then the block's `length`.
+# it ends. Magic's extracted `l` is then the block's `length`; since open_pdks 1.0.530 (the kits ciel
+# installs) it is POLYRES's, 2 * XPC_GROW longer, as KLayout's.
 HEAD = rule("licon.1c + li.5")                                     # 2160
 XPC_GROW = 60
 assert (SLOTTED_LICON_W, SLOTTED_LICON_L) == (190, 2000), "res.rs:284-285"
@@ -531,9 +532,8 @@ RES_WIDTHS = {350: 1, 690: 1, 1410: 2, 2850: 4, 5730: 8}
 class PrecisionResistorCell:
     """res.rs:342 `PrecisionResistorCell`: a p+ poly (urpm, xhigh_po) resistor; `dir` is "horiz" or "vert".
 
-    `device` is what Magic extracts from GDS: the generic `sky130_fd_pr__res_xhigh_po`
-    with `w`, since the width ID types (`res0p35`, ...) have no GDS layer; `binned`
-    is the width's own subcircuit (res.rs's open-PDK primitive)."""
+    `device` is the generic `sky130_fd_pr__res_xhigh_po` with `w`; `binned` is the width's own
+    subcircuit (res.rs's open-PDK primitive), which Magic and KLayout extract from the GDS."""
     width: Length
     length: Length
     dir: str = "horiz"
@@ -807,9 +807,8 @@ PDK_GDS = "sky130A/libs.ref/sky130_fd_pr/gds/sky130_fd_pr.gds"
 SEAL_RING = "sky130A/libs.tech/magic/seal_ring_generator/sky130_gen_sealring.py"
 
 # The PDK's fixed cells are GDS structures of sky130_fd_pr.gds. Some id layers Magic
-# extracts by (the bipolars' pnp3p40, the vpp caps' `device primitive`) live only in
-# the PDK's .mag view of the same structure, so verification loads that view by name
-# (`cell.pdk_view`, read by rla.verify) while the GDS written is the structure read here.
+# extracts by (the vpp caps' `device primitive`) live only in the PDK's .mag view of the
+# same structure: from a GDS, Magic extracts no vpp cap (KLayout's LVS does).
 # SpiceRack's bipolar names are the PDK's `rf_` cells (sky130A.tcl draws them; the
 # plain-named structures carry no port labels and extract as the generic pnp_05v5).
 FIXED_CELLS = {
@@ -821,7 +820,7 @@ _LABEL_OF = {"b": "SUB"}
 
 
 def _pdk_root(pdk_root: str | None) -> str:
-    return pdk_root or os.environ.get("PDK_ROOT") or os.path.expanduser("~/.volare")
+    return pdk_root or os.environ.get("PDK_ROOT") or os.path.expanduser("~/.ciel")
 
 
 def _port(tech, text: str, layer: str, x: int, y: int) -> Shape:
@@ -840,7 +839,6 @@ def fixed(name: str, dev=None, *, pdk_root: str | None = None):
     from . import gds
     struct = FIXED_CELLS.get(name, name)
     cell = gds.cell(gds.read(os.path.join(_pdk_root(pdk_root), PDK_GDS), top=struct), struct, SKY130, keep=True)
-    cell.pdk_view = struct
     by_label = {lab: layer for layer, (_, lab) in SKY130.pins.items()}
     ports = {t["text"]: _port(SKY130, t["text"], by_label[(t["layer"], t["datatype"])], t["x"], t["y"])
              for t in cell.texts if (t["layer"], t["datatype"]) in by_label}
@@ -858,8 +856,8 @@ def fixed(name: str, dev=None, *, pdk_root: str | None = None):
 def seal_ring(width: Length, height: Length, workdir: str, *, pdk_root: str | None = None):
     """The PDK's seal ring around a `width` × `height` chip (`seal_ring_generator`, run with
     Magic in `workdir`), as a Cell kept as its GDS structures. The ring's outer corner is the
-    origin; the chip area starts at (6 µm, 6 µm), as the generator documents. `cell.pdk_view`
-    is the generator's abstract view, which rla.verify gives Magic in place of the GDS copy."""
+    origin; the chip area starts at (6 µm, 6 µm), as the generator documents. The ring's mask geometry
+    (45° diffusion under SEALID) is outside sky130A.tech's rules: Magic's DRC marks it (x.2)."""
     import subprocess
     from . import gds
     os.makedirs(workdir, exist_ok=True)
@@ -870,12 +868,7 @@ def seal_ring(width: Length, height: Length, workdir: str, *, pdk_root: str | No
     path = os.path.join(workdir, "out", "advSeal_6um_gen.gds")
     if run.returncode or not os.path.exists(path):
         raise RuntimeError(f"seal_ring_generator failed ({run.returncode}): {run.stdout[-400:]}{run.stderr[-400:]}")
-    cell = gds.cell(gds.read(path, top="advSeal_6um_gen"), "advSeal_6um_gen", SKY130, keep=True)
-    # The ring's mask geometry is in the generator's own layers (45° diffusion under SEALID,
-    # which sky130A.tech's GDS input ignores); the generator's abstract (obsactive and the
-    # nikon cross, tech sky130A) is the view Magic checks, as the generator intends.
-    cell.pdk_view = os.path.abspath(path[:-len(".gds")])
-    return cell
+    return gds.cell(gds.read(path, top="advSeal_6um_gen"), "advSeal_6um_gen", SKY130, keep=True)
 
 
 # ------------------------------------------------- diode, varactor, iso-NMOS

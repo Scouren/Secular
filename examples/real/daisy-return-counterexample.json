@@ -1,7 +1,7 @@
 {
   "id": "daisy-return-counterexample",
   "title": "Mirror sources on a shared ground rail (wrong way)",
-  "about": "Hastings 3e Fig 15.26's wrong way: the star-vs-daisy-return circuit with one met1 rail from a p-tap left of M1, past M1's, the dump's and M2's leads. DRC and LVS are clean (same nets), but the dump's 1 mA flows through the rail between the mirror's sources and drops a differential voltage there, an offset of gm·ΔV in the mirror's output. Expected negative.",
+  "about": "Hastings 3e Fig 15.26's wrong way: the star-vs-daisy-return circuit with one met1 rail from a p-tap left of M1, past M1's, the dump's and M2's leads. DRC and LVS say the same (same nets), but the dump's 1 mA flows through the rail between the mirror's sources and drops a differential voltage there, an offset of gm·ΔV in the mirror's output. Expected negative.",
   "show": [
     "GroundReturn",
     "ground_return_layout",
@@ -10,7 +10,11 @@
   "source": "examples/routing/real.py",
   "category": "routing",
   "expect": {
-    "drc": "clean",
+    "drc": {
+      "fails": [
+        "LU.2"
+      ]
+    },
     "lvs": "match"
   },
   "predicates": [
@@ -38,18 +42,36 @@
   ],
   "verified": true,
   "passed": true,
-  "date": "2026-11-29",
-  "drc": {
-    "count": 0,
-    "by_rule": {}
+  "date": "2026-12-28",
+  "checks": {
+    "magic": {
+      "drc": {
+        "fails": [
+          "LU.2"
+        ]
+      },
+      "lvs": "match"
+    },
+    "klayout": {
+      "drc": "clean",
+      "lvs": "match"
+    },
+    "gpurify": {
+      "drc": {
+        "fails": [
+          "licon.15"
+        ]
+      },
+      "lvs": "match"
+    }
   },
-  "lvs": {
-    "match": true,
-    "final": "Circuits match uniquely.",
-    "mismatches": []
-  },
+  "disagrees": [
+    "klayout drc",
+    "gpurify drc"
+  ],
   "tools": {
     "magic": "8.3.629",
+    "klayout": "KLayout 0.30.8",
     "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
   }
 }

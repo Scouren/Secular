@@ -4,8 +4,8 @@
 
 **Write analog IC layouts as relationships, not coordinates.** `rla` is a Python layout library on a
 Zig core. It keeps UC Berkeley Substrate 2's layout model, changed only where it blocked whole classes
-of layouts. It ships with 170 real SKY130 example circuits, each checked by the PDK's own Magic DRC
-and Netgen LVS, and ASAP7 FinFET device tiles checked by KLayout DRC.
+of layouts. It ships with 170 real SKY130 example circuits, each checked with the PDK's own decks in
+Magic and Netgen, KLayout and GPurify, and ASAP7 FinFET device tiles checked by KLayout DRC.
 
 ```python
 b = cell.rect("b", 0.8*um, 0.8*um, at=a.lr + vec(300*nm, 0), layer="met1")   # 300 nm right of a
@@ -23,26 +23,27 @@ cell.require(mid(p.cx, q.cx) == axis.cx)                                      # 
   - Everything stays on the technology's manufacturing grid (5 nm SKY130, 1 nm ASAP7).
 - **The upstream model still works.** Substrate 2's eager style (`align`, `transform`, tiling) is
   unchanged. Relations are an extra path, solved exactly by the Zig core.
-- **Checked by the PDK's own tools.** `rla.verify` runs Magic DRC and Netgen LVS, with the PDK's decks
-  from [LayoutRack](https://github.com/Scouren/LayoutRack) and reference netlists from [SPRack](https://github.com/Scouren/SPRack).
+- **Checked by the tools you have.** `rla.verify.check` hands a layout to
+  [Schemify](https://github.com/Scouren/Schemify)'s checks plugin, which runs DRC, LVS, ERC and PEX in KLayout, Magic
+  with Netgen, GPurify, Calibre on a host, or a program of yours. Reference netlists come from
+  [SPRack](https://github.com/Scouren/SPRack).
 
 ## Quick start
 
-Needs [Nix](https://nixos.org). Drawing needs no PDK. `rla.verify` needs the SKY130 PDK, which
-[ciel](https://github.com/fossi-foundation/ciel) (volare's successor) installs, in `$PDK_ROOT` or `~/.volare`, and a [LayoutRack](https://github.com/Scouren/LayoutRack) checkout beside
-this one, its extension built (`cd ../LayoutRack && nix develop -c zig build py`).
+Needs [Nix](https://nixos.org). Drawing needs no PDK. Checking needs a tool, the PDK
+([ciel](https://github.com/fossi-foundation/ciel) installs SKY130 in `~/.ciel`), and the plugin: one Python file,
+found in a Schemify checkout beside this one, in the Schemify this is a submodule of, or where `$SCHEMIFY_CHECKS` says.
 
 ```sh
 nix develop -c zig build py          # build the Zig core into python/rla/_core.abi3.so (Zig 0.18.0-dev.1151)
 PYTHONPATH=python python3 -c "import rla; print(rla.nm)"
 ```
 
-`nix develop .#check` adds Magic, Netgen and KLayout for DRC/LVS.
+`nix develop .#check` adds Magic, Netgen and KLayout.
 
 ## Examples
 
-Every snippet below was run against this tree, with `PYTHONPATH=python:../LayoutRack/python`; the comments
-show its output.
+Every snippet that prints was run against this tree, with `PYTHONPATH=python`; the comments show its output.
 
 ### Place by anchors
 
@@ -141,88 +142,42 @@ deck of [OpenROAD-flow-scripts](https://github.com/The-OpenROAD-Project/OpenROAD
 (`flow/platforms/asap7/drc/asap7.lydrc`); `tests/test_asap7.py` runs it when `ASAP7_ROOT` points
 at that platform directory, and checks the OTA's nets with `rla.connect` (no shorts, no opens).
 
-### Design rules, layers and decks from LayoutRack
+### Check it
 
-[LayoutRack](https://github.com/Scouren/LayoutRack) reads the PDK's own decks and answers in PDK-neutral terms. It takes
-questions by kind and layer *role*, never by foundry rule id. Every answer says which rule it came
-from. Run this with `PYTHONPATH=../LayoutRack/python`:
-
-```python
-import layoutrack as lr
-
-pdk = lr.pdk("sky130A")                               # found under $PDK_ROOT or ~/.volare
-q = pdk.query()
-
-a = q.width("metal1")
-print(a.nm, a.rule_id, a.line)                        # 140 met1.1 4424   (sky130A.tech:4424)
-print(q.enclose("li", "contact", sides="one").nm)     # 80    li.5
-print(q.space("contact", "gate", device="nfet").nm)   # 55    licon.11
-print(pdk.layer("met1").gds)                          # (68, 20)
-print(pdk.deck("lvs", "netgen"))                      # .../libs.tech/netgen/sky130A_setup.tcl
-
-# The same question, other PDKs:
-print(lr.pdk("gf180mcuD").query().width("metal1").nm,   # 230
-      lr.pdk("ihp-sg13g2").query().width("metal1").nm)  # 160
-```
-
-#### Lay out from those rules, then check with the PDK's deck
-
-A met1 pair at exactly minimum width and space, plus an mcon landing:
-- each pad is sized from LayoutRack's width, enclosure and *area* answers;
-- the layout is drawn with `rla`;
-- it is checked by LayoutRack's own Magic DRC run, using the PDK's deck.
-
-Run inside `nix develop .#check` with `PYTHONPATH=python:../LayoutRack/python`:
+`check(cell, stage, tool=, kit=)` writes the cell's GDS and runs one check on it: `drc`, `lvs`, `erc` or `pex`. The
+decks are the kit's own (`<kit>/libs.tech/<tool>/`), or the file you name with `deck=`. Two met1 lines at
+met1.2 are clean, and 10 nm closer they are not (inside `nix develop .#check`):
 
 ```python
-import math
-import layoutrack as lr
-from layoutrack import runs
-import rla
-from rla import nm, um, vec
-from rla.sky130 import SKY130
+from rla.sky130 import rule
+from rla.verify import check
 
-pdk = lr.pdk("sky130A")
-q = pdk.query()
-
-def pad(role, cut, enc=0):
-    """Smallest on-grid square holding `cut` with `enc` per side that meets the role's area rule."""
-    side = max(cut + 2 * enc, math.isqrt(q.area(role).nm - 1) + 1)
-    return -(-side // pdk.grid_nm) * pdk.grid_nm * nm
-
-w   = q.width("metal1").nm * nm                    # 140  met1.1
-s   = q.space("metal1").nm * nm                    # 140  met1.2
-cut = q.width("via0").nm                           # 170  mcon (sky130's li-to-met1 cut is role via0)
-enc = q.enclose("metal1", "via0", sides="one").nm  # 60   met1.5
-m1, li = pad("metal1", cut, enc), pad("li", cut)   # 290 (met1.6 area), 240 (li.6 area)
-
-def draw(gap):
+def pair(gap):
     cell = rla.Cell("pair", SKY130)
-    a = cell.rect("a", w, 2*um, layer="met1")
-    b = cell.rect("b", w, 2*um, at=a.lr + vec(gap, 0), layer="met1")
-    p = cell.rect("m1", m1, m1, at=b.lr + vec(s, 0), layer="met1")
-    c = cell.rect("cut", cut*nm, cut*nm, at=p.ll + vec(enc*nm, enc*nm), layer="mcon")
-    cell.rect("li", li, li, at=c.center - vec(li / 2, li / 2), layer="li1")
+    a = cell.rect("a", rule("met1.1")*nm, 2*um, layer="met1")
+    cell.rect("b", rule("met1.1")*nm, 2*um, at=a.lr + vec(gap, 0), layer="met1")
     return cell
 
-for tag, gap in [("min", s), ("tight", s - 10*nm)]:
-    open(f"{tag}.gds", "wb").write(rla.gds_bytes(rla.flatten(draw(gap)), SKY130, "pair"))
-    job = runs.job("magic", "drc", pdk.deck("drc", "magic"), layout=f"{tag}.gds", top="pair", workdir=f"drc-{tag}")
-    runs.run(job)
-    r = runs.results(job)
-    print(tag, r.clean, sorted({m.rule for m in r.markers}))
-# min True []
-# tight False ['met1.2']
+for tool in "magic", "klayout":
+    for gap in rule("met1.2")*nm, rule("met1.2")*nm - 10*nm:
+        out = check(pair(gap), "drc", tool=tool, kit="~/.ciel/sky130A")
+        print(tool, out["clean"], out["by_rule"])
+# magic True {}
+# magic False {'Metal1 spacing < 0.14um (met1.2)': 2}
+# klayout True {}
+# klayout False {'m1.2': 1}
 ```
 
-At the minimums the layout is clean; 10 nm tighter fails on exactly the rule that set the space. Leave
-out the li pad and Magic reports `li.6`: area rules count too.
+The answer is the plugin's ([its fields](https://github.com/Scouren/Schemify/blob/main/docs/plugins/layout-check.md)):
+`clean` is True, False, or None for no verdict, and then `why` says why. LVS takes `netlist=`, SPICE text or a
+SPRack circuit. A tool or a deck that is not there is an error that says what to install or name. What a tool
+needs besides goes through as it is:
 
-`rla.sky130` is built on these calls. Every generator number is a role question like these
-(`rla.sky130.QUERIES`; `rule("li.5")` reads well at the call site, `answer("li.5")` gives its rule,
-file and line), its cut arrays are `cut_array`, its layers `pdk.layer`, and `rla.verify` runs
-DRC, extraction and LVS through `layoutrack.runs`. That is what will make them work on any PDK
-LayoutRack can read.
+```python
+check(cell, "drc", tool="gpurify", kit=kit, carried="sky130")                       # the deck GPurify ships
+check(cell, "lvs", tool="calibre", kit=kit, netlist=ref, host="eda1", setup="/eda/cal.csh", deck="/eda/lvs.svrf")
+check(cell, "drc", tool="mydrc", kit=kit, programs={"mydrc": {"path": "/opt/mydrc", "args": {"drc": "{gds} -o {report}"}}})
+```
 
 ## 170 example circuits
 
@@ -232,27 +187,25 @@ and counterexamples.
 
 - **What they are:** each is the smallest real SKY130 circuit that shows one technique, from the
   Relative Layout Atlas and from Hastings' *The Art of Analog Layout* and related books and papers.
-- **How they're checked:** Magic DRC, Netgen LVS, and the technique's own property measured on the
-  drawn devices (centroids, mirror images, unit counts, extracted R and C).
+- **How they're checked:** DRC and LVS in every tool that is there, and the technique's own property measured
+  on the drawn devices (centroids, mirror images, unit counts, extracted R and C).
 - **Wrong-way partners:** many examples have a partner that must fail for the reason the book gives.
 
 ```sh
-PDK_ROOT=~/.volare nix develop .#check -c sh -c \
+PDK_ROOT=~/.ciel nix develop .#check -c sh -c \
   'PYTHONPATH=python python3 scripts/render_real.py common-centroid-1d'   # -> examples/real/common-centroid-1d.{svg,gds,json}
 ```
 
 ## How it fits
 
 ```
-SPRack     ── devices, models, reference netlists ──┐
-LayoutRack ── decks and runs, for rla.verify only ──┼──>  rla  ──>  GDS, drawings, DRC/LVS results
-Magic, Netgen, KLayout ── the PDK's own checks ─────┘
+SPRack ── devices, models, reference netlists ──┐
+                                                ├──>  rla  ──>  GDS, drawings  ──>  Schemify's checks plugin  ──>  DRC, LVS, ERC, PEX
+SKY130 and ASAP7 rules, as literals ────────────┘                                   (KLayout, Magic + Netgen, GPurify, Calibre, yours)
 ```
 
 `rla` draws with nothing else installed: SKY130's and ASAP7's layers, rules and cut arrays are literals under
-their rule ids (`rla.sky130.RULES`). `tests/test_layoutrack_contract.py` compares SKY130's with the PDK's own
-decks. Only `rla.verify`'s DRC and LVS jobs take decks and runs from LayoutRack, which is not on PyPI yet (see
-[the LayoutRack example](#design-rules-layers-and-decks-from-layoutrack)).
+their rule ids (`rla.sky130.RULES`). `tests/test_sky130_deck.py` compares SKY130's with the kit's own decks.
 
 ## Layout
 
@@ -270,20 +223,26 @@ decks. Only `rla.verify`'s DRC and LVS jobs take decks and runs from LayoutRack,
 nix develop -c zig build test py                     # Zig tests, lint, catalogue check, extension
 PYTHONPATH=python python3 -m unittest discover -s tests
 RLA_CORE=ref PYTHONPATH=python python3 -m unittest discover -s tests   # the pure-Python reference core
-PDK_ROOT=~/.volare nix develop .#check -c sh -c 'PYTHONPATH=python python3 -m unittest discover -s tests'  # + DRC/LVS
-PDK_ROOT=~/.volare nix develop .#check -c sh -c 'PYTHONPATH=python python3 -m unittest tests.test_layoutrack_contract -v'  # how rla uses LayoutRack
+PDK_ROOT=~/.ciel nix develop .#check -c sh -c 'PYTHONPATH=python python3 -m unittest discover -s tests'  # + DRC/LVS
 ASAP7_ROOT=.../flow/platforms/asap7 nix develop .#check -c sh -c 'PYTHONPATH=python python3 -m unittest tests.test_asap7 -v'  # ASAP7 + KLayout DRC
 nix develop -c zig build examples                    # regenerate examples/EXAMPLES.md's catalogue
 ```
 
+The DRC/LVS tests run once per tool that is installed and has its files, and skip the others in the plugin's
+words. `$RLA_TOOLS` gives a tool what it needs besides:
+`RLA_TOOLS='{"calibre": {"host": "eda1", "setup": "/eda/cal.csh", "drc": {"deck": "/eda/drc.svrf"}}}'`.
+
 ## Limits
 
 - **SKY130 and ASAP7.** gf180mcuD and IHP SG13G2 are installed and their decks proven, but not yet
-  wired in. ASAP7 has device tiles, taps and m1-m3 via stacks, checked by KLayout DRC only: no LVS,
-  and no Calibre DRC (the PDK does not ship its Calibre decks).
-- **"Passed" means Magic's fast DRC style plus Netgen LVS.** It is not sign-off:
-  - Magic's full style and KLayout check more (latch-up tap reach, implant spacing);
+  wired in. ASAP7 has device tiles, taps and m1-m3 via stacks, clean in KLayout's DRC: no LVS, no Calibre
+  DRC (the PDK does not ship its Calibre decks), and GPurify's deck marks more (`KNOWN` in `tests/test_asap7.py`).
+- **"Passed" means Magic's DRC (the full deck) and Netgen's LVS say what the example expects.** It is not sign-off:
+  - the tools do not agree: KLayout's deck marks implant spacing Magic does not check, GPurify's the poly
+    contact's NPC. [`examples/EXAMPLES.md`](examples/EXAMPLES.md#where-the-tools-disagree) counts them, each record names them;
   - Netgen merges parallel and series devices and ignores `nf`.
+- **A Magic and Netgen LVS can pass with swapped pins or other device sizes:** the plugin takes "Netlists match"
+  anywhere in Netgen's report for a match. Netgen's own verdict is the last lines of `report`; the tests here read those.
 - **No PEX-driven performance checks,** and no inductor model for the RF structures.
 - **Regions are Manhattan only;** 45° edges raise `Unsupported`.
 

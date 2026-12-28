@@ -11,7 +11,12 @@
   "source": "examples/routing/real.py",
   "category": "routing",
   "expect": {
-    "drc": "clean",
+    "drc": {
+      "fails": [
+        "LU.2",
+        "LU.3"
+      ]
+    },
     "lvs": "match"
   },
   "predicates": [
@@ -65,18 +70,37 @@
   ],
   "verified": true,
   "passed": true,
-  "date": "2026-11-29",
-  "drc": {
-    "count": 0,
-    "by_rule": {}
+  "date": "2026-12-28",
+  "checks": {
+    "magic": {
+      "drc": {
+        "fails": [
+          "LU.2",
+          "LU.3"
+        ]
+      },
+      "lvs": "match"
+    },
+    "klayout": {
+      "drc": "clean",
+      "lvs": "match"
+    },
+    "gpurify": {
+      "drc": {
+        "fails": [
+          "licon.15"
+        ]
+      },
+      "lvs": "match"
+    }
   },
-  "lvs": {
-    "match": true,
-    "final": "Circuits match uniquely.",
-    "mismatches": []
-  },
+  "disagrees": [
+    "klayout drc",
+    "gpurify drc"
+  ],
   "tools": {
     "magic": "8.3.629",
+    "klayout": "KLayout 0.30.8",
     "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
   }
 }

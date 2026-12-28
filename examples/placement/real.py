@@ -629,8 +629,8 @@ ABOUT = {
         "stacked within 1 µm, the load wells merged. Unrouted: every terminal is a pin."),
     "split-axis-counterexample": ("5T OTA with the load pair on its own axis (wrong way)",
         "symmetry-island-5t with the load pair mirrored about its own axis one li1 pitch (430 nm) right of the "
-        "common one, as per-block symmetry gives. DRC and LVS are clean and each pair is still symmetric, but "
-        "the stages no longer share an axis, which Balasa-Graeb §3.2.2.2 requires for a fully symmetric "
+        "common one, as per-block symmetry gives. DRC and LVS say what they do there and each pair is still "
+        "symmetric, but the stages no longer share an axis, which Balasa-Graeb §3.2.2.2 requires for a fully symmetric "
         "signal path. Expected negative: the load mirror about the common axis fails."),
     "pad-keepout": ("Matched pair kept clear of a bond pad",
         "Hastings 3e §15.3.3 Figs 15.12-15.14: no matched device under a bond pad or across a met5 edge, where "
@@ -648,6 +648,8 @@ SHOW = {"symmetry-island-5t": "five_t", "split-axis-counterexample": "five_t",
 
 #: Real circuits for atlas cases of this category (scripts/render_real.py, the site, tests/test_real_circuits.py).
 REAL = {cid: {"title": ABOUT[cid][0], "about": ABOUT[cid][1], "build": build(cid),
-              "show": ("Placed", "placed_layout", SHOW.get(cid, fn.__name__)), "expect": CLEAN,
+              "show": ("Placed", "placed_layout", SHOW.get(cid, fn.__name__)),
+              # The 5T devices are unrouted, with no n-tap for the load: LU.3 (P-diffusion to N-tap).
+              "expect": {"drc": {"fails": ["LU.3"]}, "lvs": "match"} if SHOW.get(cid) == "five_t" else CLEAN,
               "predicates": globals()[cid.replace("-", "_") + "_predicates"]}
         for cid, fn in RELATIONS.items()}

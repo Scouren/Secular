@@ -9,6 +9,7 @@ Run: python3 scripts/examples_index.py          (writes)
 """
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,6 +37,19 @@ def outcome(r: dict) -> str:
     return f"{drc}, {lvs}{neg}{status}"
 
 
+def disagreements(recs: list[dict]) -> list[str]:
+    """A table of what each tool says that is not `expect`: how often, and the DRC rules it names."""
+    out = ["### Where the tools disagree", "", "| Tool and check | Verdicts | Other than expected | The rules it marks |",
+           "|---|---|---|---|"]
+    for tool, stage in {(t, s): 0 for r in recs for t, c in r.get("checks", {}).items() for s in c}:
+        who = f"{tool} {stage}"
+        said = [(who in r["disagrees"], r["checks"][tool][stage]) for r in recs if r.get("checks", {}).get(tool, {}).get(stage)]
+        rules = Counter(i for other, v in said if other and isinstance(v, dict) for i in v["fails"])
+        out.append(f"| {who} | {len(said)} | {sum(other for other, _ in said)} | "
+                   + ", ".join(f"{rule} ({n})" for rule, n in sorted(rules.items(), key=lambda x: (-x[1], x[0]))) + " |")
+    return [*out, ""]
+
+
 def catalogue() -> str:
     recs = [json.loads(p.read_text()) for p in sorted((ROOT / "examples" / "real").glob("*.json"))]
     by_cat: dict[str, list] = {}
@@ -45,6 +59,7 @@ def catalogue() -> str:
     out = [f"{len(recs)} examples, {sum(r.get('passed') is True for r in recs)} passing. "
            "Columns: `id` (record `examples/real/<id>.json`, drawing `<id>.svg`, layout `<id>.gds`), "
            "what it shows, and what the tools must report.", ""]
+    out += disagreements(recs)
     for cat in order:
         rs = sorted(by_cat[cat], key=lambda r: r["id"])
         src = rs[0]["source"]

@@ -5,19 +5,17 @@
 The ring predicates are measured on the drawn tap (rla.region) and through
 the licon cuts (rla.connect); LVS sees the ring as the transistors' bulk.
 """
-import re
 import shutil
 import tempfile
 
 from rla import (Bundle, In, InOut, Io, Length, Point, Polygon, mid, Rect, Shape, Span, block, flatten, layout, nm,
                  region, um, vec)
-from rla import verify as V
 from rla.sky130 import RIGHT, SKY130, IsoNmosTile, NmosTile, PmosTile, PtapTile, seal_ring
 
 from matched import even_straps, mosp, pair_l, pair_ref, practice_checks
 from real_common import (CLEAN, GATE, LICON, LICON_ENCL, LI_ENCL, NFET, NWELL_DEPTH, P_IN_NWELL, PDIFF_NWELL, PFET, SDM,
-                         TAP_W, UNIT_GAP as GAP, bound, centres, check, component_nets, cuts, drc, joined_check, mos,
-                         pins_only, rects, reference, ring_checks, scratch, strap_mos, tap_ring, unit_array, with_tools)
+                         TAP_W, UNIT_GAP as GAP, bound, centres, check, component_nets, cuts, joined_check, magic,
+                         mos, pins_only, rects, reference, report, ring_checks, strap_mos, tap_ring, unit_array)
 
 
 PAIR_ROWS = ("DABBAD",)
@@ -276,13 +274,8 @@ def substrate_tap_coverage_predicates(cell):
     out = [check("every n-diffusion within 15 µm of a p-tap licon (LU.2, measured)", 0, _uncovered(cell), "nm² outside"),
            check("without the middle tap: n-diffusion out of reach (expected)", True, _uncovered(bare) > 0,
                  f"{_uncovered(bare)} nm² outside")]
-    if (pdk := with_tools()) is None:
-        return out
-    for label, c, want in (("with the middle tap", cell, 0), ("without it", bare, None)):
-        full, _ = drc(c, pdk, style="drc(full)", pins={"VSS": list(c.bundle.VSS)})
-        got = full["by_rule"].get("LU.2", 0)
-        out.append(check(f"Magic drc(full) LU.2 markers, {label}", True, got == 0 if want == 0 else got > 0,
-                         f"{got} LU.2; all: {full['by_rule']}"))
+    if (drc := magic(bare, pins={"VSS": list(bare.bundle.VSS)})) is not None:
+        out.append(check("without it, Magic flags LU.2", {"fails": ["LU.2"]}, drc["said"]))
     return out
 
 
@@ -494,14 +487,14 @@ def _diffs_of(cell, prefix):
     return [r for r in flatten(cell) if r["layer"] == "diff" and r["name"].startswith(prefix)]
 
 
-def _bare_taps_merge(pdk) -> list[str]:
+def _bare_taps_merge() -> list[str] | None:
     """Two PtapTile(1, 2) 10 µm apart on bare substrate, labelled A and B: the ports of Magic's
-    extracted netlist. One: Magic makes the bare p-substrate one node (`equiv "B" "A"` in the
-    .ext), so Netgen cannot match a reference with A and B apart."""
+    extracted netlist, None without Magic. One: Magic makes the bare p-substrate one node, so
+    Netgen cannot match a reference with A and B apart."""
     from rla import Library
-    extract, _ = V.lvs_job(Library(SKY130).layout(TwoBareTaps()), pins_only("A", "B"), pdk, scratch("bare-taps"), top="top")
-    V.run(extract)
-    return re.search(r"^\.subckt top(.*)$", V.results(extract)["netlist"], re.M).group(1).split()
+    if (out := magic(Library(SKY130).layout(TwoBareTaps()), "pex")) is None:
+        return None
+    return next(line.split()[2:] for line in report(out, "netlist").splitlines() if line.startswith(".subckt top"))
 
 
 @block(io=Io(A=InOut, B=InOut))
@@ -534,8 +527,7 @@ def _injector_checks(cell, shared: bool) -> list[dict]:
                  region.area(region.subtract(vic, iso)), "nm² outside"),
            check("injector ring and the quiet return VSS_Q are separate conductors (rla.connect)", not shared,
                  ring_nets == ["VSUB"], f"ring component nets {ring_nets}")]
-    if (pdk := with_tools()) is not None and not shared:
-        ports = _bare_taps_merge(pdk)
+    if not shared and (ports := _bare_taps_merge()) is not None:
         out.append(check("two p-taps on bare substrate extract as one port (why the victim needs the isolated "
                          "p-well)", 1, len(ports), f"extracted ports {ports}"))
     return out
@@ -645,10 +637,9 @@ REAL = {
     "substrate-tap-coverage": {
         "title": "NMOS row with p-taps for latch-up reach",
         "about": "A 24-finger NMOS switch as one row of 1 µm units, contacted p-taps at both ends and in an empty "
-                 "site at the centre. Fast DRC and LVS are clean. LU.2 (n-diffusion within 15 µm of a p-tap "
-                 "contact) is only in the deck's drc(full) style: it is measured on the drawn cuts and diffusion, "
-                 "and run in drc(full), with and without the middle tap (without it, the centre units are out of "
-                 "reach and LU.2 fires).",
+                 "site at the centre. DRC and LVS are clean. LU.2 (n-diffusion within 15 µm of a p-tap contact) is "
+                 "also measured on the drawn cuts and diffusion, with and without the middle tap (without it, the "
+                 "centre units are out of reach and Magic flags LU.2).",
         "build": substrate_tap_coverage,
         "show": ("TappedRow", "tapped_row_layout", "substrate_tap_coverage"),
         "expect": CLEAN,
@@ -663,7 +654,7 @@ REAL = {
                  "simulation. The substrate (b) is pinned on a contacted p-tap left of A.",
         "build": thermal_matching_proxy,
         "show": ("HotPair", "hot_pair_layout", "thermal_matching_proxy"),
-        "expect": CLEAN,
+        "expect": {"drc": {"fails": ["LU.2"]}, "lvs": "match"},
         "predicates": thermal_matching_proxy_predicates,
     },
     "thermal-isolation": {
@@ -673,7 +664,7 @@ REAL = {
                  "(diffusion edge to edge) to their right. Measured on the drawn diffusions.",
         "build": thermal_isolation,
         "show": ("HotPair", "hot_pair_layout", "thermal_isolation"),
-        "expect": CLEAN,
+        "expect": {"drc": {"fails": ["LU.2"]}, "lvs": "match"},
         "predicates": thermal_isolation_predicates,
     },
     "pad-ring": {
@@ -689,14 +680,14 @@ REAL = {
     "seal-ring": {
         "title": "PDK seal ring around a chip area",
         "about": "The PDK's seal_ring_generator run for a 50 × 50 µm chip area (rla.sky130.seal_ring), kept as "
-                 "the generator's GDS; the chip area is a prBoundary at the generator's 6 µm offset. Magic checks "
-                 "the generator's abstract view (the ring's mask geometry is outside the sky130A Magic deck). "
+                 "the generator's GDS; the chip area is a prBoundary at the generator's 6 µm offset. The ring's "
+                 "mask geometry is outside the sky130A Magic deck: it fails LU.3, diff/tap.8 and x.2 (45° diffusion). "
                  "The ring's 45° corners reach into the chip area's corners, so the core keeps clear of them. "
                  "The core is the guard-ring pair; LVS checks it (Netgen flattens the ring's empty black box). "
                  "Building it runs Magic.",
         "build": seal_ring_case,
         "show": ("SealedChip", "sealed_chip_layout", "seal_ring_case"),
-        "expect": CLEAN,
+        "expect": {"drc": {"fails": ["LU.3", "diff/tap.8", "x.2"]}, "lvs": "match"},
         "predicates": seal_ring_predicates,
     },
     "injector-ring-separate-returns": {

@@ -13,8 +13,8 @@ Other label sets reuse the pattern with the column gap sized to the row count
 orientation) and `RatioPair` (non-integer ratio) the textbook pairs. The top
 plate is routed apart from the bottom-plate wiring (`top_plate_apart`,
 `bottom_lanes`). Plate nets are traced with rla.connect, which reads a via3
-inside capm as Magic's mimcc (capm to met4); with the tools, `parasitics`
-reads Magic's extracted capacitances.
+inside capm as Magic's mimcc (capm to met4); with Magic there, real_common's
+`parasitics` are its extracted capacitances.
 """
 from fractions import Fraction as F
 
@@ -24,8 +24,8 @@ from rla.route import E, S
 from rla.sky130 import SKY130, MimCap, PtapTile, Varactor, fixed, rule
 
 from real_common import (CLEAN, MIM, alternation_check, border_check, bound, centres, check, components, count_check,
-                         drawn, label, lane_gap, moments_check, nets_of, rects, reference, route_plates, site, stack,
-                         scratch, strap, unit_array, with_tools)
+                         drawn, label, lane_gap, moments_check, nets_of, parasitics, rects, reference, route_plates,
+                         site, stack, strap, unit_array)
 
 PLATE = ("capm",)             # a MIM unit's device area: its capm plate
 
@@ -202,33 +202,14 @@ def plate_overlaps(cell) -> tuple[int, dict[str, int]]:
     return cross, own
 
 
-def parasitics(cell, pdk) -> dict[tuple[str, str], float]:
-    """Magic's parasitic capacitances of `cell` (fF), {(net, net): C} with the net names sorted;
-    the substrate is VSUBS. Extraction as rla.verify's LVS step, but `ext2spice cthresh 0` keeps
-    every coupling and area cap. ponytail: built from rla.verify's private _prepare/_read/_magic;
-    a `parasitic_job` in rla.verify is the upgrade."""
-    import re
-    from rla import verify as V
-    work = scratch("ext")
-    top, gds = V._prepare(cell, work, "top", None)
-    out = f"{work}/parasitic.spice"
-    tcl = (f"{V._read(cell, gds)}\nload {top}\nselect top cell\nextract do local\nextract all\n"
-           f"ext2spice cthresh 0\next2spice -o {{{out}}}\nquit -noprompt\n")
-    V.run(V._magic("parasitic", pdk, work, tcl, gds, [out]))
-    with open(out, encoding="utf-8") as f:
-        caps = re.findall(r"^C\d+ (\S+) (\S+) ([\d.e+-]+)f", f.read(), re.M)
-    return {tuple(sorted((a, b))): float(c) for a, b, c in caps}
-
-
 SPREAD = 0.05   # fF: top-to-bit parasitic per unit, max - min (about 0.6 % of a 2 µm MIM unit)
 
 
 def extracted_lead_check(cell, counts: dict[str, int], expected: bool = True) -> list[dict]:
-    """With the tools: Magic's parasitic C between the top plate and each bit's bottom net, per
+    """With Magic: its parasitic C between the top plate and each bit's bottom net, per
     unit of that bit, agrees across bits within SPREAD (H rule C10: lead C enters the ratio)."""
-    if (pdk := with_tools()) is None:
+    if (c := parasitics(cell)) is None:
         return []
-    c = parasitics(cell, pdk)
     per = {k: c.get(tuple(sorted(("top", f"b{k}"))), 0.0) / n for k, n in counts.items()}
     spread = max(per.values()) - min(per.values())
     return [check(f"extracted top-to-bit parasitic per unit within {SPREAD} fF across bits", expected,
@@ -399,11 +380,10 @@ def orientation_check(cell, high_z=("gp", "gn"), expected: bool = True) -> dict:
 
 
 def substrate_check(cell, expected: bool = True) -> list[dict]:
-    """With the tools: Magic's extracted C to the substrate is smaller on each high-Z node than on
+    """With Magic: its extracted C to the substrate is smaller on each high-Z node than on
     its driven node."""
-    if (pdk := with_tools()) is None:
+    if (c := parasitics(cell)) is None:
         return []
-    c = parasitics(cell, pdk)
     sub = {n: c.get(tuple(sorted((n, "VSUBS"))), 0.0) for n in ("inp", "inn", "gp", "gn")}
     return [check("extracted C to substrate: high-Z node < its driven node", expected,
                   sub["gp"] < sub["inp"] and sub["gn"] < sub["inn"], f"fF {sub}")]
@@ -836,7 +816,7 @@ REAL = {
                  " through cuts-only mcons; LVS sees four varactors in parallel.",
         "build": mos_varactor,
         "show": ("VaractorArray", "varactor_array_layout", "mos_varactor"),
-        "expect": CLEAN,
+        "expect": {"drc": {"fails": ["licon.16"]}, "lvs": "match"},
         "predicates": mos_varactor_predicates,
     },
     "shielded-capacitor": {

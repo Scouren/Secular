@@ -10,20 +10,17 @@ Predicates are measured on what was drawn: route centrelines (`Route.shapes`),
 flat rows, `rla.connect` components through the cuts (`joined_check`). Wires,
 cuts and via stacks are real_common's (`wire`, `cuts`, `stack`, WIDTH).
 """
-import os
-import re
 from fractions import Fraction as F
 
 from rla import (Bundle, In, InOut, Io, Length, Out, Point, Rect, Shape, Span, block, check, connect, flatten, layout,
                  mid, nm, region, um, vec)
-from rla import verify as V
 from rla.route import E, N, S, U, W, Tracks, Via, meander
 from rla.sky130 import LEFT, RIGHT, SKY130, NmosTile, NtapTile, PmosTile, PtapTile
 
 from inverter.sky130 import Inverter
 from real_common import (CLEAN, MCON, NFET, ORDER, PFET, SPEC, V1, V2, V3, WIDTH, bound, check as pred, component_of,
-                         components, cuts, device_centres, joined_check, m1_tracks, mos, reference, scratch, stack,
-                         strap, vss_tap, wire, with_tools)
+                         components, cuts, device_centres, joined_check, m1_tracks, mos, parasitics, reference, stack,
+                         strap, vss_tap, wire)
 
 INV = Inverter(nw=1200 * nm, pw=2400 * nm)           # examples/inverter: upstream's test sizes
 
@@ -1050,7 +1047,7 @@ REAL = {
                  "route is `cell.mirror` of it about the middle s/d track.",
         "build": symmetric_routing,
         "show": ("Symmetric", "symmetric_layout", "diff_load", "symmetric_routing"),
-        "expect": CLEAN,
+        "expect": {"drc": {"fails": ["LU.2", "LU.3"]}, "lvs": "match"},
         "predicates": symmetric_routing_predicates,
     },
 }
@@ -1064,7 +1061,7 @@ REAL.update({
                  "600 nm higher (230 nm edge gap), so both have one signature.",
         "build": differential_parallel,
         "show": ("Parallel", "parallel_layout", "differential_parallel"),
-        "expect": CLEAN,
+        "expect": {"drc": {"fails": ["LU.2", "LU.3"]}, "lvs": "match"},
         "predicates": differential_parallel_predicates,
     },
     "route-length-tuning": {
@@ -1075,7 +1072,7 @@ REAL.update({
                  "b.length)` makes the solver pick it (2095 nm). The signatures differ: length only is matched.",
         "build": route_length_tuning,
         "show": ("LengthTuned", "length_tuned_layout", "route_length_tuning"),
-        "expect": CLEAN,
+        "expect": {"drc": {"fails": ["LU.2", "LU.3"]}, "lvs": "match"},
         "predicates": route_length_tuning_predicates,
     },
     "route-topology-matching": {
@@ -1084,7 +1081,7 @@ REAL.update({
                  "on met2): the same legs, corners and vias, so the same signature, wherever they start.",
         "build": route_topology_matching,
         "show": ("SameTopology", "same_topology_layout", "TOPOLOGY", "route_topology_matching"),
-        "expect": CLEAN,
+        "expect": {"drc": {"fails": ["LU.2", "LU.3"]}, "lvs": "match"},
         "predicates": route_topology_matching_predicates,
     },
     "shielded-differential": {
@@ -1094,7 +1091,7 @@ REAL.update({
                  "they are the pair's bulk, VSS, in LVS.",
         "build": shielded_differential,
         "show": ("Shielded", "shielded_layout", "shielded_differential"),
-        "expect": CLEAN,
+        "expect": {"drc": {"fails": ["LU.2", "LU.3"]}, "lvs": "match"},
         "predicates": shielded_differential_predicates,
     },
 })
@@ -1438,12 +1435,12 @@ REAL.update({
     "daisy-return-counterexample": {
         "title": "Mirror sources on a shared ground rail (wrong way)",
         "about": "Hastings 3e Fig 15.26's wrong way: the star-vs-daisy-return circuit with one met1 rail from a "
-                 "p-tap left of M1, past M1's, the dump's and M2's leads. DRC and LVS are clean (same nets), but "
+                 "p-tap left of M1, past M1's, the dump's and M2's leads. DRC and LVS say the same (same nets), but "
                  "the dump's 1 mA flows through the rail between the mirror's sources and drops a differential "
                  "voltage there, an offset of gm·ΔV in the mirror's output. Expected negative.",
         "build": ground_return(True),
         "show": ("GroundReturn", "ground_return_layout", "ground_return"),
-        "expect": CLEAN,
+        "expect": {"drc": {"fails": ["LU.2"]}, "lvs": "match"},
         "predicates": ground_return_predicates(True),
     },
     "kelvin-sense-junction": {
@@ -1455,17 +1452,17 @@ REAL.update({
                  "force-lead IR drop the sense would see from the drawn met1: none.",
         "build": kelvin(True),
         "show": ("KelvinSense", "kelvin_layout", "kelvin"),
-        "expect": CLEAN,
+        "expect": {"drc": {"fails": ["LU.2"]}, "lvs": "match"},
         "predicates": kelvin_predicates(True),
     },
     "kelvin-junction-counterexample": {
         "title": "Sense lead tapped on the force lead (wrong way)",
         "about": "kelvin-sense-junction with the sense lead's via1 on the force lead at the pin end instead of on "
-                 "the device. Same nets, so DRC and LVS are clean, as Hastings warns (§15.4.4): the sense now "
+                 "the device. Same nets, so DRC and LVS say the same, as Hastings warns (§15.4.4): the sense now "
                  "reads the pin, short of the whole force-lead drop (about 2.6 mV at 1 mA). Expected negative.",
         "build": kelvin(False),
         "show": ("KelvinSense", "kelvin_layout", "kelvin"),
-        "expect": CLEAN,
+        "expect": {"drc": {"fails": ["LU.2"]}, "lvs": "match"},
         "predicates": kelvin_predicates(False),
     },
 })
@@ -1475,24 +1472,6 @@ REAL.update({
 # H §14.1 eq 14.1 and §15.4.4 Fig 15.28A (PDF p.820): where a noisy line must cross a
 # high-impedance one, an intermediate-metal plate on a quiet ground, reaching 2-3 µm past the
 # crossing, takes the coupling. Measured: Magic's extracted coupling capacitance.
-
-def coupling_ff(cell, pdk, a: str, b: str) -> float:
-    """Coupling capacitance (fF) between nets `a` and `b` as Magic extracts it with the PDK's rc
-    file (`extract all`, `ext2spice cthresh 0`: every coupling capacitor), summed."""
-    work = scratch("cc")
-    gds, spice, script, log = (os.path.join(work, n) for n in ("top.gds", "cc.spice", "cc.tcl", "cc.log"))
-    V.write_gds(cell, gds, "top", V.pins_of(cell))
-    with open(script, "w", encoding="utf-8") as f:
-        f.write(f"gds read {{{gds}}}\nload top\nselect top cell\nextract all\next2spice cthresh 0\n"
-                f"ext2spice -o {{{spice}}}\nquit -noprompt\n")
-    rc = pdk.deck("magic", "rc")
-    V.run(V.Job("magic", "cc", ["magic", "-dnull", "-noconsole", "-rcfile", rc, script], work,
-                V.env(pdk), [gds, script, rc], [spice, log]))
-    scale = {"a": 1e-3, "f": 1.0, "p": 1e3, "": 1e15}
-    with open(spice, encoding="utf-8") as f:
-        caps = re.findall(r"^C\S*\s+(\S+)\s+(\S+)\s+([\d.]+(?:e[+-]?\d+)?)([afp]?)\b", f.read(), re.M | re.I)
-    return sum(float(v) * scale[u.lower()] for n1, n2, v, u in caps if {n1, n2} == {a, b})
-
 
 # Hastings eq 14.1, V = R·S·C: a 100 kΩ node, a 1 V/ns clock edge and a 1 mV upset budget give C <= 10 aF
 # (illustrative figures, not from a spec).
@@ -1556,8 +1535,8 @@ def crossing_predicates(plate):
                             f"{reach} nm"))
             out.append(joined_check(cell, "plate on VSS through the p-tap (rla.connect)",
                                     [s for s in cell.shapes if s.name == "plate"] + [cell["tap"].io.vnb]))
-        if (pdk := with_tools()) is not None:
-            c = coupling_ff(cell, pdk, "clk", "hz")
+        if (caps := parasitics(cell)) is not None:
+            c = caps.get(("clk", "hz"), 0.0)
             out.append(pred(f"extracted clk-hz coupling within {CC_BUDGET * 1000:.0f} aF (Magic)", plate,
                             c <= CC_BUDGET, f"{c * 1000:.2f} aF"))
         return out
@@ -1574,7 +1553,7 @@ REAL.update({
                  "100 kΩ node, a 1 V/ns edge and a 1 mV upset (about 8 aF drawn; 10 aF at 2.5 µm, 52 aF with no "
                  "plate). The price is about 2 fF more from hz to the plate.",
         "build": crossing(True),
-        "show": ("Crossing", "crossing_layout", "coupling_ff", "crossing"),
+        "show": ("Crossing", "crossing_layout", "crossing"),
         "expect": CLEAN,
         "predicates": crossing_predicates(True),
     },

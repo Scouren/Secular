@@ -10,8 +10,7 @@ libc, so the tag is the build target, not the build host:
 - Anything else: the interpreter's own platform and Zig's native target.
 
 The wheel holds python/rla/*.py and the extension. The version is build.zig.zon's.
-It needs no other package to draw; `rla.verify`'s DRC and LVS jobs import LayoutRack, which
-is not on PyPI yet.
+It needs no other package; `rla.verify.check` runs Schemify's checks plugin from a checkout of it.
 """
 import base64, hashlib, io, os, platform, re, subprocess, sys, sysconfig, tarfile, zipfile
 

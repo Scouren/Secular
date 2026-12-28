@@ -1,7 +1,7 @@
 {
   "id": "substrate-tap-coverage",
   "title": "NMOS row with p-taps for latch-up reach",
-  "about": "A 24-finger NMOS switch as one row of 1 µm units, contacted p-taps at both ends and in an empty site at the centre. Fast DRC and LVS are clean. LU.2 (n-diffusion within 15 µm of a p-tap contact) is only in the deck's drc(full) style: it is measured on the drawn cuts and diffusion, and run in drc(full), with and without the middle tap (without it, the centre units are out of reach and LU.2 fires).",
+  "about": "A 24-finger NMOS switch as one row of 1 µm units, contacted p-taps at both ends and in an empty site at the centre. DRC and LVS are clean. LU.2 (n-diffusion within 15 µm of a p-tap contact) is also measured on the drawn cuts and diffusion, with and without the middle tap (without it, the centre units are out of reach and Magic flags LU.2).",
   "show": [
     "TappedRow",
     "tapped_row_layout",
@@ -29,34 +29,54 @@
       "detail": "2540000 nm² outside"
     },
     {
-      "name": "Magic drc(full) LU.2 markers, with the middle tap",
-      "expected": true,
-      "actual": true,
+      "name": "without it, Magic flags LU.2",
+      "expected": {
+        "fails": [
+          "LU.2"
+        ]
+      },
+      "actual": {
+        "fails": [
+          "LU.2"
+        ]
+      },
       "passed": true,
-      "detail": "0 LU.2; all: {}"
-    },
-    {
-      "name": "Magic drc(full) LU.2 markers, without it",
-      "expected": true,
-      "actual": true,
-      "passed": true,
-      "detail": "6 LU.2; all: {'LU.2': 6}"
+      "detail": ""
     }
   ],
   "verified": true,
   "passed": true,
-  "date": "2026-11-29",
-  "drc": {
-    "count": 0,
-    "by_rule": {}
+  "date": "2026-12-28",
+  "checks": {
+    "magic": {
+      "drc": "clean",
+      "lvs": "match"
+    },
+    "klayout": {
+      "drc": {
+        "fails": [
+          "nsdm.1"
+        ]
+      },
+      "lvs": "match"
+    },
+    "gpurify": {
+      "drc": {
+        "fails": [
+          "licon.15",
+          "nsd.2"
+        ]
+      },
+      "lvs": "match"
+    }
   },
-  "lvs": {
-    "match": true,
-    "final": "Circuits match uniquely.",
-    "mismatches": []
-  },
+  "disagrees": [
+    "klayout drc",
+    "gpurify drc"
+  ],
   "tools": {
     "magic": "8.3.629",
+    "klayout": "KLayout 0.30.8",
     "netgen": "Netgen 1.5.321 compiled on Tue Jun 23 21:17:16 UTC 2026"
   }
 }
