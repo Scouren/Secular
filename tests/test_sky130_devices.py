@@ -142,9 +142,7 @@ def fails(*rules: str) -> dict:
     return {"fails": list(rules)}
 
 
-# GPurify's sky130 deck asks SkyWater's licon.15, npc 100 nm past a gate contact, where a MOS tile draws 80 (no other
-# deck checks it), has a diode's area in other units than the kit, and declares no size of a MIM cap to compare.
-NPC = {"gpurify drc": fails("licon.15")}
+# GPurify's sky130 deck has a diode's area in other units than the kit, and declares no size of a MIM cap to compare.
 UNSIZED = {"gpurify lvs": "mismatch"}
 
 
@@ -180,7 +178,7 @@ class SignOff(Tools):
                             dev = PDK.devices[blk.device]
                             cell, pins = mos_device(blk, self.lib, dev)
                             ref = reference(dev, w=um_(w) * nf, l=0.15, nf=nf)
-                            self.check(f"{cls.__name__}_w{w.int()}_nf{nf}_{d}", cell, ref, pins, but=NPC)
+                            self.check(f"{cls.__name__}_w{w.int()}_nf{nf}_{d}", cell, ref, pins)
 
     def test_bulk_needs_a_tap(self):
         """Without a tap the bulk terminal has no pin (the well is no label), so LVS fails: in Netgen, which compares the
@@ -195,7 +193,7 @@ class SignOff(Tools):
             pins = S.terminals(blk, tile.bundle, dev)
             self.assertEqual(pins["b"], [])
             self.check(f"{cls.__name__}_no_tap", cell, reference(dev, w=0.42, l=0.15, nf=1), pins, lvs="mismatch", but={
-                **NPC, "magic drc": fails("LU.2") if cls is S.NmosTile else fails("LU.3", "nwell.4"),
+                "magic drc": fails("LU.2") if cls is S.NmosTile else fails("LU.3", "nwell.4"),
                 "gpurify lvs": "match", **({"klayout lvs": "match"} if cls is S.NmosTile else {})})
 
     def test_mos_lengths(self):
@@ -211,7 +209,7 @@ class SignOff(Tools):
                         cell, pins = mos_device(blk, self.lib, dev)
                         ref = reference(dev, w=1.2 * nf, l=l / 1000, nf=nf)
                         far = {"magic drc": fails("LU.2" if cls is S.NmosTile else "LU.3")} if nf * l >= 16000 else {}
-                        self.check(f"{cls.__name__}_l{l}_nf{nf}", cell, ref, pins, but={**NPC, **far})
+                        self.check(f"{cls.__name__}_l{l}_nf{nf}", cell, ref, pins, but=far)
 
     def test_taps(self):
         for cls, port in ((S.NtapTile, "vpb"), (S.PtapTile, "vnb")):
@@ -259,7 +257,7 @@ class SignOff(Tools):
         cell = self.lib.layout(inv)
         self.assertEqual(sorted(cell.bundle), ["din", "dout", "vdd", "vss"])
         ref = ex.schematic(inv, PDK, "top")
-        self.check("inverter", cell, ref, None, but=NPC)
+        self.check("inverter", cell, ref, None)
         for tool in dict.fromkeys(tool for tool, _ in R.refusals()):
             for stage in ("erc", "pex"):
                 with self.subTest(tool=tool, stage=stage):
@@ -416,7 +414,7 @@ class SignOffMore(Tools):
                 dn = [s.bbox for s in tile.shapes if s.layer == "dnwell"][0]
                 self.assertGreaterEqual(min(dn.r - dn.l, dn.t - dn.b), S.rule("dnwell.2"))
                 ref = R.reference(PDK, (*dev.terminals, "w"), [(dev.name, dev.terminals, dict(w=nf * 1.0, l=0.15, nf=nf), 1)])
-                self.check(f"iso_nmos_nf{nf}", cell, ref, pins, but=NPC)
+                self.check(f"iso_nmos_nf{nf}", cell, ref, pins)
 
     def test_antenna(self):
         """check_antenna.py: a gate on 200 µm of met1 violates on metal1; a met2 jump next to the gate clears it."""
@@ -494,7 +492,7 @@ class SignOffOptions(Tools):
                     del pins["b"]
                     ref = f".subckt top d g s\nX0 d g s {bulk} {blk.device} w={nf} l=0.15 nf={nf}\n.ends top\n"
                     self.check(f"{cls.__name__}_butt_{butt}_nf{nf}", cell, ref, pins,
-                               but={"gpurify drc": fails("licon.15", *butted)})
+                               but={"gpurify drc": fails(*butted)})
 
     def test_half_dummy(self):
         """Magic extracts each half dummy as a device with every terminal on its outer track (the
@@ -506,7 +504,7 @@ class SignOffOptions(Tools):
             cell, pins = mos_device(blk, self.lib, dev)
             ref = R.reference(PDK, dev.terminals, [(dev.name, dev.terminals, dict(w=2.0, l=0.15, nf=2), 1),
                                                    (dev.name, "sssb", dict(w=1.0, l=S.HALF_DUMMY_L / 1000, nf=1), 2)])
-            marks = ("licon.15", "poly.7") if cls is S.NmosTile else ("licon.15", "licon.9", "poly.7")
+            marks = ("poly.7",) if cls is S.NmosTile else ("licon.9", "poly.7")
             self.check(f"{cls.__name__}_half_dummy", cell, ref, pins,
                        but={"gpurify drc": fails(*marks), "klayout lvs": "mismatch", "gpurify lvs": "mismatch"})
 
@@ -515,7 +513,7 @@ class SignOffOptions(Tools):
             blk = cls(2 * um, 4, ballast=1 * um)
             dev = PDK.devices[blk.device]
             cell, pins = mos_device(blk, self.lib, dev)
-            self.check(f"{cls.__name__}_ballast", cell, reference(dev, w=8.0, l=0.15, nf=4), pins, but=NPC)
+            self.check(f"{cls.__name__}_ballast", cell, reference(dev, w=8.0, l=0.15, nf=4), pins)
 
     def test_diode_pd2nw(self):
         """The anode, N, is the P+ diffusion, the cathode, P, the n-well, as SPRack's roles."""

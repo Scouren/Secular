@@ -37,7 +37,7 @@
   ],
   "verified": true,
   "passed": true,
-  "date": "2026-12-28",
+  "date": "2026-12-29",
   "checks": {
     "magic": {
       "drc": "clean",
@@ -48,17 +48,11 @@
       "lvs": "match"
     },
     "gpurify": {
-      "drc": {
-        "fails": [
-          "licon.15"
-        ]
-      },
+      "drc": "clean",
       "lvs": "match"
     }
   },
-  "disagrees": [
-    "gpurify drc"
-  ],
+  "disagrees": [],
   "tools": {
     "magic": "8.3.629",
     "klayout": "KLayout 0.30.8",

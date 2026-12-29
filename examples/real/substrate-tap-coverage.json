@@ -46,7 +46,7 @@
   ],
   "verified": true,
   "passed": true,
-  "date": "2026-12-28",
+  "date": "2026-12-29",
   "checks": {
     "magic": {
       "drc": "clean",
@@ -63,7 +63,6 @@
     "gpurify": {
       "drc": {
         "fails": [
-          "licon.15",
           "nsd.2"
         ]
       },

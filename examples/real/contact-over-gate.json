@@ -30,7 +30,7 @@
   ],
   "verified": true,
   "passed": true,
-  "date": "2026-12-28",
+  "date": "2026-12-29",
   "checks": {
     "magic": {
       "drc": {
@@ -56,7 +56,6 @@
           "licon.11",
           "licon.13",
           "licon.14",
-          "licon.15",
           "licon.17",
           "npc.4"
         ]

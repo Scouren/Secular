@@ -155,6 +155,7 @@ def _union(a, b):
 
 def _grow(s, d):
     """`Span::expand_all(d)`; a negative `d` is `shrink_all`."""
+    assert s[0] <= s[1], s  # a reversed span would shrink
     return s[0] - d, s[1] + d
 
 
@@ -291,7 +292,7 @@ def _mos_core(t: MosTile, cell):
         if i == 0 or gate_idx(i) != gate_idx(i - 1):
             g[gate_idx(i)] = _draw(cell, "li1", poly_li)
             _draw(cell, "licon1", _rect(_hs(li_track), (poly_li.t - PC_INSET, poly_li.t - PC_INSET - LICON)))
-            npc = _rect(_grow(_hs(poly_li), NPC_EXT[1]), _grow((poly_li.t, poly_li.t - POLY_PAD), NPC_EXT[0]))
+            npc = _rect(_grow(_hs(poly_li), NPC_EXT[1]), _grow((poly_li.t - POLY_PAD, poly_li.t), NPC_EXT[0]))
             _draw(cell, "npc", npc)
         poly_h = _union(_union(gate_spans[i], _hs(li_track)), _grow(_hs(poly_li), POLY_LICON))
         _draw(cell, "poly", _rect(poly_h, (poly_li.t - POLY_PAD, poly_li.t)))
@@ -328,7 +329,7 @@ def _half_dummy(cell, track: Rect, side: int, w: int, l: int):
     _draw(cell, "poly", _rect(span, (-POLY_ENDCAP, pad.t)))
     _draw(cell, "poly", pad)
     _draw(cell, "licon1", pc)
-    _draw(cell, "npc", _rect(_grow(_hs(pad), NPC_EXT[1]), _grow(_vs(pad), NPC_EXT[0])))
+    _draw(cell, "npc", _rect(_grow(_hs(pad), NPC_EXT[1]), _grow(_vs(pc), NPC_PC)))
     _draw(cell, "li1", _rect(_union(_hs(pc), _hs(track)), (pc.b - LI_LICON, pc.t + LI_LICON)))
     _draw(cell, "li1", _rect(_hs(track), (0, pc.t + LI_LICON)))
 

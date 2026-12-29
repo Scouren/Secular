@@ -2,6 +2,13 @@
 
 What changed for someone writing layouts with `rla`. Newest first.
 
+## 0.3.1 (2026-12-29)
+
+- Fixed: the nitride cut (npc) of SKY130's transistors reached 80 nm past the gate contact, and that of a half dummy
+  90 nm, where `licon.15` asks 100. **Draw again any layout made with `NmosTile`, `PmosTile`
+  or `IsoNmosTile`.** Of the open tools only GPurify checks this rule, so Magic and KLayout passed such a layout. Nothing
+  else of a transistor moved, but one with `half_dummy` is 10 nm taller.
+
 ## 0.3.0 (2026-12-28)
 
 - New: `rla.verify.check(cell, stage, tool=, kit=)` runs DRC, LVS, ERC or PEX through Schemify's checks plugin:
