@@ -156,11 +156,8 @@ def ask(cell, stage: str, tool: str, ref=None, pins=None) -> dict:
         return {"why": str(e), "said": None}
     args, work = {**ARGS.get(tool, {}), **ARGS.get(tool, {}).get(stage, {})}, scratch(f"{tool}-{stage}")
     ref = ref if ref is None or isinstance(ref, str) else ref.netlist("ngspice", library=True)
-    given = ref
-    if ref and (tool, stage) == ("klayout", "lvs"):
-        given, args["deck"] = _klayout_reference(ref), _klayout_deck(plugin, work)
     if stage in ("lvs", "pex"):
-        args["netlist"] = given
+        args["netlist"] = ref
     try:
         out = V.check(cell, stage, tool=tool, kit=KIT, top="top", pins=pins, workdir=work, **args)
     except plugin.Bad as e:
@@ -186,34 +183,6 @@ def _pins_match(plugin, ran: str) -> bool:
         same = "Cell pin lists are equivalent" in f.read()
     return (same and plugin.open_nets(os.path.join(ran, "reports/top.ext.spice")) is None
             and not plugin.split_nets(os.path.join(ran, "work/ext/top.ext")))
-
-
-def _klayout_deck(plugin, work: str) -> str:
-    """The kit's KLayout LVS runset with its option to merge the reference's parallel devices, as it merges the layout's."""
-    kit = plugin.kit_file({"kit_dir": KIT}, "klayout", plugin.KLAYOUT_SCRIPTS["lvs"])
-    if kit:
-        with open(os.path.join(work, "lvs.lvs"), "w", encoding="utf-8") as f:
-            f.write(f'$schematic_simplify = "true"\n# %include {kit}\n')
-    return kit and f.name
-
-
-def _klayout_reference(text: str) -> str:
-    """`text` as the kit's KLayout LVS runset reads a reference: M, R, C, D and Q cards where SPRack has the PDK's
-    subcircuits, sizes in metres, a MIM or varactor by its area and perimeter."""
-    def card(m: re.Match) -> str:
-        name, nets, model, p = m[1], m[2], m[3], {k: float(v) for k, v in re.findall(r"(\w+)=(\S+)", m[4])}
-        kind = next((k for part, k in (("fet", "M"), ("_res_", "R"), ("diode", "D"), ("pnp", "Q")) if part in model), "C")
-        if kind == "M" or kind == "R":
-            size = {k: f"{p[k]}u" for k in ("w", "l") if k in p}
-        elif kind == "D":
-            size = {"A": p["area"] * 1e-24, "P": p["perim"] * 1e-12}
-        elif "w" in p:
-            model, size = model.replace("cap_mim_m3_1", "model__cap_mim"), {
-                "A": f"{p['w'] * p['l']}p", "P": f"{2 * (p['w'] + p['l'])}u"}
-        else:
-            size = {}
-        return f"{kind}{name} {nets} {model} " + " ".join(f"{k}={v}" for k, v in size.items())
-    return re.sub(r"^x(\S+) (.*?) (sky130_\S+)(.*)$", card, text, flags=re.M | re.I)
 
 
 @functools.cache
